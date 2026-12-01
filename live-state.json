@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796138546436,
-  "sourceUpdatedIso": "2026-12-01T15:22:26.436Z",
+  "sourceUpdatedAt": 1796138637522,
+  "sourceUpdatedIso": "2026-12-01T15:23:57.522Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24274,7 +24274,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-01T15:22:29.934Z",
+    "exportedAt": "2026-12-01T15:24:01.077Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -191869,8 +191869,13 @@
         "poster84": {
           "path": null,
           "tmdbId": null,
-          "checkedAt": "2026-11-12T16:22:59.830Z",
-          "provider": "tmdb"
+          "checkedAt": "2026-12-01T15:23:51.678Z",
+          "provider": "tmdb",
+          "checkedIdentity84": "utadahikaruwildlife|2011",
+          "matchedTitle84": "",
+          "validated84": true,
+          "mediaKind84": "movie",
+          "posterPinTrust84": null
         },
         "historicalWatched": true,
         "studio130": {
