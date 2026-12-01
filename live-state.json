@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796138655555,
-  "sourceUpdatedIso": "2026-12-01T15:24:15.555Z",
+  "sourceUpdatedAt": 1796138699653,
+  "sourceUpdatedIso": "2026-12-01T15:24:59.653Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24302,7 +24302,7 @@
       "englishTitle": "I Know What You Did Last Summer",
       "year": 1997,
       "score": null,
-      "star": 2,
+      "star": 1.5,
       "overallRank": null,
       "sameScoreRank": null,
       "category": "Letterboxd",
@@ -24310,7 +24310,9 @@
       "genre": [
         "ホラー",
         "スリラー",
-        "ミステリー"
+        "ミステリー",
+        "娯楽",
+        "青春・若者"
       ],
       "origin": "その他",
       "format": "live",
@@ -24324,7 +24326,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-01T15:24:19.141Z",
+    "exportedAt": "2026-12-01T15:25:03.773Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -101711,7 +101713,8 @@
       "custom-1795356835537-a9y2": 3.5,
       "custom-1795538694881-oetd": 3,
       "custom-1795538693895-oxaf": 2.5,
-      "custom-1795946932739-osb6": 0
+      "custom-1795946932739-osb6": 0,
+      "custom-1796138654405-riqc": 1.5
     },
     "titleOverrides": {
       "added-anchor-578": {
@@ -111761,7 +111764,9 @@
       "custom-1796138654405-riqc": [
         "ホラー",
         "スリラー",
-        "ミステリー"
+        "ミステリー",
+        "娯楽",
+        "青春・若者"
       ]
     },
     "originOverrides": {
@@ -206230,6 +206235,17 @@
           "formatHint": "",
           "releaseDate": "1997-10-17",
           "runtime": 102
+        },
+        "poster84": {
+          "path": "/dQyaJx0SptDqvQcAewAr8FAtLB2.jpg",
+          "tmdbId": 3597,
+          "checkedAt": "2026-12-01T15:24:19.606Z",
+          "provider": "tmdb",
+          "checkedIdentity84": "iknowwhatyoudidlastsummer|1997",
+          "matchedTitle84": "I Know What You Did Last Summer",
+          "validated84": true,
+          "mediaKind84": "movie",
+          "posterPinTrust84": null
         }
       }
     },
