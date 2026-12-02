@@ -26,9 +26,15 @@ const {launch,origin,ready,snapshot,assert}=require('./harness.cjs');
   assert(scrolled.scrollY>300,'Ranking did not scroll');
   assert(Math.abs(scrolled.bar-scrolled.header)<=2,'Star-jump bar separated from sticky header while scrolling');
   await page.evaluate(()=>window.scrollTo(0,0));
-  const resized=await page.evaluate(async()=>{
+  await page.evaluate(()=>{
    const top=document.querySelector('.top');top.style.minHeight=(Math.round(top.getBoundingClientRect().height)+31)+'px';
-   await new Promise(resolve=>setTimeout(resolve,150));
+  });
+  await page.waitForFunction(previous=>{
+   const height=Math.round(document.querySelector('.top').getBoundingClientRect().height);
+   return height>=previous+30&&parseInt(getComputedStyle(document.getElementById('starJumpBar')).top,10)===height;
+  },initial.height,{timeout:3000});
+  const resized=await page.evaluate(()=>{
+   const top=document.querySelector('.top');
    const bar=document.getElementById('starJumpBar');return {height:Math.round(top.getBoundingClientRect().height),top:parseInt(getComputedStyle(bar).top,10)};
   });
   assert.equal(resized.top,resized.height,'Star-jump position did not follow header height change');
