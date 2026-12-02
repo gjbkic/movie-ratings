@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796222632622,
-  "sourceUpdatedIso": "2026-12-02T14:43:52.622Z",
+  "sourceUpdatedAt": 1796222655181,
+  "sourceUpdatedIso": "2026-12-02T14:44:15.181Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T14:43:56.204Z",
+    "exportedAt": "2026-12-02T14:44:19.179Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -88202,6 +88202,71 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796222655101-2g89z",
+          "at": 1796222655101,
+          "ids": [
+            "custom-1796210163789-73sg",
+            "lb-90-71Y",
+            "lb-66-2aq2"
+          ],
+          "displayIds": [
+            "custom-1796210163789-73sg",
+            "lb-66-2aq2",
+            "lb-90-71Y"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "custom-1796210163789-73sg"
+            ],
+            [
+              "lb-90-71Y"
+            ],
+            [
+              "lb-66-2aq2"
+            ]
+          ],
+          "firstPick": "custom-1796210163789-73sg",
+          "genreScope": "同系統を比較 · 心理・内面",
+          "jumpAuditOf": "rrpair-1796210585150-v0f9y",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 13,
+            "median": 0,
+            "p90": 0,
+            "max": 4,
+            "inversions": 10
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1796210163789-73sg",
+              "before": 16,
+              "after": 16,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-66-2aq2",
+              "before": 64,
+              "after": 64,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-90-71Y",
+              "before": 62,
+              "after": 62,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -88227,16 +88292,16 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1444,
+      "judged": 1445,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
         "n": 450,
         "exact": 1,
-        "within10": 46,
-        "within25": 176,
+        "within10": 47,
+        "within25": 177,
         "within50": 339,
-        "comparable": 92680,
+        "comparable": 92705,
         "totalPairs": 101025,
         "top50": 39,
         "top150": 144,
@@ -88276,6 +88341,10 @@
         "best": 8,
         "worst": 47
       },
+      "custom-1792873754553-ugfj": {
+        "best": 5,
+        "worst": 13
+      },
       "lb-350-2bcK": {
         "best": 7,
         "worst": 10
@@ -88283,10 +88352,6 @@
       "lb-492-2bcA": {
         "best": 8,
         "worst": 11
-      },
-      "custom-1792873754553-ugfj": {
-        "best": 5,
-        "worst": 13
       },
       "custom-1790254612541-iyij": {
         "best": 9,
@@ -88312,10 +88377,6 @@
         "best": 15,
         "worst": 19
       },
-      "lb-81-2aqc": {
-        "best": 16,
-        "worst": 30
-      },
       "custom-1790458138074-p8hs": {
         "best": 16,
         "worst": 21
@@ -88331,6 +88392,10 @@
       "lb-10-kSz4": {
         "best": 20,
         "worst": 31
+      },
+      "lb-81-2aqc": {
+        "best": 16,
+        "worst": 30
       },
       "lb-116-1YYc": {
         "best": 19,
@@ -88454,7 +88519,7 @@
       },
       "lb-395-2bdo": {
         "best": 42,
-        "worst": 61
+        "worst": 60
       },
       "lb-262-29Du": {
         "best": 46,
@@ -88462,7 +88527,7 @@
       },
       "lb-65-2auI": {
         "best": 48,
-        "worst": 71
+        "worst": 62
       },
       "lb-49-27US": {
         "best": 53,
@@ -88482,34 +88547,34 @@
       },
       "custom-1792318978542-vitq": {
         "best": 37,
-        "worst": 64
+        "worst": 63
       },
       "custom-1790322763195-rro9": {
         "best": 40,
-        "worst": 65
+        "worst": 64
       },
       "lb-90-71Y": {
         "best": 51,
-        "worst": 78
+        "worst": 65
       },
       "lb-489-7T2k": {
         "best": 49,
         "worst": 66
       },
       "lb-66-2aq2": {
-        "best": 50,
+        "best": 55,
         "worst": 67
       },
       "lb-487-28JG": {
-        "best": 54,
+        "best": 56,
         "worst": 68
       },
       "custom-1791057232858-35ld": {
-        "best": 57,
+        "best": 59,
         "worst": 69
       },
       "lb-253-SVAW": {
-        "best": 58,
+        "best": 60,
         "worst": 74
       },
       "added-anchor-579": {
@@ -88529,11 +88594,11 @@
         "worst": 83
       },
       "lb-460-20eA": {
-        "best": 64,
+        "best": 65,
         "worst": 81
       },
       "custom-1791966534875-2yiz": {
-        "best": 65,
+        "best": 66,
         "worst": 82
       },
       "lb-368-2as8": {
@@ -88541,19 +88606,19 @@
         "worst": 82
       },
       "custom-1791353624251-egky": {
-        "best": 59,
+        "best": 61,
         "worst": 87
       },
       "custom-1793799815264-djtv": {
-        "best": 60,
+        "best": 62,
         "worst": 91
       },
       "lb-313-29eY": {
-        "best": 61,
+        "best": 63,
         "worst": 92
       },
       "lb-301-2a2a": {
-        "best": 59,
+        "best": 61,
         "worst": 84
       },
       "lb-383-22mQ": {
@@ -88568,12 +88633,16 @@
         "best": 76,
         "worst": 88
       },
+      "custom-1794760347145-1ips": {
+        "best": 79,
+        "worst": 96
+      },
       "lb-566-2b5u": {
-        "best": 66,
+        "best": 67,
         "worst": 94
       },
       "custom-1789387775661-0mdh": {
-        "best": 71,
+        "best": 72,
         "worst": 95
       },
       "lb-308-kPxE": {
@@ -88583,10 +88652,6 @@
       "lb-526-4JQI": {
         "best": 83,
         "worst": 98
-      },
-      "custom-1794760347145-1ips": {
-        "best": 79,
-        "worst": 96
       },
       "lb-461-1JAY": {
         "best": 84,
@@ -88633,7 +88698,7 @@
         "worst": 142
       },
       "lb-471-8LnQ": {
-        "best": 62,
+        "best": 64,
         "worst": 109
       },
       "custom-1795119763181-r9ye": {
@@ -90167,38 +90232,9 @@
         ]
       },
       {
-        "id": "lb-350-2bcK",
-        "title": "メメント",
-        "rank": 9,
-        "genres": [
-          "サスペンス",
-          "ミステリー",
-          "クライム",
-          "どんでん返し",
-          "心理・内面",
-          "特殊構造"
-        ]
-      },
-      {
-        "id": "lb-492-2bcA",
-        "title": "ブレードランナー",
-        "rank": 10,
-        "genres": [
-          "SF",
-          "アクション",
-          "哲学・思想",
-          "切ない",
-          "恋愛",
-          "世界観",
-          "心理・内面",
-          "雰囲気・美学",
-          "ドラマ"
-        ]
-      },
-      {
         "id": "custom-1792873754553-ugfj",
         "title": "紀子の食卓",
-        "rank": 11,
+        "rank": 9,
         "genres": [
           "ドラマ",
           "スリラー",
@@ -90211,6 +90247,35 @@
           "心理・内面",
           "哲学・思想",
           "社会問題・生活"
+        ]
+      },
+      {
+        "id": "lb-350-2bcK",
+        "title": "メメント",
+        "rank": 10,
+        "genres": [
+          "サスペンス",
+          "ミステリー",
+          "クライム",
+          "どんでん返し",
+          "心理・内面",
+          "特殊構造"
+        ]
+      },
+      {
+        "id": "lb-492-2bcA",
+        "title": "ブレードランナー",
+        "rank": 11,
+        "genres": [
+          "SF",
+          "アクション",
+          "哲学・思想",
+          "切ない",
+          "恋愛",
+          "世界観",
+          "心理・内面",
+          "雰囲気・美学",
+          "ドラマ"
         ]
       },
       {
@@ -90316,22 +90381,9 @@
         ]
       },
       {
-        "id": "lb-81-2aqc",
-        "title": "戦場のピアニスト",
-        "rank": 18,
-        "genres": [
-          "戦争",
-          "歴史",
-          "感動",
-          "差別・人権",
-          "心理・内面",
-          "雰囲気・美学"
-        ]
-      },
-      {
         "id": "custom-1790458138074-p8hs",
         "title": "羅生門",
-        "rank": 19,
+        "rank": 18,
         "genres": [
           "クライム",
           "ドラマ",
@@ -90346,7 +90398,7 @@
       {
         "id": "custom-1793274150349-1cex",
         "title": "乱",
-        "rank": 20,
+        "rank": 19,
         "genres": [
           "アクション",
           "ドラマ",
@@ -90364,7 +90416,7 @@
       {
         "id": "lb-323-1VEo",
         "title": "ウォーリー",
-        "rank": 21,
+        "rank": 20,
         "genres": [
           "恋愛",
           "SF",
@@ -90378,13 +90430,26 @@
       {
         "id": "lb-10-kSz4",
         "title": "スパイダーマン：アクロス・ザ・スパイダーバース",
-        "rank": 22,
+        "rank": 21,
         "genres": [
           "アクション",
           "SF",
           "ヒーロー",
           "comfort",
           "娯楽"
+        ]
+      },
+      {
+        "id": "lb-81-2aqc",
+        "title": "戦場のピアニスト",
+        "rank": 22,
+        "genres": [
+          "戦争",
+          "歴史",
+          "感動",
+          "差別・人権",
+          "心理・内面",
+          "雰囲気・美学"
         ]
       },
       {
@@ -91207,9 +91272,20 @@
         ]
       },
       {
+        "id": "custom-1794760347145-1ips",
+        "title": "おくりびと",
+        "rank": 82,
+        "genres": [
+          "ドラマ",
+          "心理・内面",
+          "哲学・思想",
+          "感動"
+        ]
+      },
+      {
         "id": "lb-566-2b5u",
         "title": "ロード・オブ・ザ・リング／王の帰還",
-        "rank": 82,
+        "rank": 83,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -91224,7 +91300,7 @@
       {
         "id": "custom-1789387775661-0mdh",
         "title": "東京ゴッドファーザーズ",
-        "rank": 83,
+        "rank": 84,
         "genres": [
           "社会問題・生活",
           "ドラマ",
@@ -91239,7 +91315,7 @@
       {
         "id": "lb-308-kPxE",
         "title": "天気の子",
-        "rank": 84,
+        "rank": 85,
         "genres": [
           "恋愛",
           "ファンタジー",
@@ -91253,7 +91329,7 @@
       {
         "id": "lb-526-4JQI",
         "title": "かぐや姫の物語",
-        "rank": 85,
+        "rank": 86,
         "genres": [
           "歴史",
           "差別・人権",
@@ -91263,17 +91339,6 @@
           "大作",
           "comfort",
           "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "custom-1794760347145-1ips",
-        "title": "おくりびと",
-        "rank": 86,
-        "genres": [
-          "ドラマ",
-          "心理・内面",
-          "哲学・思想",
-          "感動"
         ]
       },
       {
@@ -122957,7 +123022,7 @@
           "releaseDate": "1993-12-15",
           "runtime": 195
         },
-        "noteEditedAt": "2026-12-02T14:43:52.560Z"
+        "noteEditedAt": "2026-12-02T14:43:59.192Z"
       },
       "lb-67-1RYk": {
         "addedDate": "2025-09-01",
@@ -272305,6 +272370,71 @@
               "id": "custom-1792346885016-a70t",
               "before": 80,
               "after": 80,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796222655101-2g89z",
+          "at": 1796222655101,
+          "ids": [
+            "custom-1796210163789-73sg",
+            "lb-90-71Y",
+            "lb-66-2aq2"
+          ],
+          "displayIds": [
+            "custom-1796210163789-73sg",
+            "lb-66-2aq2",
+            "lb-90-71Y"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "custom-1796210163789-73sg"
+            ],
+            [
+              "lb-90-71Y"
+            ],
+            [
+              "lb-66-2aq2"
+            ]
+          ],
+          "firstPick": "custom-1796210163789-73sg",
+          "genreScope": "同系統を比較 · 心理・内面",
+          "jumpAuditOf": "rrpair-1796210585150-v0f9y",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 13,
+            "median": 0,
+            "p90": 0,
+            "max": 4,
+            "inversions": 10
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1796210163789-73sg",
+              "before": 16,
+              "after": 16,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-66-2aq2",
+              "before": 64,
+              "after": 64,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-90-71Y",
+              "before": 62,
+              "after": 62,
               "beforeCount": 450,
               "afterCount": 450
             }
