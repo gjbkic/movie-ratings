@@ -1903,7 +1903,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     if(c){
       if(c.media==='movie')delete state.mediaTypeOverrides[f.id];else state.mediaTypeOverrides[f.id]=c.media;
       state.originOverrides[f.id]=c.origin;
-      state.formatOverrides[f.id]=c.format;
+      if(state.formatOverrides[f.id]!=='hybrid')state.formatOverrides[f.id]=c.format;
       state.genreOverrides[f.id]=c.genres;
       if(c.runtime)state.runtimeOverrides[f.id]=c.runtime;
     }
@@ -3149,7 +3149,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       exactScores:source.exactScores||{},rankOrder:source.rankOrder||{},customFilms:source.customFilms||[],
       starOverrides:source.starOverrides||{},titleOverrides:source.titleOverrides||{},categoryOverrides:source.categoryOverrides||{},
       mediaTypeOverrides:source.mediaTypeOverrides||{},genreOverrides:source.genreOverrides||{},originOverrides:source.originOverrides||{},
-      formatOverrides:source.formatOverrides||{},runtimeOverrides:source.runtimeOverrides||{}
+      formatOverrides:source.formatOverrides||{},runtimeOverrides:source.runtimeOverrides||{},rerankV2:source.rerankV2||null
     };
     const str=JSON.stringify(s);
     let h=2166136261;
@@ -3850,7 +3850,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       if(y)f.year=Number(y)||y;
       state.titleOverrides[f.id]={...(state.titleOverrides[f.id]||{}),title:jpTitle,originalTitle:original,englishTitle:item.title,tmdbId:Number(item.tmdbId)};
       persistMediaOrigin36(f.id,type==='tv'?'drama':(c.media==='documentary'?'other':'movie'),c.origin);
-      state.formatOverrides[f.id]=c.format;
+      if(state.formatOverrides[f.id]!=='hybrid')state.formatOverrides[f.id]=c.format;
       if(c.genres.length)state.genreOverrides[f.id]=c.genres;
       if(c.runtime)state.runtimeOverrides[f.id]=c.runtime;
       f._lbMetaFixedV36=true;
@@ -5863,6 +5863,13 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       letterboxdReportedWatchedDate:m.reportedWatchedDate||null
     };
   }
+  function liveState(){
+    return {exactScores:state.exactScores||{},rankOrder:state.rankOrder||{},customFilms:state.customFilms||[],starOverrides:state.starOverrides||{},
+      titleOverrides:state.titleOverrides||{},categoryOverrides:state.categoryOverrides||{},mediaTypeOverrides:state.mediaTypeOverrides||{},
+      genreOverrides:state.genreOverrides||{},originOverrides:state.originOverrides||{},formatOverrides:state.formatOverrides||{},
+      runtimeOverrides:state.runtimeOverrides||{},letterboxdMeta:state.letterboxdMeta||{},
+      ...(state.rerankV2!=null?{rerankV2:state.rerankV2}:{})};
+  }
   function livePayload(){
     const scored=new Map(),unrated=[];
     for(const f of allFilms()){const sc=effectiveScore(f);if(sc==null||!Number.isFinite(Number(sc)))unrated.push(f);else{const k=String(Number(sc));if(!scored.has(k))scored.set(k,[]);scored.get(k).push(f)}}
@@ -5870,10 +5877,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     for(const score of [...scored.keys()].map(Number).sort((a,b)=>b-a)){const arr=rankSorted(scored.get(String(score))||[],score);arr.forEach((f,i)=>ranked.push(liveRow(f,score,++overall,i+1)))}
     return {app:'movie30-live',schema:2,sourceUpdatedAt:Number(state.updatedAt||0),sourceUpdatedIso:state.updatedAt?new Date(Number(state.updatedAt)).toISOString():null,
       ranked,unrated:unrated.map(f=>liveRow(f,null,null,null)),
-      state:{exactScores:state.exactScores||{},rankOrder:state.rankOrder||{},customFilms:state.customFilms||[],starOverrides:state.starOverrides||{},
-        titleOverrides:state.titleOverrides||{},categoryOverrides:state.categoryOverrides||{},mediaTypeOverrides:state.mediaTypeOverrides||{},
-        genreOverrides:state.genreOverrides||{},originOverrides:state.originOverrides||{},formatOverrides:state.formatOverrides||{},
-        runtimeOverrides:state.runtimeOverrides||{},letterboxdMeta:state.letterboxdMeta||{}}
+      state:liveState()
     };
   }
   function headers(token){return {Accept:'application/vnd.github+json',Authorization:`Bearer ${token}`,'X-GitHub-Api-Version':'2022-11-28'}}
@@ -5882,10 +5886,15 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
   // A session may only write over a revision whose contents it actually knows.
   // Legacy fingerprints are scheduling hints, never evidence of ancestry.
   const canonical=v=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,k)=>(Object.defineProperty(o,k,{value:x[k],enumerable:true,configurable:true}),o),{}):x);
+  function canonicalLiveState(source){
+    if(source.rerankV2!==null)return canonical(source);
+    const {rerankV2,...legacy}=source;
+    return canonical(legacy);
+  }
   let cloudBusy=false,cloudBase=null,cloudSha=null,cloudAttempt=null,cloudConflict=false,cloudFollowup=0;
   window.__movie30CloudNeedsVerification=()=>!cloudSha||!!cloudAttempt;
-  window.__movie30StorageReady?.then(ok=>{if(ok&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonical(livePayload().state)});
-  window.__movie30CloudAdoptStartupState=()=>{if(!cloudBusy&&!cloudSha&&!cloudAttempt&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonical(livePayload().state)};
+  window.__movie30StorageReady?.then(ok=>{if(ok&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())});
+  window.__movie30CloudAdoptStartupState=()=>{if(!cloudBusy&&!cloudSha&&!cloudAttempt&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())};
   function protectCloud(remote,reason){
     cloudConflict=true;
     status('GitHub同期を停止しました：'+reason+'。手元の編集は保持しています。両方のJSONを保存して比較してください。','bad');
@@ -5931,7 +5940,10 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         if(remote.app!=='movie30-live'||remote.schema!==2||!remote.state||!movie30ValidState(remote.state)||window.Movie30ScoreEntryGate?.assess(remote,{route:'sync',runtime:'legacy-v23'}).status!=='accept')throw Error('invalid state');
       }catch(_){protectCloud(remoteText||null,'同期先の内容を検証できません');return}
       if(!legacySyncAllowed(state)){status('送信中に点数帯の形式が変わったため同期を停止しました。','bad');return}
-      const sha=entry.sha,remoteState=canonical(remote.state),sentState=canonical(payload.state);
+      const sha=entry.sha,remoteState=canonicalLiveState(remote.state),sentState=canonicalLiveState(payload.state);
+      if(remote.state.rerankV2!=null&&payload.state.rerankV2==null){
+        protectCloud(remoteText,'この端末に同期先の新ランキング履歴がありません');return;
+      }
       // A lost PUT response is acknowledged only when the exact sent state is present.
       if(cloudAttempt&&remoteState===cloudAttempt.state){cloudBase=remoteState;cloudSha=sha;cloudAttempt=null}
       if(remoteState!==sentState&&((cloudSha&&sha!==cloudSha)||(!cloudSha&&remoteState!==cloudBase))){
@@ -5943,6 +5955,11 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         status('保存状態が変わったため同期を中止しました。保存完了後に再試行してください。','bad');return;
       }
       if(remoteState!==sentState){
+        if(payload.state.rerankV2!=null){
+          const analysis=window.__movie30RerankSnapshot?.(payload.state.rerankV2);
+          if(!analysis||canonical(analysis.rerankV2)!==canonical(payload.state.rerankV2))throw Error('新ランキングの送信内容が一致しません');
+          payload.newRanking=analysis;
+        }
         const body={message:`Sync live movie ratings + Letterboxd metadata (${Date.now()})`,content:b64(JSON.stringify({...remote,...payload},null,2)),sha};
         cloudAttempt={state:sentState};
         r=await fetch(url,{method:'PUT',headers:{...headers(token),'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -5957,7 +5974,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         localStorage.setItem('movie30_github_synced_fingerprint_v1',sentDataFp);
         localStorage.setItem(META_FP_KEY,sentMetaFp);
       }catch(_){}
-      if(canonical(livePayload().state)!==sentState){
+      if(canonicalLiveState(liveState())!==sentState){
         status('送信した版は保存済みです。送信中の追加編集は未同期です。');
         clearTimeout(cloudFollowup);cloudFollowup=setTimeout(()=>{let auto=false;try{auto=localStorage.getItem('movie30_github_stable_auto_v1')==='1'}catch(_){}if(auto)syncMetaCloud(false)},3500);
       }else if(legacySyncAllowed(state))status('同期しました。Letterboxd追加日も保存されています。','ok');
@@ -7277,9 +7294,11 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
     if(!root)return out;
     const q=String(document.getElementById('searchRank')?.value||'').trim().toLowerCase();
     const cat=document.getElementById('categoryFilterRank')?.value||'';
+    // Use exactly the same search and advanced-filter predicates as rated films.
+    // Always call match, even with an empty query, for country/language/company filters.
+    const advanced=window.__movie30AdvancedFilter93;
     const pendingRows=allFilms().filter(f=>effectiveScore(f)===null && !(Number(filmStar(f))>0) &&
-      (!q||[displayTitle(f),titleInfo(f).englishTitle,f.year].join(' ').toLowerCase().includes(q)) &&
-      (!cat||filmCategory(f)===cat));
+      match(f,q) && (!cat||filmCategory(f)===cat) && (!advanced||advanced.matches(f)));
     if(pendingRows.length){
       const sec=document.createElement('section');
       sec.className='uns-panel';
@@ -9030,7 +9049,8 @@ function drawCrew(id){
   if(!panel)return;
   const f=filmById(id);if(!f){panel.innerHTML='';return;}
   const d=details(f),m=state.letterboxdMeta?.[id]||{};
-  const tv=m.contentType==='tv_episode'||m.contentType==='tv_series';
+  const tv=m.contentType==='tv_episode'||m.contentType==='tv_series'||
+    m.poster84?.mediaKind84==='tv';
   const directors=d.directors.join('、');
   const creators=d.creators.join('、');
   const empty=d.stored?'TMDbに該当する記載なし':'未取得';
@@ -9066,7 +9086,64 @@ function populateInWatchList(){
 // Lazy, non-blocking poster library. Film scores, reviews and ranks are untouched.
 const POSTER_CDN84='https://image.tmdb.org/t/p/';
 const posterValid84=path=>typeof path==='string'&&/^\/[a-zA-Z0-9_\-./]+\.(jpg|jpeg|png|webp)$/i.test(path)&&!path.includes('..');
-const posterMeta84=f=>state.letterboxdMeta?.[f.id]?.poster84||null;
+const posterIdentity84=f=>{
+  const t=titleInfo(f);
+  return (normPoster84(t.englishTitle)||normPoster84(t.title)||normPoster84(t.originalTitle))+'|'+(Number(f.year)||0);
+};
+// Some short works share their English title with unrelated releases.
+// Use verified TMDb IDs where the source's identity is independently known.
+const posterPinnedMovie84=f=>{
+  const t=titleInfo(f),year=Number(f.year)||0;
+  const aliases=[t.title,t.englishTitle,t.originalTitle,f.lbTitle].map(normPoster84);
+  // 1995 Studio Ghibli / Hayao Miyazaki: On Your Mark, TMDb movie 10840.
+  // Distinct from unrelated works with the same English name.
+  return year===1995&&aliases.includes('onyourmark')?10840:0;
+};
+const posterPinTrust84='pinned-ghibli-onyourmark-1995-v2';
+const posterNames84=f=>{
+  const t=titleInfo(f),m=state.letterboxdMeta?.[f.id]||{};
+  return [...new Set([t.title,t.englishTitle,t.originalTitle,f.lbTitle,f.title,
+    f.englishTitle,f.originalTitle,m.englishTitle,m.originalTitle]
+    .map(normPoster84).filter(Boolean))];
+};
+const posterTitleMatch84=(f,item,kind='movie')=>{
+  if(!item)return false;
+  const aliases=posterNames84(f);
+  const names=kind==='tv'?[item.name,item.original_name]:
+    [item.title,item.original_title,item.name,item.original_name];
+  if(kind==='tv'){
+    // An imported TV episode can have an English title such as
+    // "Series: Episode". Its poster belongs to the parent series.
+    const m=state.letterboxdMeta?.[f.id]||{},t=titleInfo(f);
+    for(const full of [m.englishTitle,t.englishTitle,f.lbTitle]){
+      const prefix=String(full||'').split(':')[0].trim();
+      if(prefix)aliases.push(normPoster84(prefix));
+    }
+  }
+  return names.map(normPoster84).some(name=>name&&aliases.includes(name));
+};
+const posterYearMatch84=(f,item,kind='movie')=>{
+  const year=Number(f.year)||0;
+  const date=kind==='tv'?(item?.first_air_date||''):(item?.release_date||'');
+  const matched=Number(String(date).slice(0,4))||0;
+  // Series start years differ from the air year of later episodes.
+  if(kind==='tv'&&state.letterboxdMeta?.[f.id]?.contentType==='tv_episode')return true;
+  return !year||!matched||Math.abs(year-matched)<=2;
+};
+// Treat stored metadata as untrusted until it matches this exact film identity.
+// A legacy incorrect match for Perfect Blue Lecture Series is deliberately hidden
+// until its own TMDb entry is revalidated (the 2011 Joy Road poster is unrelated).
+const posterMeta84=f=>{
+  const p=state.letterboxdMeta?.[f.id]?.poster84||null;
+  if(!p)return null;
+  if(p.checkedIdentity84&&p.checkedIdentity84!==posterIdentity84(f))return null;
+  const pinned=posterPinnedMovie84(f);
+  if(pinned&&(Number(p.tmdbId)!==pinned||p.posterPinTrust84!==posterPinTrust84))return null;
+  const title=normPoster84(titleInfo(f).title),english=normPoster84(titleInfo(f).englishTitle);
+  if((title==='パーフェクトブルー講座'||english==='perfectbluelectureseries')&&
+     p.checkedIdentity84!==posterIdentity84(f))return null;
+  return p;
+};
 const posterUrl84=(path,size='w185')=>posterValid84(path)?POSTER_CDN84+size+path:'';
 function normPoster84(t){return String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 const posterTasks84=[],queuedPoster84=new Set();let fetchingPoster84=0,savePosterTimer84=0;
@@ -9080,52 +9157,108 @@ function cachePoster84(f,poster){
   savePosterTimer84=setTimeout(()=>{savePosterTimer84=0;save();},4000);
 }
 async function loadPoster84(f,force=false){
-  if(!f) return null;
-  const old=posterMeta84(f);
+  if(!f)return null;
+  const old=posterMeta84(f),identity=posterIdentity84(f);
   if(!force&&posterValid84(old?.path))return old.path;
   if(!force&&old?.checkedAt&&Date.now()-Date.parse(old.checkedAt)<14*86400000)return null;
   if(!getTmdbCredential())return null;
   const m=state.letterboxdMeta?.[f.id]||{};
   const tv=m.contentType==='tv_episode'||m.contentType==='tv_series';
   const stamp=new Date().toISOString();
-  let path=null,matchedId=null;
+  let path=null,matchedId=null,matchedTitle='',sourceKind=tv?'tv':'movie';
+  async function verifiedDetails(kind,id){
+    if(!Number.isSafeInteger(id)||id<=0)return null;
+    const route='/'+kind+'/'+id;
+    let details;
+    try{details=await tmdbFetch(route,{language:'en-US'})}
+    catch(err){
+      // A Letterboxd TV id can be absent from the movie endpoint.
+      if(/HTTP (404|422)/.test(String(err?.message||'')))return null;
+      throw err;
+    }
+    if(posterTitleMatch84(f,details,kind)&&posterYearMatch84(f,details,kind))return details;
+    // A localized title may match even when the English listing does not.
+    const localized=await tmdbFetch(route,{language:'ja-JP'});
+    if(posterTitleMatch84(f,localized,kind)&&posterYearMatch84(f,localized,kind))return localized;
+    return null;
+  }
   if(tv){
-    let id=Number(m.tmdbSeriesId)||0;
-    if(!id){
-      const candidate=(m.englishTitle||titleInfo(f).englishTitle||f.lbTitle||f.title||'').split(':')[0].trim();
+    const id=Number(m.tmdbSeriesId||m.poster84?.tmdbId)||0;
+    let details=null;
+    if(id)details=await verifiedDetails('tv',id);
+    if(!details){
+      const t=titleInfo(f);
+      const raw=m.englishTitle||t.englishTitle||f.lbTitle||t.title||'';
+      const candidate=raw.split(':')[0].trim();
       if(candidate){
         const result=await tmdbFetch('/search/tv',{query:candidate,language:'en-US'});
-        const hit=(result.results||[]).find(x=>normPoster84(x.name)===normPoster84(candidate));
-        id=Number(hit?.id)||0;
+        const matches=(result.results||[]).filter(hit=>
+          posterTitleMatch84(f,hit,'tv')&&posterYearMatch84(f,hit,'tv'));
+        if(matches.length===1)details=await verifiedDetails('tv',Number(matches[0].id));
       }
     }
-    if(id){
-      const details=await tmdbFetch('/tv/'+id,{language:'ja-JP'});
-      path=details.poster_path||null;
-      matchedId=id;
-    }
+    if(details){path=details.poster_path||null;matchedId=Number(details.id)||null;
+      matchedTitle=details.name||details.original_name||'';}
   }else{
-    let id=Number(m.poster84?.tmdbId||titleInfo(f).tmdbId||f.tmdbId)||0;
-    if(id){
-      const details=await tmdbFetch('/movie/'+id,{language:'ja-JP'});
-      path=details.poster_path||null;
-      matchedId=id;
-    }else{
+    // A TMDb number is only meaningful together with its media type.
+    // Letterboxd can supply TV ids for extras, documentary series, etc.
+    const pinned=posterPinnedMovie84(f);
+    const id=pinned||Number(m.poster84?.tmdbId||m.tmdbSeriesId||titleInfo(f).tmdbId||f.tmdbId)||0;
+    let details=null;
+    if(id)details=await verifiedDetails('movie',id);
+    if(pinned){
+      // Fail closed: never replace a known Ghibli short with an equally named
+      // search hit from a different film, even if title and year happen to match.
+      if(details&&details.id!==pinned)details=null;
+      if(details&&details.runtime&&Math.abs(Number(details.runtime)-7)>7)details=null;
+    }
+    if(!pinned&&!details&&id){
+      // Collision example: Perfect Blue Lecture Series is TMDb TV/132131,
+      // while MOVIE/132131 is the entirely unrelated Joy Road.
+      const series=await verifiedDetails('tv',id);
+      if(series){details=series;sourceKind='tv';}
+    }
+    if(!details&&!pinned){
       const t=titleInfo(f);
-      const english=t.englishTitle||f.lbTitle||t.originalTitle||t.title||'';
-      const y=Number(f.year)||0;
-      if(english){
-        const result=await tmdbFetch('/search/movie',{query:english,language:'en-US',include_adult:'false'});
-        const aliases=[english,t.originalTitle,t.title].map(normPoster84).filter(Boolean);
-        const hit=(result.results||[]).find(x=>
-          aliases.includes(normPoster84(x.title))||aliases.includes(normPoster84(x.original_title)));
-        const eligible=hit&&(!y||!hit.release_date||Math.abs(Number(hit.release_date.slice(0,4))-y)<=2);
-        if(eligible){path=hit.poster_path||null;matchedId=hit.id;}
+      const queries=[t.englishTitle,f.lbTitle,t.originalTitle,t.title]
+        .map(x=>String(x||'').trim()).filter((x,i,a)=>x&&a.indexOf(x)===i);
+      for(const query of queries.slice(0,3)){
+        const result=await tmdbFetch('/search/movie',{
+          query,language:'en-US',include_adult:'false'});
+        const matches=(result.results||[]).filter(hit=>
+          posterTitleMatch84(f,hit,'movie')&&posterYearMatch84(f,hit,'movie'));
+        if(matches.length===1){
+          details=await verifiedDetails('movie',Number(matches[0].id));
+          if(details){sourceKind='movie';break}
+        }
       }
+      if(!details){
+        // Rare but valid: a Letterboxd entry classified as "other" actually
+        // has a TMDb TV page (lecture series, specials, mini-series).
+        for(const query of queries.slice(0,2)){
+          const result=await tmdbFetch('/search/tv',{query,language:'en-US'});
+          const hits=(result.results||[]).filter(hit=>
+            posterTitleMatch84(f,hit,'tv')&&posterYearMatch84(f,hit,'tv'));
+          if(hits.length===1){
+            details=await verifiedDetails('tv',Number(hits[0].id));
+            if(details){sourceKind='tv';break}
+          }
+        }
+      }
+    }
+    if(details){
+      path=details.poster_path||null;
+      matchedId=Number(details.id)||null;
+      matchedTitle=sourceKind==='tv'?(details.name||details.original_name||''):
+        (details.title||details.original_title||'');
     }
   }
-  cachePoster84(f,{path:posterValid84(path)?path:null,tmdbId:matchedId,checkedAt:stamp,provider:'tmdb'});
-  return posterValid84(path)?path:null;
+  const valid=posterValid84(path);
+  cachePoster84(f,{path:valid?path:null,tmdbId:matchedId,checkedAt:stamp,
+    provider:'tmdb',checkedIdentity84:identity,matchedTitle84:matchedTitle,
+    validated84:true,mediaKind84:sourceKind,
+    posterPinTrust84:posterPinnedMovie84(f)&&matchedId===posterPinnedMovie84(f)?posterPinTrust84:null});
+  return valid?path:null;
 }
 function setPosterSources84(id,path){
   if(!posterValid84(path))return;
@@ -9137,10 +9270,24 @@ function setPosterSources84(id,path){
     img.parentElement?.classList.add('movie30-has-poster84');
   });
 }
+function clearPosterSources84(id){
+  document.querySelectorAll('.movie30-poster84[data-poster-id]').forEach(img=>{
+    if(img.dataset.posterId!==id)return;
+    img.removeAttribute('src');
+    img.classList.remove('movie30-poster-loaded84');
+    img.parentElement?.classList.remove('movie30-has-poster84');
+  });
+}
 function queuePoster84(f,force=false){
   if(!f||!getTmdbCredential())return;
   const p=posterMeta84(f);
-  if(!force&&posterValid84(p?.path)){setPosterSources84(f.id,p.path);return;}
+  if(!force&&posterValid84(p?.path)){
+    setPosterSources84(f.id,p.path);
+    // Old posters were not checked against the original title when fetched
+    // through an existing TMDb id. Verify lazily while keeping good images visible.
+    if(p.checkedIdentity84===posterIdentity84(f)&&p.validated84===true)return;
+    force=true;
+  }
   if(!force&&p?.checkedAt&&Date.now()-Date.parse(p.checkedAt)<14*86400000)return;
   if(queuedPoster84.has(f.id))return;
   queuedPoster84.add(f.id);posterTasks84.push({id:f.id,force});runPosterQueue84();
@@ -9153,6 +9300,7 @@ function runPosterQueue84(){
     fetchingPoster84++;
     Promise.resolve().then(()=>loadPoster84(f,item.force)).then(path=>{
       if(path)setPosterSources84(item.id,path);
+      else clearPosterSources84(item.id);
       if(selectedId===item.id)drawPosterDetail84(item.id);
     }).catch(e=>{
       // Abort/retry errors are intentionally not persisted as a missing poster.
@@ -9420,6 +9568,13 @@ if(data&&!document.getElementById('directorTool84')){
 populateInWatchList();
 decoratePosters84();
 updateRankPosterMode84();
+window.__movie30PosterBridge84={
+  meta:posterMeta84,
+  url:posterUrl84,
+  queue:queuePoster84,
+  load:loadPoster84,
+  hasCredential:()=>!!getTmdbCredential()
+};
 window.__movie30TmdbCreditsV84={build:BUILD};
 const marker=document.getElementById('movie30BuildV29');if(marker)marker.textContent='app build '+BUILD;
 })();
