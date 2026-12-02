@@ -27,6 +27,16 @@ let browser;
  assert.deepEqual(sent.newRanking.films,local.films,'Synced provisional order matches the displayed model');
  assert(sent.newRanking.films.some(f=>f.rank===null),'Uncompared films keep unknown ranks');
  for(const key of ['exactScores','starOverrides','rankOrder'])assert.deepEqual(sent.state[key],before[key],key+' unchanged');
+ page.on('dialog',dialog=>dialog.accept());
+ const rejected=await page.evaluate(async()=>{
+  const backup=JSON.parse(JSON.stringify(exportPackage()));
+  delete backup.state.storageIntegrity;
+  backup.state.rerankV2.events=[];
+  const before=JSON.stringify(state);
+  const result=await restorePackage(backup);
+  return result===false&&JSON.stringify(state)===before;
+ });
+ assert(rejected,'A backup with a different comparison history must preserve the current history');
  const previous=writes.length;
  await page.evaluate(()=>{state.rerankV2.events.pop();return save()});
  await page.waitForFunction(()=>!state.rerankV2.events.length);

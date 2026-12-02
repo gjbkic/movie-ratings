@@ -512,18 +512,29 @@ function getLbSettings(){try{return {...{username:"gjbkic",auto:true},...(JSON.p
  if(policyOf(incoming)!==expectedPolicy||policyOf(state)!==expectedPolicy){alert('点数帯の形式が異なるため復元を停止しました。対応する更新版でJSONを取り込んでください。現在の記録は変更していません。');return false}
  if(!movie30ValidState(incoming)){alert('復元できません。作品・点数・順位を含む完全なJSONを選んでください。');return false}
  if(incoming.storageIntegrity&&!movie30Candidate(JSON.stringify(incoming),'import')){alert('バックアップの整合性を確認できません。元の保存データを維持しました。');return false}
+ if(incoming.rerankV2!=null&&!Array.isArray(incoming.rerankV2.events)){
+  alert('JSONの新ランキング履歴を確認できないため、復元を停止しました。');return false;
+ }
+ const rankingBeforeRestore=JSON.stringify(state.rerankV2);
+ if(incoming.rerankV2!=null&&state.rerankV2!=null&&JSON.stringify(incoming.rerankV2)!==rankingBeforeRestore){
+  alert('JSONとこの端末の新ランキング履歴が異なるため、復元を停止しました。現在の記録もJSONに保存し、両方の履歴を確認してください。');return false;
+ }
  const count=x=>new Set(Object.values(x.rankOrder||{}).flat()).size;
  if(!confirm('JSONの順位 '+count(incoming)+'件・追加作品 '+incoming.customFilms.length+'件を復元します。現在の追加作品・レビュー・視聴履歴は保持し、同じ作品の点数と順位はJSONを優先します。現在の記録を退避して続行しますか？'))return false;
  const db=await openMovie30Db();
  const archived=db&&await new Promise(resolve=>{try{const tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put({id:'before-import',json:JSON.stringify(state),updatedAt:state.updatedAt});tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false)}catch(_){resolve(false)}});
  if(!archived){movie30StorageWarning(true,false);alert('復元前のバックアップを保存できないため、復元を停止しました。現在のJSONを保存してください。');return false}
+ if(JSON.stringify(state.rerankV2)!==rankingBeforeRestore){
+  alert('復元の準備中に新ランキングが変わったため、復元を停止しました。');return false;
+ }
  const prior=deepCopy(state),next=normalizeState(deepCopy(incoming));delete next.storageIntegrity;
  const ids=new Set(next.customFilms.map(f=>f.id));next.customFilms.push(...prior.customFilms.filter(f=>!ids.has(f.id)));
  // Preserve fields absent from the import, including film metadata and reviews.
  for(const [k,v]of Object.entries(prior)){
-  if(['rankOrder','exactScores','customFilms','updatedAt','storageIntegrity','rankRecovery'].includes(k))continue;
+  if(['rankOrder','exactScores','customFilms','updatedAt','storageIntegrity','rankRecovery','rerankV2'].includes(k))continue;
   if(v&&typeof v==='object'&&!Array.isArray(v))next[k]={...v,...(next[k]||{})};
  }
+ if(incoming.rerankV2==null&&prior.rerankV2!=null)next.rerankV2=prior.rerankV2;
  next.letterboxdMeta={...prior.letterboxdMeta,...next.letterboxdMeta};
  for(const [id,m]of Object.entries(prior.letterboxdMeta||{})){
   const n=next.letterboxdMeta[id]||{};next.letterboxdMeta[id]={...n,...m};
@@ -551,12 +562,14 @@ function getLbSettings(){try{return {...{username:"gjbkic",auto:true},...(JSON.p
     const parsed=new DOMParser().parseFromString(template,'text/html');
     const nodes=[...parsed.querySelectorAll('script')];
     const paths=nodes.map(node=>node.getAttribute('src'));
-    const current=[...document.scripts].map(node=>node.getAttribute('src')).filter(src=>src&&/^app-[\w-]+\.js(?:\?|$)/.test(src));
+    const isAppScript=src=>/^(?:app-[\w-]+|patch-v120|offline-register)\.js(?:\?|$)/.test(src||'');
+    const current=[...document.scripts].map(node=>node.getAttribute('src')).filter(isAppScript);
     if(!paths.length||JSON.stringify(paths)!==JSON.stringify(current)||
-       paths.some(src=>!src||!/^app-[\w-]+\.js(?:\?|$)/.test(src))){
+       paths.some(src=>!isAppScript(src))){
       throw new Error('アプリの読込版が変わっています。JSONを保存し、再読み込みしてからHTMLを作成してください。');
     }
-    const sources=await Promise.all(paths.map(src=>getText(new URL(src,document.baseURI))));
+    // A saved HTML file carries its own source and does not register the site worker.
+    const sources=await Promise.all(paths.filter(src=>!/^offline-register\.js(?:\?|$)/.test(src)).map(src=>getText(new URL(src,document.baseURI))));
     const marker='const EMBEDDED_STATE=/*SNAPSHOT_STATE*/ null;';
     if(sources.filter(source=>source.includes(marker)).length!==1)throw new Error('保存版HTMLのデータ埋込位置を確認できません。JSONを保存してください。');
     program=sources.map(source=>source.replace(marker,"const EMBEDDED_STATE=/*SNAPSHOT_STATE*/ JSON.parse(document.getElementById('movie30-snapshot-data').textContent);")).join('\n;\n');
