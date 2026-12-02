@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796210332798,
-  "sourceUpdatedIso": "2026-12-02T11:18:52.798Z",
+  "sourceUpdatedAt": 1796210364980,
+  "sourceUpdatedIso": "2026-12-02T11:19:24.980Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T11:18:56.745Z",
+    "exportedAt": "2026-12-02T11:19:28.926Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -86601,6 +86601,70 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796210364899-dv5qf",
+          "at": 1796210364899,
+          "ids": [
+            "lb-46-29Fg",
+            "lb-268-29Xu",
+            "lb-109-28wi"
+          ],
+          "displayIds": [
+            "lb-268-29Xu",
+            "lb-109-28wi",
+            "lb-46-29Fg"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-46-29Fg"
+            ],
+            [
+              "lb-268-29Xu"
+            ],
+            [
+              "lb-109-28wi"
+            ]
+          ],
+          "firstPick": "lb-46-29Fg",
+          "genreScope": "同系統を比較 · comfort",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 5,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 3
+          },
+          "triadPositions": [
+            {
+              "id": "lb-268-29Xu",
+              "before": 357,
+              "after": 357,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-109-28wi",
+              "before": 371,
+              "after": 371,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-46-29Fg",
+              "before": 329,
+              "after": 329,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -86617,16 +86681,16 @@
       "n": 450,
       "compared": 450,
       "depth": 446,
-      "confident": 262,
+      "confident": 263,
       "components": 1,
       "drift": {
         "window": 40,
         "median": 2,
-        "p90": 7
+        "p90": 6
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1419,
+      "judged": 1420,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -86635,7 +86699,7 @@
         "within10": 41,
         "within25": 163,
         "within50": 321,
-        "comparable": 91609,
+        "comparable": 91610,
         "totalPairs": 101025,
         "top50": 38,
         "top150": 142,
@@ -87319,13 +87383,13 @@
         "best": 96,
         "worst": 224
       },
-      "custom-1796210163789-73sg": {
-        "best": 1,
-        "worst": 215
-      },
       "lb-123-29I0": {
         "best": 143,
         "worst": 224
+      },
+      "custom-1796210163789-73sg": {
+        "best": 1,
+        "worst": 215
       },
       "lb-78-2aHM": {
         "best": 161,
@@ -87687,10 +87751,6 @@
         "best": 244,
         "worst": 318
       },
-      "lb-246-mqyw": {
-        "best": 252,
-        "worst": 273
-      },
       "lb-12-728": {
         "best": 243,
         "worst": 285
@@ -87698,6 +87758,10 @@
       "lb-64-leq4": {
         "best": 245,
         "worst": 286
+      },
+      "lb-246-mqyw": {
+        "best": 252,
+        "worst": 273
       },
       "custom-1790322759601-kg73": {
         "best": 254,
@@ -87957,7 +88021,7 @@
       },
       "lb-46-29Fg": {
         "best": 318,
-        "worst": 362
+        "worst": 361
       },
       "lb-391-24EC": {
         "best": 319,
@@ -88068,7 +88132,7 @@
         "worst": 369
       },
       "lb-268-29Xu": {
-        "best": 323,
+        "best": 324,
         "worst": 372
       },
       "lb-335-2a0y": {
@@ -90850,9 +90914,22 @@
         ]
       },
       {
+        "id": "lb-123-29I0",
+        "title": "フェイス/オフ",
+        "rank": 170,
+        "genres": [
+          "アクション",
+          "サスペンス",
+          "SF",
+          "ドラマ",
+          "クライム",
+          "娯楽"
+        ]
+      },
+      {
         "id": "custom-1796210163789-73sg",
         "title": "切腹",
-        "rank": 170,
+        "rank": 171,
         "genres": [
           "アクション",
           "ドラマ",
@@ -90864,19 +90941,6 @@
           "サスペンス",
           "胸糞",
           "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "lb-123-29I0",
-        "title": "フェイス/オフ",
-        "rank": 171,
-        "genres": [
-          "アクション",
-          "サスペンス",
-          "SF",
-          "ドラマ",
-          "クライム",
-          "娯楽"
         ]
       },
       {
@@ -92114,23 +92178,9 @@
         ]
       },
       {
-        "id": "lb-246-mqyw",
-        "title": "コンフィデンスマンJP 運勢編",
-        "rank": 262,
-        "genres": [
-          "サスペンス",
-          "コメディ",
-          "ドラマ",
-          "娯楽",
-          "どんでん返し",
-          "comfort",
-          "TV特番・SP"
-        ]
-      },
-      {
         "id": "lb-12-728",
         "title": "フォレスト・ガンプ／一期一会",
-        "rank": 263,
+        "rank": 262,
         "genres": [
           "ドラマ",
           "感動",
@@ -92141,7 +92191,7 @@
       {
         "id": "lb-64-leq4",
         "title": "TENET テネット",
-        "rank": 264,
+        "rank": 263,
         "genres": [
           "SF",
           "アクション",
@@ -92149,6 +92199,20 @@
           "娯楽",
           "時間",
           "特殊構造"
+        ]
+      },
+      {
+        "id": "lb-246-mqyw",
+        "title": "コンフィデンスマンJP 運勢編",
+        "rank": 264,
+        "genres": [
+          "サスペンス",
+          "コメディ",
+          "ドラマ",
+          "娯楽",
+          "どんでん返し",
+          "comfort",
+          "TV特番・SP"
         ]
       },
       {
@@ -269102,6 +269166,70 @@
               "id": "lb-98-2bbs",
               "before": 184,
               "after": 184,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796210364899-dv5qf",
+          "at": 1796210364899,
+          "ids": [
+            "lb-46-29Fg",
+            "lb-268-29Xu",
+            "lb-109-28wi"
+          ],
+          "displayIds": [
+            "lb-268-29Xu",
+            "lb-109-28wi",
+            "lb-46-29Fg"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-46-29Fg"
+            ],
+            [
+              "lb-268-29Xu"
+            ],
+            [
+              "lb-109-28wi"
+            ]
+          ],
+          "firstPick": "lb-46-29Fg",
+          "genreScope": "同系統を比較 · comfort",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 5,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 3
+          },
+          "triadPositions": [
+            {
+              "id": "lb-268-29Xu",
+              "before": 357,
+              "after": 357,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-109-28wi",
+              "before": 371,
+              "after": 371,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-46-29Fg",
+              "before": 329,
+              "after": 329,
               "beforeCount": 450,
               "afterCount": 450
             }
