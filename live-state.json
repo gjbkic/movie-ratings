@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796212748578,
-  "sourceUpdatedIso": "2026-12-02T11:59:08.578Z",
+  "sourceUpdatedAt": 1796212960099,
+  "sourceUpdatedIso": "2026-12-02T12:02:40.099Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T11:59:12.598Z",
+    "exportedAt": "2026-12-02T12:02:44.812Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -87917,6 +87917,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796212960014-2473y",
+          "at": 1796212960014,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-332-28MA",
+          "ids": [
+            "lb-332-28MA",
+            "custom-1792924028576-16ig"
+          ],
+          "displayIds": [
+            "lb-332-28MA",
+            "custom-1792924028576-16ig"
+          ],
+          "groups": [
+            [
+              "lb-332-28MA"
+            ],
+            [
+              "custom-1792924028576-16ig"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792924028576-16ig\u0000lb-332-28MA"
+          ],
+          "genreScope": "同系統を比較 · ドラマ",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 10,
+            "median": 0,
+            "p90": 0,
+            "max": 4,
+            "inversions": 9
+          },
+          "triadPositions": [
+            {
+              "id": "lb-332-28MA",
+              "before": 108,
+              "after": 106,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "custom-1792924028576-16ig",
+              "before": 103,
+              "after": 107,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -87942,7 +87997,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1439,
+      "judged": 1440,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -87951,7 +88006,7 @@
         "within10": 46,
         "within25": 175,
         "within50": 338,
-        "comparable": 92680,
+        "comparable": 92685,
         "totalPairs": 101025,
         "top50": 39,
         "top150": 144,
@@ -88059,10 +88114,6 @@
         "best": 21,
         "worst": 31
       },
-      "lb-112-1W4G": {
-        "best": 17,
-        "worst": 31
-      },
       "lb-18-2ahY": {
         "best": 19,
         "worst": 30
@@ -88074,6 +88125,10 @@
       "lb-88-1RUM": {
         "best": 27,
         "worst": 32
+      },
+      "lb-112-1W4G": {
+        "best": 17,
+        "worst": 31
       },
       "lb-396-251c": {
         "best": 29,
@@ -88367,29 +88422,29 @@
         "best": 90,
         "worst": 108
       },
-      "custom-1792924028576-16ig": {
-        "best": 93,
-        "worst": 118
-      },
       "lb-205-1UlA": {
         "best": 78,
-        "worst": 109
+        "worst": 108
       },
       "custom-1791966715148-h5tp": {
         "best": 85,
         "worst": 118
       },
-      "lb-542-2b6C": {
-        "best": 98,
-        "worst": 119
-      },
       "custom-1792519359060-7ic5": {
         "best": 83,
-        "worst": 114
+        "worst": 112
       },
       "lb-332-28MA": {
         "best": 94,
-        "worst": 115
+        "worst": 113
+      },
+      "custom-1792924028576-16ig": {
+        "best": 96,
+        "worst": 118
+      },
+      "lb-542-2b6C": {
+        "best": 100,
+        "worst": 119
       },
       "custom-1789385860426-8e86": {
         "best": 95,
@@ -90144,24 +90199,9 @@
         ]
       },
       {
-        "id": "lb-112-1W4G",
-        "title": "天空の城ラピュタ",
-        "rank": 26,
-        "genres": [
-          "ファンタジー",
-          "アドベンチャー",
-          "アクション",
-          "子供向け",
-          "世界観",
-          "comfort",
-          "娯楽",
-          "雰囲気・美学"
-        ]
-      },
-      {
         "id": "lb-18-2ahY",
         "title": "グッド・ウィル・ハンティング／旅立ち",
-        "rank": 27,
+        "rank": 26,
         "genres": [
           "ドラマ",
           "青春・若者",
@@ -90173,7 +90213,7 @@
       {
         "id": "lb-137-2a1c",
         "title": "マトリックス リローデッド",
-        "rank": 28,
+        "rank": 27,
         "genres": [
           "SF",
           "アクション",
@@ -90186,12 +90226,27 @@
       {
         "id": "lb-88-1RUM",
         "title": "火垂るの墓",
-        "rank": 29,
+        "rank": 28,
         "genres": [
           "戦争",
           "歴史",
           "ドラマ",
           "切ない"
+        ]
+      },
+      {
+        "id": "lb-112-1W4G",
+        "title": "天空の城ラピュタ",
+        "rank": 29,
+        "genres": [
+          "ファンタジー",
+          "アドベンチャー",
+          "アクション",
+          "子供向け",
+          "世界観",
+          "comfort",
+          "娯楽",
+          "雰囲気・美学"
         ]
       },
       {
@@ -91213,24 +91268,9 @@
         ]
       },
       {
-        "id": "custom-1792924028576-16ig",
-        "title": "嫌われ松子の一生",
-        "rank": 103,
-        "genres": [
-          "コメディ",
-          "ドラマ",
-          "恋愛",
-          "娯楽",
-          "雰囲気・美学",
-          "切ない",
-          "心理・内面",
-          "社会問題・生活"
-        ]
-      },
-      {
         "id": "lb-205-1UlA",
         "title": "ニュー・シネマ・パラダイス",
-        "rank": 104,
+        "rank": 103,
         "genres": [
           "ドラマ",
           "感動",
@@ -91243,7 +91283,7 @@
       {
         "id": "custom-1791966715148-h5tp",
         "title": "HUNTER×HUNTER",
-        "rank": 105,
+        "rank": 104,
         "genres": [
           "TV本編",
           "アクション",
@@ -91259,20 +91299,9 @@
         ]
       },
       {
-        "id": "lb-542-2b6C",
-        "title": "ビッグ・リボウスキ",
-        "rank": 106,
-        "genres": [
-          "クライム",
-          "コメディ",
-          "ドラマ",
-          "娯楽"
-        ]
-      },
-      {
         "id": "custom-1792519359060-7ic5",
         "title": "ブギーナイツ",
-        "rank": 107,
+        "rank": 105,
         "genres": [
           "ドラマ",
           "コメディ",
@@ -91286,12 +91315,38 @@
       {
         "id": "lb-332-28MA",
         "title": "ディパーテッド",
-        "rank": 108,
+        "rank": 106,
         "genres": [
           "クライム",
           "ドラマ",
           "胸糞",
           "サスペンス"
+        ]
+      },
+      {
+        "id": "custom-1792924028576-16ig",
+        "title": "嫌われ松子の一生",
+        "rank": 107,
+        "genres": [
+          "コメディ",
+          "ドラマ",
+          "恋愛",
+          "娯楽",
+          "雰囲気・美学",
+          "切ない",
+          "心理・内面",
+          "社会問題・生活"
+        ]
+      },
+      {
+        "id": "lb-542-2b6C",
+        "title": "ビッグ・リボウスキ",
+        "rank": 108,
+        "genres": [
+          "クライム",
+          "コメディ",
+          "ドラマ",
+          "娯楽"
         ]
       },
       {
@@ -271734,6 +271789,61 @@
               "id": "custom-1790508958519-2edt",
               "before": 16,
               "after": 15,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796212960014-2473y",
+          "at": 1796212960014,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-332-28MA",
+          "ids": [
+            "lb-332-28MA",
+            "custom-1792924028576-16ig"
+          ],
+          "displayIds": [
+            "lb-332-28MA",
+            "custom-1792924028576-16ig"
+          ],
+          "groups": [
+            [
+              "lb-332-28MA"
+            ],
+            [
+              "custom-1792924028576-16ig"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792924028576-16ig\u0000lb-332-28MA"
+          ],
+          "genreScope": "同系統を比較 · ドラマ",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 10,
+            "median": 0,
+            "p90": 0,
+            "max": 4,
+            "inversions": 9
+          },
+          "triadPositions": [
+            {
+              "id": "lb-332-28MA",
+              "before": 108,
+              "after": 106,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "custom-1792924028576-16ig",
+              "before": 103,
+              "after": 107,
               "beforeCount": 450,
               "afterCount": 450
             }
