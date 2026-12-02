@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796227236670,
-  "sourceUpdatedIso": "2026-12-02T16:00:36.670Z",
+  "sourceUpdatedAt": 1796227252123,
+  "sourceUpdatedIso": "2026-12-02T16:00:52.123Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24397,7 +24397,11 @@
       "mediaType": "movie",
       "genre": [
         "ドラマ",
-        "クライム"
+        "クライム",
+        "胸糞",
+        "差別・人権",
+        "心理・内面",
+        "社会問題・生活"
       ],
       "origin": "その他",
       "format": "live",
@@ -24411,7 +24415,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T16:00:40.158Z",
+    "exportedAt": "2026-12-02T16:00:56.127Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -114038,7 +114042,11 @@
       ],
       "custom-1796227234119-pi78": [
         "ドラマ",
-        "クライム"
+        "クライム",
+        "胸糞",
+        "差別・人権",
+        "心理・内面",
+        "社会問題・生活"
       ]
     },
     "originOverrides": {
