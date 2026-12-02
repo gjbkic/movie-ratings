@@ -6703,20 +6703,24 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
   }
   async function applyFreshRss(xml){
     const items=parseLbRss(xml);let ratedAdded=0,pendingAdded=0,updated=0,skipped=0;const seen=new Set();
+    let titlesUpdated=false;
     for(const raw of items){
       const sig=(raw.tmdbId||normKey(raw.title)+raw.year);if(seen.has(sig))continue;seen.add(sig);
       const rating=parseFloat(raw.rating),hasRating=Number.isFinite(rating)&&rating>=0.5;
       let existing=findExistingFilm(raw);
       if(existing){
         if(hasRating&&filmStar(existing)!==rating){state.starOverrides[existing.id]=rating;updated++}
-        if(raw.tmdbId&&!titleInfo(existing).tmdbId)state.titleOverrides[existing.id]={...(state.titleOverrides[existing.id]||{}),tmdbId:Number(raw.tmdbId)};
+        if(raw.tmdbId&&!titleInfo(existing).tmdbId){
+          state.titleOverrides[existing.id]={...(state.titleOverrides[existing.id]||{}),tmdbId:Number(raw.tmdbId)};
+          titlesUpdated=true;
+        }
         continue;
       }
       const meta=await enrichFromTmdb({...raw,tmdbId:raw.tmdbId?Number(raw.tmdbId):null,englishTitle:raw.title});
       if(hasRating){meta.rating=rating;if(addLbFilm(meta))ratedAdded++;continue}
       if(isRecentUnrated(raw)){if(addPending(meta))pendingAdded++}else skipped++;
     }
-    save();render();
+    if(ratedAdded||pendingAdded||updated||titlesUpdated){save();render();}
     return {items,ratedAdded,pendingAdded,totalAdded:ratedAdded+pendingAdded,updated,skipped};
   }
 
