@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796210427617,
-  "sourceUpdatedIso": "2026-12-02T11:20:27.617Z",
+  "sourceUpdatedAt": 1796210446638,
+  "sourceUpdatedIso": "2026-12-02T11:20:46.638Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T11:20:31.582Z",
+    "exportedAt": "2026-12-02T11:20:50.707Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -86884,6 +86884,70 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796210446551-a8em7",
+          "at": 1796210446551,
+          "ids": [
+            "lb-472-1zYm",
+            "custom-1795096338948-r8rs",
+            "lb-76-4vru"
+          ],
+          "displayIds": [
+            "custom-1795096338948-r8rs",
+            "lb-472-1zYm",
+            "lb-76-4vru"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-472-1zYm"
+            ],
+            [
+              "custom-1795096338948-r8rs"
+            ],
+            [
+              "lb-76-4vru"
+            ]
+          ],
+          "firstPick": "lb-472-1zYm",
+          "genreScope": "同系統を比較 · 世界観",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 6,
+            "median": 0,
+            "p90": 0,
+            "max": 3,
+            "inversions": 4
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1795096338948-r8rs",
+              "before": 178,
+              "after": 178,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-472-1zYm",
+              "before": 126,
+              "after": 126,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-76-4vru",
+              "before": 225,
+              "after": 228,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -86900,7 +86964,7 @@
       "n": 450,
       "compared": 450,
       "depth": 446,
-      "confident": 266,
+      "confident": 268,
       "components": 1,
       "drift": {
         "window": 40,
@@ -86909,7 +86973,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1423,
+      "judged": 1424,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -86918,7 +86982,7 @@
         "within10": 41,
         "within25": 164,
         "within50": 327,
-        "comparable": 91802,
+        "comparable": 91808,
         "totalPairs": 101025,
         "top50": 38,
         "top150": 142,
@@ -87600,7 +87664,7 @@
       },
       "custom-1795356835537-a9y2": {
         "best": 96,
-        "worst": 224
+        "worst": 222
       },
       "custom-1796210163789-73sg": {
         "best": 1,
@@ -87612,7 +87676,7 @@
       },
       "lb-78-2aHM": {
         "best": 161,
-        "worst": 219
+        "worst": 217
       },
       "lb-393-24xc": {
         "best": 163,
@@ -87636,7 +87700,7 @@
       },
       "custom-1795096338948-r8rs": {
         "best": 163,
-        "worst": 226
+        "worst": 224
       },
       "lb-495-Msm": {
         "best": 152,
@@ -87822,10 +87886,6 @@
         "best": 206,
         "worst": 251
       },
-      "lb-76-4vru": {
-        "best": 165,
-        "worst": 247
-      },
       "lb-33-29Qy": {
         "best": 165,
         "worst": 249
@@ -87837,6 +87897,10 @@
       "lb-181-2aB0": {
         "best": 198,
         "worst": 248
+      },
+      "lb-76-4vru": {
+        "best": 168,
+        "worst": 247
       },
       "lb-289-2avw": {
         "best": 206,
@@ -87943,7 +88007,7 @@
         "worst": 280
       },
       "lb-397-2a6Q": {
-        "best": 166,
+        "best": 169,
         "worst": 286
       },
       "lb-47-2aA2": {
@@ -88702,13 +88766,13 @@
         "best": 442,
         "worst": 446
       },
-      "lb-124-103U": {
-        "best": 437,
-        "worst": 450
-      },
       "lb-498-25ds": {
         "best": 444,
         "worst": 448
+      },
+      "lb-124-103U": {
+        "best": 437,
+        "worst": 450
       },
       "custom-1792417268319-bu7k": {
         "best": 445,
@@ -91890,24 +91954,9 @@
         ]
       },
       {
-        "id": "lb-76-4vru",
-        "title": "スター・ウォーズ／フォースの覚醒",
-        "rank": 225,
-        "genres": [
-          "SF",
-          "ファンタジー",
-          "アドベンチャー",
-          "世界観",
-          "アクション",
-          "大作",
-          "娯楽",
-          "戦争"
-        ]
-      },
-      {
         "id": "lb-33-29Qy",
         "title": "ハリー・ポッターとアズカバンの囚人",
-        "rank": 226,
+        "rank": 225,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -91923,7 +91972,7 @@
       {
         "id": "lb-545-1vWw",
         "title": "瞳の奥の秘密",
-        "rank": 227,
+        "rank": 226,
         "genres": [
           "どんでん返し",
           "社会問題・生活",
@@ -91936,13 +91985,28 @@
       {
         "id": "lb-181-2aB0",
         "title": "インソムニア",
-        "rank": 228,
+        "rank": 227,
         "genres": [
           "サスペンス",
           "ミステリー",
           "ドラマ",
           "社会問題・生活",
           "心理・内面"
+        ]
+      },
+      {
+        "id": "lb-76-4vru",
+        "title": "スター・ウォーズ／フォースの覚醒",
+        "rank": 228,
+        "genres": [
+          "SF",
+          "ファンタジー",
+          "アドベンチャー",
+          "世界観",
+          "アクション",
+          "大作",
+          "娯楽",
+          "戦争"
         ]
       },
       {
@@ -94876,9 +94940,20 @@
         ]
       },
       {
+        "id": "lb-498-25ds",
+        "title": "17歳のカルテ",
+        "rank": 445,
+        "genres": [
+          "ドラマ",
+          "心理・内面",
+          "青春・若者",
+          "社会問題・生活"
+        ]
+      },
+      {
         "id": "lb-124-103U",
         "title": "メン・イン・ブラック3",
-        "rank": 445,
+        "rank": 446,
         "genres": [
           "SF",
           "ファンタジー",
@@ -94887,17 +94962,6 @@
           "娯楽",
           "時間",
           "コメディ"
-        ]
-      },
-      {
-        "id": "lb-498-25ds",
-        "title": "17歳のカルテ",
-        "rank": 446,
-        "genres": [
-          "ドラマ",
-          "心理・内面",
-          "青春・若者",
-          "社会問題・生活"
         ]
       },
       {
@@ -269668,6 +269732,70 @@
               "id": "custom-1791627813752-lf6s",
               "before": 377,
               "after": 356,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796210446551-a8em7",
+          "at": 1796210446551,
+          "ids": [
+            "lb-472-1zYm",
+            "custom-1795096338948-r8rs",
+            "lb-76-4vru"
+          ],
+          "displayIds": [
+            "custom-1795096338948-r8rs",
+            "lb-472-1zYm",
+            "lb-76-4vru"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-472-1zYm"
+            ],
+            [
+              "custom-1795096338948-r8rs"
+            ],
+            [
+              "lb-76-4vru"
+            ]
+          ],
+          "firstPick": "lb-472-1zYm",
+          "genreScope": "同系統を比較 · 世界観",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 6,
+            "median": 0,
+            "p90": 0,
+            "max": 3,
+            "inversions": 4
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1795096338948-r8rs",
+              "before": 178,
+              "after": 178,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-472-1zYm",
+              "before": 126,
+              "after": 126,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-76-4vru",
+              "before": 225,
+              "after": 228,
               "beforeCount": 450,
               "afterCount": 450
             }
