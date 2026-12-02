@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796227303879,
-  "sourceUpdatedIso": "2026-12-02T16:01:43.879Z",
+  "sourceUpdatedAt": 1796227320752,
+  "sourceUpdatedIso": "2026-12-02T16:02:00.752Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -6939,6 +6939,35 @@
       "letterboxdReportedWatchedDate": null
     },
     {
+      "id": "custom-1796227234119-pi78",
+      "title": "ダンサー・イン・ザ・ダーク",
+      "originalTitle": "Dancer in the Dark",
+      "englishTitle": "Dancer in the Dark",
+      "year": 2000,
+      "score": 84,
+      "star": 3.5,
+      "overallRank": 240,
+      "sameScoreRank": 6,
+      "category": "Letterboxd",
+      "mediaType": "movie",
+      "genre": [
+        "ドラマ",
+        "クライム",
+        "胸糞",
+        "差別・人権",
+        "心理・内面",
+        "社会問題・生活",
+        "サスペンス"
+      ],
+      "origin": "その他",
+      "format": "live",
+      "runtime": 140,
+      "exact": true,
+      "letterboxdAddedDate": "2026-12-02",
+      "letterboxdPublishedAt": "Thu, 3 Dec 2026 01:07:07 +1300",
+      "letterboxdReportedWatchedDate": "2026-12-02"
+    },
+    {
       "id": "custom-1791570909341-auj1",
       "title": "ブラック・ミラー「秘密」",
       "originalTitle": "",
@@ -6946,8 +6975,8 @@
       "year": 2016,
       "score": 84,
       "star": 3.5,
-      "overallRank": 240,
-      "sameScoreRank": 6,
+      "overallRank": 241,
+      "sameScoreRank": 7,
       "category": "Letterboxd",
       "mediaType": "drama",
       "genre": [
@@ -6974,8 +7003,8 @@
       "year": 2015,
       "score": 84,
       "star": 3.5,
-      "overallRank": 241,
-      "sameScoreRank": 7,
+      "overallRank": 242,
+      "sameScoreRank": 8,
       "category": "ファンタジー、アドベンチャー",
       "mediaType": "movie",
       "genre": [
@@ -6993,35 +7022,6 @@
       "letterboxdAddedDate": "2025-09-01",
       "letterboxdPublishedAt": null,
       "letterboxdReportedWatchedDate": null
-    },
-    {
-      "id": "custom-1796227234119-pi78",
-      "title": "ダンサー・イン・ザ・ダーク",
-      "originalTitle": "Dancer in the Dark",
-      "englishTitle": "Dancer in the Dark",
-      "year": 2000,
-      "score": 84,
-      "star": 3.5,
-      "overallRank": 242,
-      "sameScoreRank": 8,
-      "category": "Letterboxd",
-      "mediaType": "movie",
-      "genre": [
-        "ドラマ",
-        "クライム",
-        "胸糞",
-        "差別・人権",
-        "心理・内面",
-        "社会問題・生活",
-        "サスペンス"
-      ],
-      "origin": "その他",
-      "format": "live",
-      "runtime": 140,
-      "exact": true,
-      "letterboxdAddedDate": "2026-12-02",
-      "letterboxdPublishedAt": "Thu, 3 Dec 2026 01:07:07 +1300",
-      "letterboxdReportedWatchedDate": "2026-12-02"
     },
     {
       "id": "lb-181-2aB0",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T16:01:48.010Z",
+    "exportedAt": "2026-12-02T16:02:04.698Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -97950,9 +97950,9 @@
         "custom-1796138653416-yzwy",
         "custom-1795096338948-r8rs",
         "lb-64-leq4",
+        "custom-1796227234119-pi78",
         "custom-1791570909341-auj1",
         "lb-99-4hk0",
-        "custom-1796227234119-pi78",
         "lb-181-2aB0",
         "lb-70-29FU",
         "lb-574-29CQ",
