@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796226768994,
-  "sourceUpdatedIso": "2026-12-02T15:52:48.994Z",
+  "sourceUpdatedAt": 1796226795901,
+  "sourceUpdatedIso": "2026-12-02T15:53:15.901Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T15:52:53.115Z",
+    "exportedAt": "2026-12-02T15:53:19.728Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -132611,7 +132611,7 @@
         "addedDate": "2025-09-01",
         "addedDateSource": "letterboxd-export-2026-09-27",
         "note": "よい。ネットのハイプはあまり分からないが、ジム・キャリーはよく演じてるし、少しどんでん返しなのか分からないがそれもよくできてた。ちょっとしたコメディもあり、こういう系統のコメディ全振りじゃないジム・キャリー好き",
-        "noteSource": "letterboxd-export",
+        "noteSource": "manual",
         "noteImportedAt": "2026-10-10T10:44:56.532Z",
         "watchedFlag": true,
         "watchedAddedDate": "2025-09-01",
@@ -132696,7 +132696,8 @@
           "formatHint": "",
           "releaseDate": "1998-06-04",
           "runtime": 103
-        }
+        },
+        "noteEditedAt": "2026-12-02T15:53:15.843Z"
       },
       "lb-160-2b8e": {
         "addedDate": "2025-09-01",
