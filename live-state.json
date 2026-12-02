@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796210165047,
-  "sourceUpdatedIso": "2026-12-02T11:16:05.047Z",
+  "sourceUpdatedAt": 1796210205826,
+  "sourceUpdatedIso": "2026-12-02T11:16:45.826Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24366,7 +24366,14 @@
       "genre": [
         "アクション",
         "ドラマ",
-        "歴史"
+        "歴史",
+        "哲学・思想",
+        "心理・内面",
+        "社会問題・生活",
+        "娯楽",
+        "サスペンス",
+        "胸糞",
+        "雰囲気・美学"
       ],
       "origin": "その他",
       "format": "live",
@@ -24380,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T11:16:08.495Z",
+    "exportedAt": "2026-12-02T11:16:50.138Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -111889,7 +111896,14 @@
       "custom-1796210163789-73sg": [
         "アクション",
         "ドラマ",
-        "歴史"
+        "歴史",
+        "哲学・思想",
+        "心理・内面",
+        "社会問題・生活",
+        "娯楽",
+        "サスペンス",
+        "胸糞",
+        "雰囲気・美学"
       ]
     },
     "originOverrides": {
@@ -206577,6 +206591,17 @@
           "creators": [],
           "source": "tmdb",
           "fetchedAt": "2026-12-02T11:16:04.501Z"
+        },
+        "poster84": {
+          "path": "/5konZnIbcAxZjP616Cz5o9bKEfW.jpg",
+          "tmdbId": 14537,
+          "checkedAt": "2026-12-02T11:16:08.713Z",
+          "provider": "tmdb",
+          "checkedIdentity84": "harakiri|1962",
+          "matchedTitle84": "Harakiri",
+          "validated84": true,
+          "mediaKind84": "movie",
+          "posterPinTrust84": null
         }
       }
     },
