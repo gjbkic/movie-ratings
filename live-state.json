@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796210741503,
-  "sourceUpdatedIso": "2026-12-02T11:25:41.503Z",
+  "sourceUpdatedAt": 1796212748578,
+  "sourceUpdatedIso": "2026-12-02T11:59:08.578Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -389,7 +389,7 @@
         "胸糞",
         "雰囲気・美学"
       ],
-      "origin": "その他",
+      "origin": "日本",
       "format": "live",
       "runtime": 108,
       "exact": true,
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T11:25:45.601Z",
+    "exportedAt": "2026-12-02T11:59:12.598Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -87917,61 +87917,6 @@
             }
           ],
           "jumpChecks": []
-        },
-        {
-          "id": "rrpair-1796210741425-oqwjv",
-          "at": 1796210741425,
-          "kind": "pair-review",
-          "mode": "direct",
-          "editorFocus": "custom-1796210163789-73sg",
-          "ids": [
-            "custom-1796210163789-73sg",
-            "lb-353-Sw0"
-          ],
-          "displayIds": [
-            "custom-1796210163789-73sg",
-            "lb-353-Sw0"
-          ],
-          "groups": [
-            [
-              "custom-1796210163789-73sg"
-            ],
-            [
-              "lb-353-Sw0"
-            ]
-          ],
-          "reviewResolves": [
-            "custom-1796210163789-73sg\u0000lb-353-Sw0"
-          ],
-          "genreScope": "同系統を比較 · ドラマ・心理・内面",
-          "rankDelta": {
-            "version": 1,
-            "shared": 450,
-            "newCompared": 0,
-            "seenAfter": 450,
-            "changed": 6,
-            "median": 0,
-            "p90": 0,
-            "max": 4,
-            "inversions": 8
-          },
-          "triadPositions": [
-            {
-              "id": "custom-1796210163789-73sg",
-              "before": 16,
-              "after": 12,
-              "beforeCount": 450,
-              "afterCount": 450
-            },
-            {
-              "id": "lb-353-Sw0",
-              "before": 13,
-              "after": 15,
-              "beforeCount": 450,
-              "afterCount": 450
-            }
-          ],
-          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -87981,18 +87926,14 @@
       "genrePlanVersion": 113,
       "rankingMethodVersion": 124,
       "heldReviewNoticeVersion": 118,
-      "cycleReviewQueue": [
-        {
-          "key": "rrpair-1794804494356-oco56|custom-1790508958519-2edt\u0000lb-467-ptEI"
-        }
-      ],
+      "cycleReviewQueue": [],
       "cycleReviewVersion": 119
     },
     "summary": {
       "n": 450,
       "compared": 450,
       "depth": 448,
-      "confident": 272,
+      "confident": 271,
       "components": 1,
       "drift": {
         "window": 40,
@@ -88001,16 +87942,16 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1440,
+      "judged": 1439,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
         "n": 450,
         "exact": 1,
-        "within10": 47,
+        "within10": 46,
         "within25": 175,
         "within50": 338,
-        "comparable": 92682,
+        "comparable": 92680,
         "totalPairs": 101025,
         "top50": 39,
         "top150": 144,
@@ -88044,7 +87985,7 @@
       },
       "custom-1790420198451-g42l": {
         "best": 7,
-        "worst": 11
+        "worst": 13
       },
       "custom-1791664054514-pksv": {
         "best": 8,
@@ -88058,48 +87999,48 @@
         "best": 8,
         "worst": 11
       },
-      "custom-1790508958519-2edt": {
-        "best": 10,
-        "worst": 13
-      },
-      "custom-1796210163789-73sg": {
-        "best": 11,
-        "worst": 14
-      },
       "custom-1792873754553-ugfj": {
         "best": 5,
-        "worst": 17
+        "worst": 13
       },
       "custom-1790254612541-iyij": {
         "best": 9,
-        "worst": 16
+        "worst": 12
       },
       "lb-353-Sw0": {
-        "best": 13,
-        "worst": 17
+        "best": 10,
+        "worst": 13
       },
       "lb-467-ptEI": {
+        "best": 12,
+        "worst": 14
+      },
+      "custom-1790508958519-2edt": {
+        "best": 14,
+        "worst": 15
+      },
+      "custom-1796210163789-73sg": {
         "best": 15,
-        "worst": 18
+        "worst": 28
       },
       "lb-334-1Tp2": {
-        "best": 16,
+        "best": 15,
         "worst": 19
       },
       "lb-81-2aqc": {
-        "best": 17,
+        "best": 16,
         "worst": 30
       },
       "custom-1790458138074-p8hs": {
-        "best": 17,
+        "best": 16,
         "worst": 21
       },
       "custom-1793274150349-1cex": {
-        "best": 18,
+        "best": 17,
         "worst": 23
       },
       "lb-323-1VEo": {
-        "best": 19,
+        "best": 18,
         "worst": 27
       },
       "lb-10-kSz4": {
@@ -88107,27 +88048,27 @@
         "worst": 31
       },
       "lb-116-1YYc": {
-        "best": 20,
+        "best": 19,
         "worst": 29
       },
       "lb-322-2aeA": {
-        "best": 19,
+        "best": 18,
         "worst": 27
       },
       "lb-8-6YK": {
-        "best": 22,
+        "best": 21,
         "worst": 31
       },
       "lb-112-1W4G": {
-        "best": 18,
+        "best": 17,
         "worst": 31
       },
       "lb-18-2ahY": {
-        "best": 20,
+        "best": 19,
         "worst": 30
       },
       "lb-137-2a1c": {
-        "best": 22,
+        "best": 21,
         "worst": 31
       },
       "lb-88-1RUM": {
@@ -88147,11 +88088,11 @@
         "worst": 39
       },
       "lb-491-29R2": {
-        "best": 12,
+        "best": 16,
         "worst": 45
       },
       "lb-97-2a7u": {
-        "best": 23,
+        "best": 22,
         "worst": 39
       },
       "lb-333-2b4m": {
@@ -88711,7 +88652,7 @@
         "worst": 231
       },
       "custom-1796138653416-yzwy": {
-        "best": 12,
+        "best": 16,
         "worst": 215
       },
       "custom-1792067620393-qnt8": {
@@ -89970,43 +89911,9 @@
         ]
       },
       {
-        "id": "custom-1790508958519-2edt",
-        "title": "怪物",
-        "rank": 11,
-        "genres": [
-          "ミステリー",
-          "ドラマ",
-          "恋愛",
-          "サスペンス",
-          "雰囲気・美学",
-          "青春・若者",
-          "差別・人権",
-          "心理・内面",
-          "社会問題・生活",
-          "特殊構造"
-        ]
-      },
-      {
-        "id": "custom-1796210163789-73sg",
-        "title": "切腹",
-        "rank": 12,
-        "genres": [
-          "アクション",
-          "ドラマ",
-          "歴史",
-          "哲学・思想",
-          "心理・内面",
-          "社会問題・生活",
-          "娯楽",
-          "サスペンス",
-          "胸糞",
-          "雰囲気・美学"
-        ]
-      },
-      {
         "id": "custom-1792873754553-ugfj",
         "title": "紀子の食卓",
-        "rank": 13,
+        "rank": 11,
         "genres": [
           "ドラマ",
           "スリラー",
@@ -90024,7 +89931,7 @@
       {
         "id": "custom-1790254612541-iyij",
         "title": "未来世紀ブラジル",
-        "rank": 14,
+        "rank": 12,
         "genres": [
           "SF",
           "世界観",
@@ -90043,7 +89950,7 @@
       {
         "id": "lb-353-Sw0",
         "title": "ブラック・スワン",
-        "rank": 15,
+        "rank": 13,
         "genres": [
           "ドラマ",
           "スリラー",
@@ -90058,7 +89965,7 @@
       {
         "id": "lb-467-ptEI",
         "title": "新世紀エヴァンゲリオン",
-        "rank": 16,
+        "rank": 14,
         "genres": [
           "アクション",
           "SF",
@@ -90072,6 +89979,40 @@
           "娯楽",
           "心理・内面",
           "TV本編"
+        ]
+      },
+      {
+        "id": "custom-1790508958519-2edt",
+        "title": "怪物",
+        "rank": 15,
+        "genres": [
+          "ミステリー",
+          "ドラマ",
+          "恋愛",
+          "サスペンス",
+          "雰囲気・美学",
+          "青春・若者",
+          "差別・人権",
+          "心理・内面",
+          "社会問題・生活",
+          "特殊構造"
+        ]
+      },
+      {
+        "id": "custom-1796210163789-73sg",
+        "title": "切腹",
+        "rank": 16,
+        "genres": [
+          "アクション",
+          "ドラマ",
+          "歴史",
+          "哲学・思想",
+          "心理・内面",
+          "社会問題・生活",
+          "娯楽",
+          "サスペンス",
+          "胸糞",
+          "雰囲気・美学"
         ]
       },
       {
@@ -114445,7 +114386,7 @@
       "custom-1796138653416-yzwy": "その他",
       "custom-1796138654405-riqc": "その他",
       "custom-1796192699450-tup4": "その他",
-      "custom-1796210163789-73sg": "その他"
+      "custom-1796210163789-73sg": "日本"
     },
     "formatOverrides": {
       "lb-0-hTha": "live",
@@ -271798,61 +271739,6 @@
             }
           ],
           "jumpChecks": []
-        },
-        {
-          "id": "rrpair-1796210741425-oqwjv",
-          "at": 1796210741425,
-          "kind": "pair-review",
-          "mode": "direct",
-          "editorFocus": "custom-1796210163789-73sg",
-          "ids": [
-            "custom-1796210163789-73sg",
-            "lb-353-Sw0"
-          ],
-          "displayIds": [
-            "custom-1796210163789-73sg",
-            "lb-353-Sw0"
-          ],
-          "groups": [
-            [
-              "custom-1796210163789-73sg"
-            ],
-            [
-              "lb-353-Sw0"
-            ]
-          ],
-          "reviewResolves": [
-            "custom-1796210163789-73sg\u0000lb-353-Sw0"
-          ],
-          "genreScope": "同系統を比較 · ドラマ・心理・内面",
-          "rankDelta": {
-            "version": 1,
-            "shared": 450,
-            "newCompared": 0,
-            "seenAfter": 450,
-            "changed": 6,
-            "median": 0,
-            "p90": 0,
-            "max": 4,
-            "inversions": 8
-          },
-          "triadPositions": [
-            {
-              "id": "custom-1796210163789-73sg",
-              "before": 16,
-              "after": 12,
-              "beforeCount": 450,
-              "afterCount": 450
-            },
-            {
-              "id": "lb-353-Sw0",
-              "before": 13,
-              "after": 15,
-              "beforeCount": 450,
-              "afterCount": 450
-            }
-          ],
-          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -271862,11 +271748,7 @@
       "genrePlanVersion": 113,
       "rankingMethodVersion": 124,
       "heldReviewNoticeVersion": 118,
-      "cycleReviewQueue": [
-        {
-          "key": "rrpair-1794804494356-oco56|custom-1790508958519-2edt\u0000lb-467-ptEI"
-        }
-      ],
+      "cycleReviewQueue": [],
       "cycleReviewVersion": 119
     }
   }
