@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796226603802,
-  "sourceUpdatedIso": "2026-12-02T15:50:03.802Z",
+  "sourceUpdatedAt": 1796226648167,
+  "sourceUpdatedIso": "2026-12-02T15:50:48.167Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T15:50:07.333Z",
+    "exportedAt": "2026-12-02T15:50:51.921Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -164529,7 +164529,9 @@
           "fetchedAt": "2026-11-30T01:18:19.857217+00:00"
         },
         "poster84": {
-          "tmdbId": 10840,
+          "path": null,
+          "tmdbId": null,
+          "checkedAt": "2026-12-02T15:50:43.394Z",
           "provider": "tmdb",
           "checkedIdentity84": "onyourmark|1995",
           "matchedTitle84": "",
