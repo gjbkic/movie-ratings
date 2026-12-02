@@ -3,7 +3,7 @@ const {launch,origin,ready,assert,snapshot}=require('./harness.cjs');
 const {remoteFrom,reply}=require('./cloud-fixture.cjs');
 let browser;
 (async()=>{
- browser=await launch();const page=await browser.newPage();
+ browser=await launch();const context=await browser.newContext(),page=await context.newPage();
  const writes=[];let remote,sha='synthetic-sha';
  await page.route('https://api.github.com/repos/gjbkic/movie-ratings/contents/live-state.json',async route=>{
   if(route.request().method()==='GET')return route.fulfill({json:reply(remote,sha)});
@@ -37,12 +37,18 @@ let browser;
   return result===false&&JSON.stringify(state)===before;
  });
  assert(rejected,'A backup with a different comparison history must preserve the current history');
+ const peer=await context.newPage();
+ await peer.goto(origin);await ready(peer);
+ assert.deepEqual((await snapshot(peer)).rerankV2,local.rerankV2,'A newly opened tab retains saved comparisons');
  const previous=writes.length;
  await page.evaluate(()=>{state.rerankV2.events.pop();return save()});
  await page.waitForFunction(()=>!state.rerankV2.events.length);
  await page.evaluate(()=>window.__movie30SyncGithub(true));
  assert(writes.length>previous,'Undo is also synchronized');
  assert.equal(writes.at(-1).state.rerankV2.events.length,local.rerankV2.events.length-1);
+ await peer.waitForFunction(()=>state.rerankV2?.events.length===0);
+ assert.deepEqual((await snapshot(peer)).rerankV2,writes.at(-1).state.rerankV2,'A clean peer receives the committed undo');
+ await peer.close();
  const history=structuredClone(remote.state.rerankV2),ranking=structuredClone(remote.newRanking),prior=writes.length;
  await page.reload();await ready(page);
  assert.deepEqual((await snapshot(page)).rerankV2,history,'Comparison history survives reload');

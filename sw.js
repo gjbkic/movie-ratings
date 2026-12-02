@@ -35,12 +35,12 @@ const SHELL_ASSETS=[
   "app-viewing-reconcile-20261019.js?v=1",
   "app-last-attack-merge-20261022.js?v=20261022a",
   "app-crayon-duplicate-repair.js?v=20261031b",
-  "patch-v120.js?v=20261125-review38",
+  "patch-v120.js?v=20261202a-integration",
   "app-studio-metadata.js?v=20261125-review38",
   "app-classification-metadata.js?v=20261125-review38",
   "app-review-assignment-repair.js?v=20261125review38",
   "app-boot.js?v=20261202a-integration",
-  "offline-register.js?v=20261125-review38"
+  "offline-register.js?v=20261202a-integration"
 ];
 const BASE=self.registration.scope;
 const START_URL=new URL('./',BASE).href;
