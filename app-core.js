@@ -6704,9 +6704,11 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
   async function browserFetchFresh(username){
     const url=`https://letterboxd.com/${encodeURIComponent(username)}/rss/?movie30=${Date.now()}`;
     const targets=[url,'https://api.allorigins.win/raw?url='+encodeURIComponent(url),'https://corsproxy.io/?url='+encodeURIComponent(url),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)];
+    // Keep the four fresh sources in order, but do not spend a minute on stalled reads.
+    const attemptTimeoutMs=5000;
     let errs=[],timedOut=false;
     for(const target of targets){
-      try{const {response:r,text:t}=await window.Movie30LbTransport.read(target,{cache:'no-store',headers:{Accept:'application/rss+xml,application/xml,text/xml,text/plain,*/*'}});if(!r.ok)throw new Error('HTTP '+r.status);if(!/<(?:rss|item)[\s>]/i.test(t))throw new Error('RSS形式ではありません');return t}catch(e){timedOut=timedOut||e?.name==='TimeoutError';errs.push(e?.message||String(e))}
+      try{const {response:r,text:t}=await window.Movie30LbTransport.read(target,{cache:'no-store',headers:{Accept:'application/rss+xml,application/xml,text/xml,text/plain,*/*'}},attemptTimeoutMs);if(!r.ok)throw new Error('HTTP '+r.status);if(!/<(?:rss|item)[\s>]/i.test(t))throw new Error('RSS形式ではありません');return t}catch(e){timedOut=timedOut||e?.name==='TimeoutError';errs.push(e?.message||String(e))}
     }
     if(!timedOut&&String(username).toLowerCase()==='gjbkic'){
       const {response:r,text:t}=await window.Movie30LbTransport.read('./letterboxd-gjbkic.xml?v='+Date.now(),{cache:'no-store'});if(r.ok){if(/<(?:rss|item)[\s>]/i.test(t))return t}
@@ -6746,9 +6748,10 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
         }
         continue;
       }
+      if(!hasRating&&!isRecentUnrated(raw)){skipped++;continue;}
       const meta=await enrichFromTmdb({...raw,tmdbId:raw.tmdbId?Number(raw.tmdbId):null,englishTitle:raw.title});
       if(hasRating){meta.rating=rating;if(addLbFilm(meta))ratedAdded++;continue}
-      if(isRecentUnrated(raw)){if(addPending(meta))pendingAdded++}else skipped++;
+      if(addPending(meta))pendingAdded++;
     }
     if(ratedAdded||pendingAdded||updated||titlesUpdated){save();render();}
     return {items,ratedAdded,pendingAdded,totalAdded:ratedAdded+pendingAdded,updated,skipped};
@@ -6769,6 +6772,7 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
       }else{
         setLbStatus('Letterboxd RSSを直接確認中…');xml=await browserFetchFresh(username);source='直接確認';
       }
+      setLbStatus('Letterboxd RSSを取得しました。作品を照合・反映しています…');
       const z=await applyFreshRss(xml),latest=z.items[0]||{},count=verified?.itemCount??z.items.length,latestTitle=verified?.latestTitle||latest.title||'',latestDate=verified?.latestWatchedDate||latest.watchedDate||'';
       let msg=`同期完了：新規 ${z.totalAdded}本`;
       if(z.totalAdded)msg+=`（採点済み ${z.ratedAdded}／未採点 ${z.pendingAdded}）`;

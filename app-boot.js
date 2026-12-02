@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261202a-integration';
+    if (build) build.textContent = 'app build 20261202b-release';
 
     try {
       // All saved candidates have been read and raw local records archived.
