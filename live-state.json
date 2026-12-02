@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796222655181,
-  "sourceUpdatedIso": "2026-12-02T14:44:15.181Z",
+  "sourceUpdatedAt": 1796226603802,
+  "sourceUpdatedIso": "2026-12-02T15:50:03.802Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24387,7 +24387,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-02T14:44:19.179Z",
+    "exportedAt": "2026-12-02T15:50:07.333Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -88204,12 +88204,12 @@
           "jumpChecks": []
         },
         {
-          "id": "rr2-1796222655101-2g89z",
-          "at": 1796222655101,
+          "id": "rr2-1796222664097-d7kz8",
+          "at": 1796222664097,
           "ids": [
             "custom-1796210163789-73sg",
-            "lb-90-71Y",
-            "lb-66-2aq2"
+            "lb-66-2aq2",
+            "lb-90-71Y"
           ],
           "displayIds": [
             "custom-1796210163789-73sg",
@@ -88223,10 +88223,8 @@
               "custom-1796210163789-73sg"
             ],
             [
+              "lb-66-2aq2",
               "lb-90-71Y"
-            ],
-            [
-              "lb-66-2aq2"
             ]
           ],
           "firstPick": "custom-1796210163789-73sg",
@@ -88298,10 +88296,10 @@
       "bounds": {
         "n": 450,
         "exact": 1,
-        "within10": 47,
-        "within25": 177,
+        "within10": 46,
+        "within25": 176,
         "within50": 339,
-        "comparable": 92705,
+        "comparable": 92680,
         "totalPairs": 101025,
         "top50": 39,
         "top150": 144,
@@ -88519,7 +88517,7 @@
       },
       "lb-395-2bdo": {
         "best": 42,
-        "worst": 60
+        "worst": 61
       },
       "lb-262-29Du": {
         "best": 46,
@@ -88527,7 +88525,7 @@
       },
       "lb-65-2auI": {
         "best": 48,
-        "worst": 62
+        "worst": 71
       },
       "lb-49-27US": {
         "best": 53,
@@ -88547,34 +88545,34 @@
       },
       "custom-1792318978542-vitq": {
         "best": 37,
-        "worst": 63
+        "worst": 64
       },
       "custom-1790322763195-rro9": {
         "best": 40,
-        "worst": 64
+        "worst": 65
       },
       "lb-90-71Y": {
         "best": 51,
-        "worst": 65
+        "worst": 78
       },
       "lb-489-7T2k": {
         "best": 49,
         "worst": 66
       },
       "lb-66-2aq2": {
-        "best": 55,
+        "best": 50,
         "worst": 67
       },
       "lb-487-28JG": {
-        "best": 56,
+        "best": 54,
         "worst": 68
       },
       "custom-1791057232858-35ld": {
-        "best": 59,
+        "best": 57,
         "worst": 69
       },
       "lb-253-SVAW": {
-        "best": 60,
+        "best": 58,
         "worst": 74
       },
       "added-anchor-579": {
@@ -88594,11 +88592,11 @@
         "worst": 83
       },
       "lb-460-20eA": {
-        "best": 65,
+        "best": 64,
         "worst": 81
       },
       "custom-1791966534875-2yiz": {
-        "best": 66,
+        "best": 65,
         "worst": 82
       },
       "lb-368-2as8": {
@@ -88606,19 +88604,19 @@
         "worst": 82
       },
       "custom-1791353624251-egky": {
-        "best": 61,
+        "best": 59,
         "worst": 87
       },
       "custom-1793799815264-djtv": {
-        "best": 62,
+        "best": 60,
         "worst": 91
       },
       "lb-313-29eY": {
-        "best": 63,
+        "best": 61,
         "worst": 92
       },
       "lb-301-2a2a": {
-        "best": 61,
+        "best": 59,
         "worst": 84
       },
       "lb-383-22mQ": {
@@ -88638,11 +88636,11 @@
         "worst": 96
       },
       "lb-566-2b5u": {
-        "best": 67,
+        "best": 66,
         "worst": 94
       },
       "custom-1789387775661-0mdh": {
-        "best": 72,
+        "best": 71,
         "worst": 95
       },
       "lb-308-kPxE": {
@@ -88698,7 +88696,7 @@
         "worst": 142
       },
       "lb-471-8LnQ": {
-        "best": 64,
+        "best": 62,
         "worst": 109
       },
       "custom-1795119763181-r9ye": {
@@ -178158,12 +178156,13 @@
         "poster84": {
           "path": null,
           "tmdbId": null,
-          "checkedAt": "2026-11-12T17:10:21.259Z",
+          "checkedAt": "2026-12-02T15:49:56.832Z",
           "provider": "tmdb",
           "checkedIdentity84": "anikuri15agatheringofcats|2007",
           "matchedTitle84": "",
           "validated84": true,
-          "mediaKind84": "movie"
+          "mediaKind84": "movie",
+          "posterPinTrust84": null
         },
         "studio130": {
           "schema": 2,
@@ -272377,12 +272376,12 @@
           "jumpChecks": []
         },
         {
-          "id": "rr2-1796222655101-2g89z",
-          "at": 1796222655101,
+          "id": "rr2-1796222664097-d7kz8",
+          "at": 1796222664097,
           "ids": [
             "custom-1796210163789-73sg",
-            "lb-90-71Y",
-            "lb-66-2aq2"
+            "lb-66-2aq2",
+            "lb-90-71Y"
           ],
           "displayIds": [
             "custom-1796210163789-73sg",
@@ -272396,10 +272395,8 @@
               "custom-1796210163789-73sg"
             ],
             [
+              "lb-66-2aq2",
               "lb-90-71Y"
-            ],
-            [
-              "lb-66-2aq2"
             ]
           ],
           "firstPick": "custom-1796210163789-73sg",
