@@ -2433,5 +2433,5 @@ window.addEventListener('movie30-studio-update',()=>{
 });
 document.head.appendChild(rrStyle);
 rrInstall();
-Promise.resolve(window.__movie30StorageReady).then(()=>{if(state.rerankV2&&!window.__movie30RecoveryBlocked)save(false)}).catch(()=>{});
+Promise.resolve(window.__movie30StorageReady).then(()=>{if(state.rerankV2&&!window.__movie30RecoveryBlocked&&!window.__movie30TabConflict)save(false)}).catch(()=>{});
 })();

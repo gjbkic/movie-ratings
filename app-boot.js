@@ -10,18 +10,18 @@
     }
     window.__movie30BulkBoot = false;
     window.__movie30CloudAdoptStartupState?.();
-    save(false);
+    if(!window.__movie30TabConflict)save(false);
 
     document.querySelectorAll(".tab").forEach(button => {
       button.onclick = () => {
         view.page = button.dataset.page;
-        save();
+        if(!window.__movie30TabConflict)save();
         render();
       };
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261205c-recovery';
+    if (build) build.textContent = 'app build 20261205d-save-recovery';
 
     try {
       // All saved candidates have been read and raw local records archived.

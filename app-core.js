@@ -24,6 +24,7 @@ function movie30WriteSnapshot(json,updatedAt,receipt){if(window.__movie30DbReadU
 let movie30Candidates=[],movie30LastSavedJson='',movie30StartupArchive=[];
 // Same-origin tab coordination. Neither timestamps nor checksums establish ancestry.
 let movie30DiskBase=null,movie30PendingWrites=0,movie30PeerReceipt=null;
+let movie30EquivalentDiskStamp=0;
 let movie30Channel=null;
 try{movie30Channel=new BroadcastChannel('movie30-committed-state');movie30Channel.onmessage=e=>{movie30PeerReceipt=e.data;movie30ReceivePeer()}}catch(_){}
 function movie30Payload(value){
@@ -66,11 +67,36 @@ async function movie30ReadDisk(){
  }catch(error){window.__movie30DbReadUncertain=true;window.__movie30LastDbError=error.message;throw error}
 }
 function movie30SameDisk(a,b){return !!a&&!!b&&a.local===b.local&&a.db===b.db}
+// A new save envelope alone does not establish a divergent edit. Rebase only
+// when each changed store has the same valid content as that store's own base.
+function movie30RebaseEquivalentDisk(disk){
+ if(!movie30DiskBase)return false;
+ let high=movie30EquivalentDiskStamp;
+ for(const key of ['local','db']){
+  const next=disk[key],previous=movie30DiskBase[key];
+  if(next===previous)continue;
+  if(!next||!previous)return false;
+  const a=movie30Candidate(next,key),b=movie30Candidate(previous,key);
+  if(!a||!b||!Number.isSafeInteger(a.stamp)||a.stamp<0||a.stamp>=8640000000000000)return false;
+  const content=movie30Payload(a.state);
+  if(!content||content!==movie30Payload(b.state))return false;
+  high=Math.max(high,a.stamp);
+ }
+ movie30DiskBase=disk;
+ movie30EquivalentDiskStamp=high;
+ return true;
+}
 async function movie30Record(id){
  const db=await openMovie30Db();if(!db)return null;
  return new Promise(resolve=>{try{const tx=db.transaction('snapshots','readonly'),r=tx.objectStore('snapshots').get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=tx.onabort=()=>resolve(null)}catch(_){resolve(null)}});
 }
 function movie30UnsavedJson(){const copy=deepCopy(state);delete copy.storageIntegrity;return JSON.stringify(copy)}
+function movie30DownloadConflictBackup(extra=[]){
+ const candidates=[...movie30ConflictEntries,...extra,{source:'current-tab',json:movie30UnsavedJson()}];
+ const unique=[...new Map(candidates.map(e=>[e.json,e])).values()];
+ const url=URL.createObjectURL(new Blob([JSON.stringify({type:'movie30-conflict-backup',candidates:unique},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='films-tab-conflict-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
 function movie30ConflictNotice(entries,durable){
  movie30ConflictEntries=[...movie30ConflictEntries,...entries].filter((e,i,all)=>all.findIndex(x=>x.json===e.json)===i);
  let el=document.getElementById('movie30-tab-conflict');
@@ -78,10 +104,17 @@ function movie30ConflictNotice(entries,durable){
  el.textContent=durable?'別タブとの競合データを退避しました。自動統合せず保護しています。JSONを保存し、内容を確認してください。':'別タブとの競合を検出しました。退避保存できません。アプリを閉じず、今すぐ両候補のJSONを保存してください。';
  if(!durable&&movie30ConflictArchiveError)el.append(' 理由：'+movie30ConflictArchiveError+'。');
  const button=document.createElement('button');button.textContent='競合した両候補をJSON保存';
- button.onclick=()=>{const candidates=[...movie30ConflictEntries,{source:'current-tab',json:movie30UnsavedJson()}];const url=URL.createObjectURL(new Blob([JSON.stringify({type:'movie30-conflict-backup',candidates},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='films-tab-conflict-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};el.append(button);
+ button.onclick=()=>movie30DownloadConflictBackup();el.append(button);
  const recover=document.createElement('button');recover.textContent='退避候補を比較して復帰';recover.onclick=()=>movie30RecoveryUi().catch(e=>alert(e.message));el.append(recover);
 }
-async function movie30ShowArchivedConflicts(){const record=await movie30Record('multitab-conflicts');if(record?.entries?.length&&record.active!==false){window.__movie30TabConflict=true;window.__movie30SaveFailed=true;movie30ConflictNotice(record.entries,true)}}
+async function movie30ShowArchivedConflicts(){
+ const record=await movie30Record('multitab-conflicts');
+ if(record?.entries?.length&&record.active!==false){
+  window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
+  setSaveStatus('保存停止 · 退避候補を比較して復帰してください');
+  movie30ConflictNotice(record.entries,true);
+ }
+}
 async function movie30Conflict(disk,reason){
  window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
  const entries=[{source:'local-tab',json:movie30UnsavedJson()},{source:'localStorage',json:disk?.local},{source:'indexedDB',json:disk?.db}].filter(x=>x.json);
@@ -92,7 +125,7 @@ function movie30ReceivePeer(){
  if(!movie30DiskBase||window.__movie30BulkBoot||window.__movie30TabConflict)return;
  return movie30WithLock(async()=>{
   if(window.__movie30TabConflict)return false;
-  const disk=await movie30ReadDisk();if(movie30SameDisk(disk,movie30DiskBase))return true;
+  const disk=await movie30ReadDisk();if(movie30SameDisk(disk,movie30DiskBase)||movie30RebaseEquivalentDisk(disk))return true;
   const stored=await movie30Record('multitab-commit');
   const receipt=[movie30PeerReceipt,stored&&{...stored,disk:{local:stored.local,db:stored.json}}].find(r=>r&&movie30SameDisk(r.disk,disk));
   const candidate=receipt&&movie30Candidate(receipt.json,'committed peer');
@@ -131,7 +164,7 @@ function movie30ChooseCandidate(candidates){
  return chosen;
 }
 function movie30Checksum(json){let h=2166136261;for(let i=0;i<json.length;i++){h^=json.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
-function movie30SealState(){delete state.storageIntegrity;const json=JSON.stringify(state);state.storageIntegrity={version:1,checksum:movie30Checksum(json),films:state.customFilms.length,ranks:Object.values(state.rankOrder).flat().length}}
+function movie30SealState(target=state){delete target.storageIntegrity;const json=JSON.stringify(target);target.storageIntegrity={version:1,checksum:movie30Checksum(json),films:target.customFilms.length,ranks:Object.values(target.rankOrder).flat().length}}
 function movie30Candidate(json,source,stamp){
  try{const x=JSON.parse(json);if(window.__movie30BalancedScorePreview===true||window.Movie30ScoreEntryGate?.assess(x,{route:'startup',runtime:'legacy-v23'}).status!=='accept'||!movie30ValidState(x))return null;
  if(x.storageIntegrity){const {storageIntegrity,...payload}=x;if(storageIntegrity.checksum!==movie30Checksum(JSON.stringify(payload)))return null}return {state:x,json,source,stamp:Number(x.updatedAt||stamp||0)}}catch(_){return null}
@@ -306,14 +339,21 @@ function save(touch=true,historyAction=null){
  window.__movie30PendingSave=movie30WithLock(async()=>{
   if(window.__movie30TabConflict)return false;
   const disk=await movie30ReadDisk();
-  if(!movie30SameDisk(disk,movie30DiskBase))return movie30Conflict(disk,'別タブで保存データが変更されました');
+  if(!movie30SameDisk(disk,movie30DiskBase)&&!movie30RebaseEquivalentDisk(disk))return movie30Conflict(disk,'別タブで保存データが変更されました');
+  const snapshot=JSON.parse(json);
+  if(movie30EquivalentDiskStamp&&Number(snapshot.updatedAt||0)<=movie30EquivalentDiskStamp){
+   snapshot.updatedAt=movie30EquivalentDiskStamp+1;
+   state.updatedAt=Math.max(Number(state.updatedAt||0),snapshot.updatedAt);
+   movie30SealState(snapshot);json=JSON.stringify(snapshot);
+  }
   const parentJson=movie30LastSavedJson,parent=movie30Payload(parentJson),previous={...disk};
   let localSaved=false;
   try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json;storageWorks=localSaved}catch(_){storageWorks=false}
   const receipt={parent,json,local:localSaved?json:previous.local};
-  const ok=await movie30WriteSnapshot(json,JSON.parse(json).updatedAt,receipt);
+  const ok=await movie30WriteSnapshot(json,snapshot.updatedAt,receipt);
   const committed={local:receipt.local,db:ok?json:previous.db};
   if(ok||localSaved){
+   if(movie30EquivalentDiskStamp)movie30EquivalentDiskStamp=Math.max(movie30EquivalentDiskStamp,Number(snapshot.updatedAt||0));
    movie30DiskBase=committed;movie30LastSavedJson=json;
    if(window.__movie30CommitHistory&&!await window.__movie30CommitHistory(parentJson,json,historyAction)){
     window.__movie30HistorySaveFailed=true;
