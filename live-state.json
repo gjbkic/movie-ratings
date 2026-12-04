@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796399706829,
-  "sourceUpdatedIso": "2026-12-04T15:55:06.829Z",
+  "sourceUpdatedAt": 1796399726837,
+  "sourceUpdatedIso": "2026-12-04T15:55:26.837Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:55:10.786Z",
+    "exportedAt": "2026-12-04T15:55:30.869Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -90705,6 +90705,70 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796399726756-5j4xe",
+          "at": 1796399726756,
+          "ids": [
+            "lb-319-2ab2",
+            "custom-1795538694881-oetd",
+            "lb-391-24EC"
+          ],
+          "displayIds": [
+            "lb-391-24EC",
+            "custom-1795538694881-oetd",
+            "lb-319-2ab2"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-319-2ab2"
+            ],
+            [
+              "custom-1795538694881-oetd"
+            ],
+            [
+              "lb-391-24EC"
+            ]
+          ],
+          "firstPick": "lb-319-2ab2",
+          "genreScope": "同系統を比較 · スリラー・ホラー",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "lb-391-24EC",
+              "before": 331,
+              "after": 331,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "custom-1795538694881-oetd",
+              "before": 320,
+              "after": 320,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-319-2ab2",
+              "before": 265,
+              "after": 265,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -90730,7 +90794,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1479,
+      "judged": 1480,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -90739,7 +90803,7 @@
         "within10": 53,
         "within25": 199,
         "within50": 334,
-        "comparable": 93315,
+        "comparable": 93320,
         "totalPairs": 101475,
         "top50": 41,
         "top150": 142,
@@ -91989,15 +92053,15 @@
       },
       "lb-163-2aYI": {
         "best": 256,
-        "worst": 332
+        "worst": 331
       },
       "custom-1793003365384-pli4": {
         "best": 258,
-        "worst": 333
+        "worst": 332
       },
       "lb-457-IG": {
         "best": 292,
-        "worst": 335
+        "worst": 334
       },
       "lb-464-mkbG": {
         "best": 276,
@@ -92021,11 +92085,11 @@
       },
       "lb-31-2uds": {
         "best": 295,
-        "worst": 337
+        "worst": 336
       },
       "custom-1795538694881-oetd": {
         "best": 296,
-        "worst": 338
+        "worst": 337
       },
       "lb-104-4n0g": {
         "best": 297,
@@ -92068,7 +92132,7 @@
         "worst": 362
       },
       "lb-391-24EC": {
-        "best": 305,
+        "best": 310,
         "worst": 364
       },
       "lb-403-uAKS": {
@@ -277529,6 +277593,70 @@
               "id": "custom-1792067619800-hky7",
               "before": 191,
               "after": 191,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796399726756-5j4xe",
+          "at": 1796399726756,
+          "ids": [
+            "lb-319-2ab2",
+            "custom-1795538694881-oetd",
+            "lb-391-24EC"
+          ],
+          "displayIds": [
+            "lb-391-24EC",
+            "custom-1795538694881-oetd",
+            "lb-319-2ab2"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-319-2ab2"
+            ],
+            [
+              "custom-1795538694881-oetd"
+            ],
+            [
+              "lb-391-24EC"
+            ]
+          ],
+          "firstPick": "lb-319-2ab2",
+          "genreScope": "同系統を比較 · スリラー・ホラー",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "lb-391-24EC",
+              "before": 331,
+              "after": 331,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "custom-1795538694881-oetd",
+              "before": 320,
+              "after": 320,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-319-2ab2",
+              "before": 265,
+              "after": 265,
               "beforeCount": 451,
               "afterCount": 451
             }
