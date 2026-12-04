@@ -31,6 +31,36 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('P1: recovery retains distinct histories past the former archive limit',async()=>{
+ const {context,a,b}=await pair();try{
+  const archived=await a.evaluate(async()=>{
+   const s=JSON.parse(movie30UnsavedJson());
+   s.fixtureArchivePadding='x'.repeat(3050000);
+   const entries=Array.from({length:4},(_,i)=>{
+    s.rerankV2={events:[{id:'large-history-'+i}]};
+    return {source:'fixture-'+i,json:JSON.stringify(s)};
+   });
+   if(entries.reduce((sum,e)=>sum+e.json.length,0)<=12000000)throw Error('Expected more than the former limit');
+   return movie30ArchiveConflictEntries(entries);
+  });
+  assert.equal(archived,true,'Distinct larger candidates must be durably archived');
+  await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='A'});
+  await b.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='B';return save()});
+  await conflict(a);
+  const restored=await a.evaluate(async()=>{
+   const plan=await movie30RecoveryPlan();
+   return movie30ResolveConflict(plan,Object.fromEntries(plan.diffs.map(d=>[d.key,'left'])));
+  });
+  assert.equal(restored,true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A');
+  const histories=await a.evaluate(async()=>{
+   const record=await movie30Record('multitab-conflicts');
+   return record.entries.filter(e=>e.source.startsWith('fixture-')).map(e=>JSON.parse(e.json).rerankV2.events[0].id);
+  });
+  assert.deepEqual(histories,['large-history-0','large-history-1','large-history-2','large-history-3']);
+ }finally{await context.close()}
+});
 test('MULTITAB: newer unsigned truncation must not replace a healthy tab',async()=>{
  const {context,a,b}=await pair();try{
   const before=await snapshot(a);

@@ -1,6 +1,10 @@
 // Explicit, field-by-field conflict recovery. No state schema migration.
 let movie30ConflictEntries=[];
 let movie30ConflictArchiveError='';
+// Whole snapshots now include comparison history. Allow several large revisions
+// while keeping a bound independent of the browser's remaining storage quota.
+const MOVIE30_CONFLICT_ARCHIVE_MAX_ENTRIES=24;
+const MOVIE30_CONFLICT_ARCHIVE_MAX_CHARS=32000000;
 document.addEventListener('DOMContentLoaded',()=>{
  const host=document.getElementById('page-data');if(!host)return;
  const button=document.createElement('button');button.textContent='競合の退避記録を確認';
@@ -34,7 +38,8 @@ async function movie30ArchiveConflictEntries(entries){
     }
    }
    movie30ConflictEntries=all;
-   if(all.length>12||all.reduce((n,e)=>n+e.json.length,0)>12000000){
+   if(all.length>MOVIE30_CONFLICT_ARCHIVE_MAX_ENTRIES||
+      all.reduce((n,e)=>n+e.json.length,0)>MOVIE30_CONFLICT_ARCHIVE_MAX_CHARS){
     movie30ConflictArchiveError='内容の異なる退避候補が保存上限に達しました';
     tx.abort();return;
    }
