@@ -11,6 +11,25 @@ async function pair(){
  await a.waitForTimeout(200);
  return {context,a,b};
 }
+test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison histories',async()=>{
+ const {context,a}=await pair();try{
+  const result=await a.evaluate(async()=>{
+   const make=(stamp,history)=>{
+    const s=JSON.parse(movie30UnsavedJson());
+    s.fixtureArchivePadding='x'.repeat(3050000);
+    s.rerankV2={events:[{id:history}]};
+    s.updatedAt=stamp;
+    return {source:'fixture-'+stamp,json:JSON.stringify(s)};
+   };
+   const entries=[make(1,'A'),make(2,'A'),make(3,'A'),make(4,'B')];
+   const before=JSON.stringify(state);
+   const ok=await movie30ArchiveConflictEntries(entries);
+   const record=await movie30Record('multitab-conflicts');
+   return {ok,histories:record?.entries.map(e=>JSON.parse(e.json).rerankV2.events[0].id),stateUnchanged:before===JSON.stringify(state)};
+  });
+  assert.deepEqual(result,{ok:true,histories:['A','B'],stateUnchanged:true});
+ }finally{await context.close()}
+});
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
 test('MULTITAB: newer unsigned truncation must not replace a healthy tab',async()=>{
  const {context,a,b}=await pair();try{

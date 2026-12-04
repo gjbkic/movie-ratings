@@ -1,5 +1,6 @@
 // Explicit, field-by-field conflict recovery. No state schema migration.
 let movie30ConflictEntries=[];
+let movie30ConflictArchiveError='';
 document.addEventListener('DOMContentLoaded',()=>{
  const host=document.getElementById('page-data');if(!host)return;
  const button=document.createElement('button');button.textContent='競合の退避記録を確認';
@@ -7,15 +8,45 @@ document.addEventListener('DOMContentLoaded',()=>{
  host.append(button);
 });
 async function movie30ArchiveConflictEntries(entries){
- const db=await openMovie30Db();if(!db)return false;
+ movie30ConflictArchiveError='';
+ const db=await openMovie30Db();
+ if(!db){movie30ConflictArchiveError='端末の退避領域を開けませんでした';return false}
  return new Promise(resolve=>{try{
   const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),r=store.get('multitab-conflicts');
-  r.onsuccess=()=>{const all=[...(r.result?.entries||[])];for(const e of [...movie30ConflictEntries,...entries])if(!all.some(x=>x.json===e.json))all.push(e);
+  r.onsuccess=()=>{
+   const raw=new Set(),byContent=new Map(),all=[];
+   for(const entry of [...(r.result?.entries||[]),...movie30ConflictEntries,...entries]){
+    if(raw.has(entry.json))continue;
+    raw.add(entry.json);
+    const candidate=movie30Candidate(entry.json,entry.source);
+    const content=candidate&&movie30Payload(candidate.state);
+    if(!content){all.push(entry);continue}
+    const previous=byContent.get(content);
+    if(!previous){
+     byContent.set(content,{index:all.length,stamp:candidate.stamp,sealed:!!candidate.state.storageIntegrity});
+     all.push(entry);
+     continue;
+    }
+    const sealed=!!candidate.state.storageIntegrity;
+    if((sealed&&!previous.sealed)||(sealed===previous.sealed&&candidate.stamp>previous.stamp)){
+     all[previous.index]=entry;
+     byContent.set(content,{index:previous.index,stamp:candidate.stamp,sealed});
+    }
+   }
    movie30ConflictEntries=all;
-   if(all.length>12||all.reduce((n,e)=>n+e.json.length,0)>12000000){tx.abort();return}
+   if(all.length>12||all.reduce((n,e)=>n+e.json.length,0)>12000000){
+    movie30ConflictArchiveError='内容の異なる退避候補が保存上限に達しました';
+    tx.abort();return;
+   }
    store.put({id:'multitab-conflicts',entries:all,active:true});
-  };tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);
- }catch(_){resolve(false)}});
+  };
+  tx.oncomplete=()=>resolve(true);
+  tx.onabort=()=>{
+   movie30ConflictArchiveError||=tx.error?.name==='QuotaExceededError'
+    ?'端末の保存容量が不足しています':'端末の退避領域に保存できませんでした';
+   resolve(false);
+  };
+ }catch(_){movie30ConflictArchiveError='端末の退避領域に保存できませんでした';resolve(false)}});
 }
 async function movie30RecoveryPlan(leftJson=movie30UnsavedJson(),rightJson){
  return movie30WithLock(async()=>{
