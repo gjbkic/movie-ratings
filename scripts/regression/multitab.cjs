@@ -98,7 +98,7 @@ test('P1: a verified external conflict backup permits recovery when the archive 
   }));
   await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
   const panel=a.locator('.movie30-recovery');
-  await panel.locator('input[type=file]').setInputFiles({
+  await panel.locator('input[type=file]:enabled').setInputFiles({
    name:'conflict-backup.json',mimeType:'application/json',buffer:Buffer.from(fileOnlyBackup)
   });
   await panel.locator('select').first().locator('option').filter({hasText:'ファイル内の候補 1'}).waitFor({state:'attached'});
@@ -192,14 +192,14 @@ test('MULTITAB: localStorage-only commit can propagate when IDB writes fail',asy
 test('MULTITAB: conflict archive failure leaves both stores untouched and offers both JSON candidates',async()=>{
  const {context,a,b}=await pair();try{
   await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='uncommitted A';const original=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(args[1]==='readwrite')throw Error('archive unavailable');return original.apply(this,args)}});
-  await b.evaluate(()=>{state.genreOverrides['fixture-0013']=['SF'];return save()});
+  await b.evaluate(()=>{state.genreOverrides['fixture-0013']=['SF','ドラマ'];return save()});
   await conflict(a);const before=await disk(b);
   assert.equal(await a.evaluate(()=>save()),false);assert.deepEqual(await disk(b),before);
   assert.match(await a.locator('#movie30-tab-conflict').textContent(),/退避保存できません/);
   const [download]=await Promise.all([a.waitForEvent('download'),a.getByRole('button',{name:'競合した両候補をJSON保存',exact:true}).click()]);
   const stream=await download.createReadStream();let text='';for await(const chunk of stream)text+=chunk;
   const backup=JSON.parse(text);assert(backup.candidates.some(e=>JSON.parse(e.json).letterboxdMeta['fixture-0012'].note==='uncommitted A'));
-  assert(backup.candidates.some(e=>JSON.parse(e.json).genreOverrides['fixture-0013']?.includes('SF')));
+  assert(backup.candidates.some(e=>isDeepStrictEqual(JSON.parse(e.json).genreOverrides['fixture-0013'],['SF','ドラマ'])));
   // Unsaved edits must not retain an old checksum that makes their export unimportable.
   for(const entry of backup.candidates)assert.equal(await a.evaluate(json=>!!movie30Candidate(json,'export test'),entry.json),true);
  }finally{await context.close()}

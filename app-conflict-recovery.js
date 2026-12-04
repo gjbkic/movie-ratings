@@ -137,7 +137,7 @@ async function movie30RecoveryUi(){
  const old=host.querySelector('.movie30-recovery');old?.remove();
  const panel=document.createElement('div');panel.className='movie30-recovery';host.append(panel);
  const fileRow=document.createElement('label');fileRow.textContent='退避JSONを選ぶと、閉じる前に保存した候補も比較できます。端末の退避容量が足りない場合は、すべての候補が入った最新のファイルが必要です。';
- const file=document.createElement('input');file.type='file';file.accept='.json,application/json';fileRow.append(file);panel.append(fileRow);
+ const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.disabled=true;fileRow.append(file);panel.append(fileRow);
  const fileStatus=document.createElement('p');fileStatus.setAttribute('role','status');panel.append(fileStatus);
  const entries=[{source:'現在のタブ',json:movie30UnsavedJson()},...movie30ConflictEntries];
  const disk=await movie30ReadDisk();for(const [source,json]of Object.entries(disk))if(json)entries.push({source,json});
@@ -173,6 +173,7 @@ async function movie30RecoveryUi(){
   }catch(_){if(version===fileVersion)fileStatus.textContent='競合候補の退避JSONを読み込めませんでした。'}
   finally{if(version===fileVersion)refreshCandidates()}
  };
+ file.disabled=false;
  compare.onclick=async()=>{output.replaceChildren();try{
   const plan=await movie30RecoveryPlan(candidates[selects[0].value].json,candidates[selects[1].value].json);if(!plan)return;
   const choices={};
