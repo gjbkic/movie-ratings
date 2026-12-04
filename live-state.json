@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796399909636,
-  "sourceUpdatedIso": "2026-12-04T15:58:29.636Z",
+  "sourceUpdatedAt": 1796399940330,
+  "sourceUpdatedIso": "2026-12-04T15:59:00.330Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:58:33.594Z",
+    "exportedAt": "2026-12-04T15:59:04.292Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -91312,6 +91312,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796399940255-3zx9o",
+          "at": 1796399940255,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-22-2a1m",
+          "ids": [
+            "lb-22-2a1m",
+            "lb-540-1W7A"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "lb-540-1W7A"
+          ],
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "lb-540-1W7A"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-22-2a1m\u0000lb-540-1W7A"
+          ],
+          "genreScope": "同系統を比較 · アクション・雰囲気・美学",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-540-1W7A",
+              "before": 4,
+              "after": 5,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -91337,7 +91392,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1488,
+      "judged": 1489,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -91346,7 +91401,7 @@
         "within10": 53,
         "within25": 215,
         "within50": 340,
-        "comparable": 93620,
+        "comparable": 93622,
         "totalPairs": 101475,
         "top50": 41,
         "top150": 142,
@@ -91360,26 +91415,26 @@
       },
       "lb-22-2a1m": {
         "best": 2,
-        "worst": 6
+        "worst": 4
       },
       "lb-468-1GRM": {
         "best": 2,
         "worst": 3
       },
-      "lb-540-1W7A": {
+      "lb-138-2bc6": {
         "best": 3,
+        "worst": 6
+      },
+      "lb-540-1W7A": {
+        "best": 4,
         "worst": 5
       },
       "custom-1792873754553-ugfj": {
         "best": 5,
         "worst": 13
       },
-      "lb-138-2bc6": {
-        "best": 3,
-        "worst": 6
-      },
       "custom-1791664055006-96rv": {
-        "best": 5,
+        "best": 6,
         "worst": 7
       },
       "lb-350-2bcK": {
@@ -93218,9 +93273,27 @@
         ]
       },
       {
+        "id": "lb-138-2bc6",
+        "title": "風の谷のナウシカ",
+        "rank": 4,
+        "genres": [
+          "ファンタジー",
+          "アドベンチャー",
+          "戦争",
+          "アクション",
+          "社会問題・生活",
+          "世界観",
+          "comfort",
+          "大作",
+          "娯楽",
+          "哲学・思想",
+          "SF"
+        ]
+      },
+      {
         "id": "lb-540-1W7A",
         "title": "パーフェクトブルー",
-        "rank": 4,
+        "rank": 5,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -93235,7 +93308,7 @@
       {
         "id": "custom-1792873754553-ugfj",
         "title": "紀子の食卓",
-        "rank": 5,
+        "rank": 6,
         "genres": [
           "ドラマ",
           "スリラー",
@@ -93248,24 +93321,6 @@
           "心理・内面",
           "哲学・思想",
           "社会問題・生活"
-        ]
-      },
-      {
-        "id": "lb-138-2bc6",
-        "title": "風の谷のナウシカ",
-        "rank": 6,
-        "genres": [
-          "ファンタジー",
-          "アドベンチャー",
-          "戦争",
-          "アクション",
-          "社会問題・生活",
-          "世界観",
-          "comfort",
-          "大作",
-          "娯楽",
-          "哲学・思想",
-          "SF"
         ]
       },
       {
@@ -278747,6 +278802,61 @@
               "id": "lb-424-2cBQ",
               "before": 445,
               "after": 445,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796399940255-3zx9o",
+          "at": 1796399940255,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-22-2a1m",
+          "ids": [
+            "lb-22-2a1m",
+            "lb-540-1W7A"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "lb-540-1W7A"
+          ],
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "lb-540-1W7A"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-22-2a1m\u0000lb-540-1W7A"
+          ],
+          "genreScope": "同系統を比較 · アクション・雰囲気・美学",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-540-1W7A",
+              "before": 4,
+              "after": 5,
               "beforeCount": 451,
               "afterCount": 451
             }
