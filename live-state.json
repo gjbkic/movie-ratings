@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796398916071,
-  "sourceUpdatedIso": "2026-12-04T15:41:56.071Z",
+  "sourceUpdatedAt": 1796398934932,
+  "sourceUpdatedIso": "2026-12-04T15:42:14.932Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:41:59.482Z",
+    "exportedAt": "2026-12-04T15:42:18.854Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -88626,6 +88626,74 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrcycle-1796398934856-al1kb",
+          "at": 1796398934856,
+          "kind": "cycle-review",
+          "mode": "conflict",
+          "ids": [
+            "lb-121-29BS",
+            "custom-1792354037608-u33d",
+            "lb-14-29Nu"
+          ],
+          "displayIds": [
+            "lb-14-29Nu",
+            "lb-121-29BS",
+            "custom-1792354037608-u33d"
+          ],
+          "groups": [
+            [
+              "lb-121-29BS"
+            ],
+            [
+              "custom-1792354037608-u33d"
+            ],
+            [
+              "lb-14-29Nu"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792354037608-u33d\u0000lb-121-29BS",
+            "lb-121-29BS\u0000lb-14-29Nu",
+            "custom-1792354037608-u33d\u0000lb-14-29Nu"
+          ],
+          "cycleReviewFromKey": "rr2-1794508323198-sm90d|lb-121-29BS\u0000lb-14-29Nu",
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "lb-14-29Nu",
+              "before": 164,
+              "after": 164,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-121-29BS",
+              "before": 127,
+              "after": 127,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "custom-1792354037608-u33d",
+              "before": 130,
+              "after": 130,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ]
         }
       ],
       "skips": [],
@@ -88635,11 +88703,7 @@
       "genrePlanVersion": 113,
       "rankingMethodVersion": 124,
       "heldReviewNoticeVersion": 118,
-      "cycleReviewQueue": [
-        {
-          "key": "rr2-1794508323198-sm90d|lb-121-29BS\u0000lb-14-29Nu"
-        }
-      ],
+      "cycleReviewQueue": [],
       "cycleReviewVersion": 119
     },
     "summary": {
@@ -88651,7 +88715,7 @@
       "drift": null,
       "stage": "一巡中",
       "detail": "まず全作品に比較結果をつなぎます。",
-      "judged": 1450,
+      "judged": 1451,
       "remaining": null,
       "estimated": "全作品を比較中",
       "bounds": {
@@ -273372,6 +273436,74 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrcycle-1796398934856-al1kb",
+          "at": 1796398934856,
+          "kind": "cycle-review",
+          "mode": "conflict",
+          "ids": [
+            "lb-121-29BS",
+            "custom-1792354037608-u33d",
+            "lb-14-29Nu"
+          ],
+          "displayIds": [
+            "lb-14-29Nu",
+            "lb-121-29BS",
+            "custom-1792354037608-u33d"
+          ],
+          "groups": [
+            [
+              "lb-121-29BS"
+            ],
+            [
+              "custom-1792354037608-u33d"
+            ],
+            [
+              "lb-14-29Nu"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792354037608-u33d\u0000lb-121-29BS",
+            "lb-121-29BS\u0000lb-14-29Nu",
+            "custom-1792354037608-u33d\u0000lb-14-29Nu"
+          ],
+          "cycleReviewFromKey": "rr2-1794508323198-sm90d|lb-121-29BS\u0000lb-14-29Nu",
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "lb-14-29Nu",
+              "before": 164,
+              "after": 164,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-121-29BS",
+              "before": 127,
+              "after": 127,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "custom-1792354037608-u33d",
+              "before": 130,
+              "after": 130,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ]
         }
       ],
       "skips": [],
@@ -273381,11 +273513,7 @@
       "genrePlanVersion": 113,
       "rankingMethodVersion": 124,
       "heldReviewNoticeVersion": 118,
-      "cycleReviewQueue": [
-        {
-          "key": "rr2-1794508323198-sm90d|lb-121-29BS\u0000lb-14-29Nu"
-        }
-      ],
+      "cycleReviewQueue": [],
       "cycleReviewVersion": 119
     }
   }
