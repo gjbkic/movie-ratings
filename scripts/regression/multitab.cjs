@@ -19,6 +19,7 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
     s.fixtureArchivePadding='x'.repeat(3050000);
     s.rerankV2={events:[{id:history}]};
     s.updatedAt=stamp;
+    s.letterboxdMeta['fixture-0012'].poster84={path:null,checkedAt:new Date(stamp).toISOString()};
     return {source:'fixture-'+stamp,json:JSON.stringify(s)};
    };
    const entries=[make(1,'A'),make(2,'A'),make(3,'A'),make(4,'B')];
@@ -49,6 +50,30 @@ test('MULTITAB: a timestamp-only rewrite permits the next genuine edit',async()=
   assert.deepEqual(result,{saved:true,conflict:false,newer:true});
   await a.reload();await ready(a);
   assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A real edit after identical content');
+ }finally{await context.close()}
+});
+test('MULTITAB: poster checks do not block edits or hide a real rank difference',async()=>{
+ const {context,a}=await pair();try{
+  const result=await a.evaluate(async()=>{
+   const id='fixture-0012',checkedAt='2026-01-01T00:00:00.000Z';
+   state.letterboxdMeta[id].poster84={path:null,checkedAt};
+   await save();
+   const later='2026-01-02T00:00:00.000Z';
+   const peer=JSON.parse(localStorage.getItem(STORAGE_KEY));
+   peer.letterboxdMeta[id].poster84.checkedAt=later;
+   movie30SealState(peer);
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(peer));
+   state.letterboxdMeta[id].note='Edit after a background poster check';
+   const saved=await save();
+   const other=JSON.parse(movie30UnsavedJson());
+   other.letterboxdMeta[id].poster84.checkedAt=later;
+   other.rankOrder['80'].reverse();
+   const plan=await movie30RecoveryPlan(movie30UnsavedJson(),JSON.stringify(other));
+   return {saved,paths:plan.diffs.map(d=>d.path)};
+  });
+  assert.deepEqual(result,{saved:true,paths:[['rankOrder','80']]});
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Edit after a background poster check');
  }finally{await context.close()}
 });
 test('P1: recovery retains distinct histories past the former archive limit',async()=>{

@@ -23,7 +23,7 @@ async function movie30ArchiveConflictEntries(entries){
     if(raw.has(entry.json))continue;
     raw.add(entry.json);
     const candidate=movie30Candidate(entry.json,entry.source);
-    const content=candidate&&movie30Payload(candidate.state);
+    const content=candidate&&movie30PayloadWithoutPosterChecks(candidate.state);
     if(!content){all.push(entry);continue}
     const previous=byContent.get(content);
     if(!previous){
@@ -68,7 +68,13 @@ async function movie30RecoveryPlan(leftJson=movie30UnsavedJson(),rightJson){
    if(ha&&hb&&JSON.stringify(a)===JSON.stringify(b))return;
    const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
    if(ha&&hb&&object(a)&&object(b)){
-    for(const key of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[key],b[key],[...path,key],Object.hasOwn(a,key),Object.hasOwn(b,key));
+    const samePoster=path.length===3&&path[0]==='letterboxdMeta'&&path[2]==='poster84'&&
+     Number.isFinite(movie30PosterCheckTime(a.checkedAt))&&Number.isFinite(movie30PosterCheckTime(b.checkedAt))&&
+     movie30PayloadWithoutPosterChecks({letterboxdMeta:{poster:{poster84:a}}})===movie30PayloadWithoutPosterChecks({letterboxdMeta:{poster:{poster84:b}}});
+    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+     if(samePoster&&key==='checkedAt')continue;
+     walk(a[key],b[key],[...path,key],Object.hasOwn(a,key),Object.hasOwn(b,key));
+    }
    }else diffs.push({key:JSON.stringify(path),path,left:a,right:b,hasLeft:ha,hasRight:hb});
   };walk(left,right,[]);
   return {left,right,leftJson,rightJson,diffs,disk,local:movie30Payload(state)};
@@ -151,7 +157,7 @@ async function movie30RecoveryUi(){
   const seen=new Set();
   candidates=[...entries,...(backup?.candidates||[])].filter(e=>{
    if(!movie30Candidate(e.json,'choice'))return false;
-   const content=movie30Payload(e.json);if(seen.has(content))return false;seen.add(content);return true;
+   const content=movie30PayloadWithoutPosterChecks(e.json);if(seen.has(content))return false;seen.add(content);return true;
   });
   for(const select of selects)select.replaceChildren(...candidates.map((e,i)=>new Option((i+1)+' '+e.source,i)));
   selects[1].value=String(Math.max(0,candidates.length-1));
@@ -178,8 +184,16 @@ async function movie30RecoveryUi(){
   const plan=await movie30RecoveryPlan(candidates[selects[0].value].json,candidates[selects[1].value].json);if(!plan)return;
   const choices={};
   const note=document.createElement('p');note.textContent='配列（順位・作品一覧など）は全体を選択します。異なる全項目を明示的に選んでください。選ばなかった値も退避JSONに残ります。';output.append(note);
-  for(const d of plan.diffs){const row=document.createElement('details'),title=document.createElement('summary');title.textContent=d.path.join(' / ');row.append(title);
-   for(const side of ['left','right']){const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';pre.textContent=(side==='left'?'左: ':'右: ')+(d[side]===undefined?'（項目なし）':JSON.stringify(d[side],null,2));row.append(pre)}
+  for(const d of plan.diffs){const row=document.createElement('details'),title=document.createElement('summary');
+   const rank=d.path.length===2&&d.path[0]==='rankOrder';
+   title.textContent=rank?d.path[1]+'点の並び順':d.path.join(' / ');row.append(title);
+   for(const side of ['left','right']){const pre=document.createElement('pre');pre.style.whiteSpace='pre-wrap';
+    const value=d[side];
+    const titles=rank&&Array.isArray(value)?value.map((id,i)=>{
+     const f=plan[side].customFilms.find(f=>f.id===id)||filmById(id);
+     return (i+1)+'. '+(plan[side].titleOverrides?.[id]?.title||f?.title||id);
+    }).join('\n'):null;
+    pre.textContent=(side==='left'?'左: ':'右: ')+(titles!=null?'\n'+titles:value===undefined?'（項目なし）':JSON.stringify(value,null,2));row.append(pre)}
    const select=document.createElement('select');select.setAttribute('aria-label',d.path.join(' / '));for(const [value,text]of [['','選択してください'],['left','左を採用'],['right','右を採用']]){const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o)}select.onchange=()=>choices[d.key]=select.value;row.append(select);output.append(row);
   }
   const apply=document.createElement('button');apply.textContent='選択内容を退避・保存して復帰';output.append(apply);

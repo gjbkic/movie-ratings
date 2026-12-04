@@ -34,6 +34,19 @@ function movie30Payload(value){
   return JSON.stringify(canonical(body));
  }catch(_){return ''}
 }
+function movie30PosterCheckTime(value){
+ if(typeof value!=='string')return NaN;
+ const time=Date.parse(value);
+ return Number.isFinite(time)&&new Date(time).toISOString()===value?time:NaN;
+}
+function movie30PayloadWithoutPosterChecks(value){
+ const body=JSON.parse(movie30Payload(value));
+ for(const meta of Object.values(body.letterboxdMeta||{})){
+  const poster=meta?.poster84;
+  if(Number.isFinite(movie30PosterCheckTime(poster?.checkedAt)))delete poster.checkedAt;
+ }
+ return JSON.stringify(body);
+}
 function movie30WithLock(work){
  if(!navigator.locks?.request){
   window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
@@ -78,8 +91,7 @@ function movie30RebaseEquivalentDisk(disk){
   if(!next||!previous)return false;
   const a=movie30Candidate(next,key),b=movie30Candidate(previous,key);
   if(!a||!b||!Number.isSafeInteger(a.stamp)||a.stamp<0||a.stamp>=8640000000000000)return false;
-  const content=movie30Payload(a.state);
-  if(!content||content!==movie30Payload(b.state))return false;
+  if(movie30PayloadWithoutPosterChecks(a.state)!==movie30PayloadWithoutPosterChecks(b.state))return false;
   high=Math.max(high,a.stamp);
  }
  movie30DiskBase=disk;
@@ -9205,11 +9217,23 @@ const posterMeta84=f=>{
 const posterUrl84=(path,size='w185')=>posterValid84(path)?POSTER_CDN84+size+path:'';
 function normPoster84(t){return String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 const posterTasks84=[],queuedPoster84=new Set();let fetchingPoster84=0,savePosterTimer84=0;
+const posterCheckTimes84=new Map();
 let posterIntersection84=null;
+function posterCheckedRecently84(f,poster){
+ const cached=posterCheckTimes84.get(f.id);
+ const time=Math.max(Date.parse(poster?.checkedAt)||0,cached?.identity===posterIdentity84(f)?cached.time:0);
+ return Date.now()-time<14*86400000;
+}
 function cachePoster84(f,poster){
-  if(!filmById(f.id))return;
+  const current=filmById(f.id);
+  if(!current||poster.checkedIdentity84!==posterIdentity84(current))return;
+  posterCheckTimes84.set(f.id,{identity:poster.checkedIdentity84,time:Date.parse(poster.checkedAt)||0});
   state.letterboxdMeta=state.letterboxdMeta||{};
   const m=state.letterboxdMeta[f.id]=state.letterboxdMeta[f.id]||{};
+  if(m.poster84){
+    const content=p=>{const {checkedAt,...details}=p;return movie30Payload(details)};
+    if(content(m.poster84)===content(poster))return;
+  }
   m.poster84=poster;
   if(savePosterTimer84)clearTimeout(savePosterTimer84);
   savePosterTimer84=setTimeout(()=>{savePosterTimer84=0;save();},4000);
@@ -9218,7 +9242,7 @@ async function loadPoster84(f,force=false){
   if(!f)return null;
   const old=posterMeta84(f),identity=posterIdentity84(f);
   if(!force&&posterValid84(old?.path))return old.path;
-  if(!force&&old?.checkedAt&&Date.now()-Date.parse(old.checkedAt)<14*86400000)return null;
+  if(!force&&posterCheckedRecently84(f,old))return null;
   if(!getTmdbCredential())return null;
   const m=state.letterboxdMeta?.[f.id]||{};
   const tv=m.contentType==='tv_episode'||m.contentType==='tv_series';
@@ -9346,7 +9370,7 @@ function queuePoster84(f,force=false){
     if(p.checkedIdentity84===posterIdentity84(f)&&p.validated84===true)return;
     force=true;
   }
-  if(!force&&p?.checkedAt&&Date.now()-Date.parse(p.checkedAt)<14*86400000)return;
+  if(!force&&posterCheckedRecently84(f,p))return;
   if(queuedPoster84.has(f.id))return;
   queuedPoster84.add(f.id);posterTasks84.push({id:f.id,force});runPosterQueue84();
 }
