@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796398857773,
-  "sourceUpdatedIso": "2026-12-04T15:40:57.773Z",
+  "sourceUpdatedAt": 1796398883007,
+  "sourceUpdatedIso": "2026-12-04T15:41:23.007Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:41:01.381Z",
+    "exportedAt": "2026-12-04T15:41:26.956Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -88431,6 +88431,136 @@
               "direction": "up"
             }
           ]
+        },
+        {
+          "id": "rr2-1796398868560-ja1df",
+          "at": 1796398868560,
+          "ids": [
+            "custom-1791553824276-cl9b",
+            "lb-213-2TTS",
+            "lb-159-18U8"
+          ],
+          "displayIds": [
+            "lb-159-18U8",
+            "custom-1791553824276-cl9b",
+            "lb-213-2TTS"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "custom-1791553824276-cl9b"
+            ],
+            [
+              "lb-213-2TTS"
+            ],
+            [
+              "lb-159-18U8"
+            ]
+          ],
+          "firstPick": "custom-1791553824276-cl9b",
+          "genreScope": "同系統を比較 · ドラマ・コメディ",
+          "jumpAuditOf": "rrpair-1796226806398-fgjun",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 41,
+            "median": 0,
+            "p90": 0,
+            "max": 28,
+            "inversions": 37
+          },
+          "triadPositions": [
+            {
+              "id": "lb-159-18U8",
+              "before": 275,
+              "after": 303,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "custom-1791553824276-cl9b",
+              "before": 290,
+              "after": 289,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-213-2TTS",
+              "before": 292,
+              "after": 291,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796398882937-tmzdv",
+          "at": 1796398882937,
+          "ids": [
+            "lb-159-18U8",
+            "lb-457-IG",
+            "lb-31-2uds"
+          ],
+          "displayIds": [
+            "lb-159-18U8",
+            "lb-457-IG",
+            "lb-31-2uds"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-159-18U8"
+            ],
+            [
+              "lb-457-IG"
+            ],
+            [
+              "lb-31-2uds"
+            ]
+          ],
+          "firstPick": "lb-159-18U8",
+          "genreScope": "ジャンルを横断して比較",
+          "jumpAuditOf": "rrpair-1796226768195-eh1wq",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 14,
+            "median": 0,
+            "p90": 0,
+            "max": 7,
+            "inversions": 11
+          },
+          "triadPositions": [
+            {
+              "id": "lb-159-18U8",
+              "before": 303,
+              "after": 300,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-457-IG",
+              "before": 317,
+              "after": 317,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-31-2uds",
+              "before": 318,
+              "after": 318,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -88447,21 +88577,21 @@
       "n": 451,
       "compared": 450,
       "depth": 448,
-      "confident": 271,
+      "confident": 272,
       "components": 2,
       "drift": null,
       "stage": "一巡中",
       "detail": "まず全作品に比較結果をつなぎます。",
-      "judged": 1447,
+      "judged": 1449,
       "remaining": null,
       "estimated": "全作品を比較中",
       "bounds": {
         "n": 450,
         "exact": 1,
         "within10": 46,
-        "within25": 175,
-        "within50": 332,
-        "comparable": 92554,
+        "within25": 179,
+        "within50": 337,
+        "comparable": 92706,
         "totalPairs": 101025,
         "top50": 39,
         "top150": 144,
@@ -89189,13 +89319,13 @@
         "best": 164,
         "worst": 222
       },
-      "lb-367-29EW": {
-        "best": 159,
-        "worst": 222
-      },
       "lb-495-Msm": {
         "best": 153,
         "worst": 199
+      },
+      "lb-367-29EW": {
+        "best": 159,
+        "worst": 222
       },
       "lb-361-26vC": {
         "best": 166,
@@ -89435,11 +89565,11 @@
       },
       "lb-28-4KHC": {
         "best": 242,
-        "worst": 273
+        "worst": 272
       },
       "lb-485-2aSg": {
         "best": 243,
-        "worst": 275
+        "worst": 274
       },
       "lb-541-27MO": {
         "best": 208,
@@ -89451,7 +89581,7 @@
       },
       "lb-145-1S0A": {
         "best": 165,
-        "worst": 301
+        "worst": 297
       },
       "custom-1791913497181-nqp6": {
         "best": 237,
@@ -89471,7 +89601,7 @@
       },
       "custom-1794844998856-fg8d": {
         "best": 217,
-        "worst": 276
+        "worst": 275
       },
       "lb-379-R6yo": {
         "best": 244,
@@ -89483,15 +89613,15 @@
       },
       "lb-7-h4cS": {
         "best": 253,
-        "worst": 277
+        "worst": 276
       },
       "lb-397-2a6Q": {
         "best": 170,
-        "worst": 282
+        "worst": 281
       },
       "lb-392-2aze": {
         "best": 254,
-        "worst": 278
+        "worst": 277
       },
       "lb-47-2aA2": {
         "best": 250,
@@ -89499,11 +89629,11 @@
       },
       "lb-12-728": {
         "best": 243,
-        "worst": 281
+        "worst": 280
       },
       "lb-64-leq4": {
         "best": 245,
-        "worst": 282
+        "worst": 281
       },
       "lb-263-6bJM": {
         "best": 251,
@@ -89515,7 +89645,7 @@
       },
       "lb-557-1WyQ": {
         "best": 253,
-        "worst": 281
+        "worst": 280
       },
       "lb-246-mqyw": {
         "best": 252,
@@ -89527,55 +89657,51 @@
       },
       "lb-127-28zw": {
         "best": 255,
-        "worst": 277
+        "worst": 276
       },
       "custom-1792272928425-wp78": {
         "best": 261,
-        "worst": 279
+        "worst": 278
       },
       "lb-465-F0vO": {
         "best": 262,
-        "worst": 281
+        "worst": 280
       },
       "custom-1790247938551-ixfs": {
         "best": 267,
-        "worst": 283
+        "worst": 282
       },
       "lb-547-1TSo": {
         "best": 268,
-        "worst": 286
+        "worst": 285
       },
       "lb-319-2ab2": {
         "best": 244,
-        "worst": 299
+        "worst": 297
       },
       "custom-1790322756418-p88i": {
         "best": 269,
-        "worst": 290
+        "worst": 288
       },
       "custom-1792179458643-m8hx": {
         "best": 271,
-        "worst": 300
+        "worst": 298
       },
       "lb-27-2b2A": {
         "best": 255,
-        "worst": 333
+        "worst": 322
       },
       "lb-149-AF4": {
         "best": 273,
-        "worst": 338
-      },
-      "lb-159-18U8": {
-        "best": 274,
-        "worst": 339
+        "worst": 327
       },
       "lb-34-23De": {
         "best": 272,
-        "worst": 304
+        "worst": 300
       },
       "lb-245-z4p4": {
         "best": 268,
-        "worst": 301
+        "worst": 297
       },
       "lb-271-29zW": {
         "best": 253,
@@ -89587,7 +89713,7 @@
       },
       "lb-70-29FU": {
         "best": 270,
-        "worst": 308
+        "worst": 300
       },
       "lb-99-4hk0": {
         "best": 272,
@@ -89599,15 +89725,15 @@
       },
       "lb-575-1fK0": {
         "best": 270,
-        "worst": 297
+        "worst": 293
       },
       "lb-13-1JzG": {
         "best": 271,
-        "worst": 301
+        "worst": 297
       },
       "custom-1791918807010-n21d": {
         "best": 272,
-        "worst": 307
+        "worst": 299
       },
       "lb-120-26EO": {
         "best": 269,
@@ -89619,23 +89745,23 @@
       },
       "lb-261-1IGQ": {
         "best": 271,
-        "worst": 308
+        "worst": 300
       },
       "custom-1791139747386-vy04": {
         "best": 272,
-        "worst": 309
+        "worst": 301
       },
       "custom-1791553824276-cl9b": {
         "best": 277,
-        "worst": 309
+        "worst": 301
       },
       "lb-524-7bQA": {
         "best": 282,
-        "worst": 310
+        "worst": 302
       },
       "lb-213-2TTS": {
         "best": 283,
-        "worst": 311
+        "worst": 303
       },
       "lb-52-2b5E": {
         "best": 285,
@@ -89669,6 +89795,10 @@
         "best": 297,
         "worst": 344
       },
+      "lb-159-18U8": {
+        "best": 286,
+        "worst": 328
+      },
       "lb-185-HTIi": {
         "best": 165,
         "worst": 350
@@ -89690,7 +89820,7 @@
         "worst": 338
       },
       "lb-341-1Qzy": {
-        "best": 277,
+        "best": 289,
         "worst": 344
       },
       "custom-1791379032352-50zf": {
@@ -89734,23 +89864,23 @@
         "worst": 332
       },
       "lb-457-IG": {
-        "best": 258,
-        "worst": 357
+        "best": 290,
+        "worst": 334
       },
       "lb-31-2uds": {
-        "best": 283,
+        "best": 294,
         "worst": 336
       },
       "custom-1795538694881-oetd": {
-        "best": 284,
+        "best": 295,
         "worst": 337
       },
       "lb-104-4n0g": {
-        "best": 285,
+        "best": 296,
         "worst": 341
       },
       "custom-1790458138407-21ka": {
-        "best": 297,
+        "best": 301,
         "worst": 344
       },
       "lb-298-28Uk": {
@@ -89770,11 +89900,11 @@
         "worst": 345
       },
       "added-anchor-580": {
-        "best": 321,
+        "best": 322,
         "worst": 346
       },
       "custom-1791576150006-qu8m": {
-        "best": 322,
+        "best": 323,
         "worst": 361
       },
       "lb-522-1RYu": {
@@ -89794,7 +89924,7 @@
         "worst": 362
       },
       "lb-119-25zS": {
-        "best": 275,
+        "best": 293,
         "worst": 368
       },
       "custom-1790269934541-2ps3": {
@@ -89802,11 +89932,11 @@
         "worst": 347
       },
       "lb-302-2E2E": {
-        "best": 322,
+        "best": 323,
         "worst": 353
       },
       "lb-238-290C": {
-        "best": 323,
+        "best": 324,
         "worst": 363
       },
       "lb-179-2aAG": {
@@ -89814,15 +89944,15 @@
         "worst": 360
       },
       "lb-337-1nRe": {
-        "best": 323,
+        "best": 324,
         "worst": 356
       },
       "lb-427-bSVc": {
-        "best": 324,
+        "best": 325,
         "worst": 357
       },
       "lb-26-4O24": {
-        "best": 327,
+        "best": 328,
         "worst": 361
       },
       "lb-394-2b5O": {
@@ -89838,31 +89968,31 @@
         "worst": 363
       },
       "custom-1790322762725-70dy": {
-        "best": 331,
+        "best": 332,
         "worst": 365
       },
       "lb-483-1RSc": {
-        "best": 334,
+        "best": 335,
         "worst": 366
       },
       "custom-1790322761955-twge": {
-        "best": 337,
+        "best": 338,
         "worst": 368
       },
       "lb-182-dR3i": {
-        "best": 338,
+        "best": 339,
         "worst": 371
       },
       "custom-1791921346893-dshj": {
-        "best": 339,
+        "best": 340,
         "worst": 399
       },
       "custom-1790322757929-0kod": {
-        "best": 341,
+        "best": 342,
         "worst": 401
       },
       "lb-176-2aZm": {
-        "best": 342,
+        "best": 343,
         "worst": 402
       },
       "custom-1791570909341-auj1": {
@@ -89874,7 +90004,7 @@
         "worst": 372
       },
       "custom-1793983670669-rzg2": {
-        "best": 300,
+        "best": 304,
         "worst": 409
       },
       "custom-1790322756823-bi61": {
@@ -89894,7 +90024,7 @@
         "worst": 383
       },
       "lb-521-29Qo": {
-        "best": 287,
+        "best": 297,
         "worst": 371
       },
       "lb-113-5rI4": {
@@ -89918,7 +90048,7 @@
         "worst": 384
       },
       "custom-1790322765489-7o9h": {
-        "best": 301,
+        "best": 305,
         "worst": 422
       },
       "custom-1791018448927-b4o3": {
@@ -89926,7 +90056,7 @@
         "worst": 380
       },
       "lb-374-DUHM": {
-        "best": 302,
+        "best": 305,
         "worst": 396
       },
       "lb-193-1tqo": {
@@ -89950,7 +90080,7 @@
         "worst": 381
       },
       "lb-19-2cCk": {
-        "best": 324,
+        "best": 325,
         "worst": 396
       },
       "lb-82-8SeG": {
@@ -90082,7 +90212,7 @@
         "worst": 418
       },
       "custom-1789385859985-uylk": {
-        "best": 318,
+        "best": 322,
         "worst": 426
       },
       "lb-126-2b9Q": {
@@ -90126,7 +90256,7 @@
         "worst": 424
       },
       "custom-1789385860026-8m1d": {
-        "best": 345,
+        "best": 346,
         "worst": 424
       },
       "lb-283-hDPg": {
@@ -92821,23 +92951,9 @@
         ]
       },
       {
-        "id": "lb-367-29EW",
-        "title": "リトル・ミス・サンシャイン",
-        "rank": 181,
-        "genres": [
-          "ドラマ",
-          "comfort",
-          "青春・若者",
-          "感動",
-          "心理・内面",
-          "雰囲気・美学",
-          "コメディ"
-        ]
-      },
-      {
         "id": "lb-495-Msm",
         "title": "灼熱の魂",
-        "rank": 182,
+        "rank": 181,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -92851,6 +92967,20 @@
           "どんでん返し",
           "心理・内面",
           "バイオレンス"
+        ]
+      },
+      {
+        "id": "lb-367-29EW",
+        "title": "リトル・ミス・サンシャイン",
+        "rank": 182,
+        "genres": [
+          "ドラマ",
+          "comfort",
+          "青春・若者",
+          "感動",
+          "心理・内面",
+          "雰囲気・美学",
+          "コメディ"
         ]
       },
       {
@@ -94128,22 +94258,9 @@
         ]
       },
       {
-        "id": "lb-159-18U8",
-        "title": "トゥルーマン・ショー",
-        "rank": 275,
-        "genres": [
-          "ドラマ",
-          "どんでん返し",
-          "感動",
-          "コメディ",
-          "娯楽",
-          "特殊構造"
-        ]
-      },
-      {
         "id": "lb-34-23De",
         "title": "ハウルの動く城",
-        "rank": 276,
+        "rank": 275,
         "genres": [
           "世界観",
           "ファンタジー",
@@ -94159,7 +94276,7 @@
       {
         "id": "lb-245-z4p4",
         "title": "コンフィデンスマンJP 英雄編",
-        "rank": 277,
+        "rank": 276,
         "genres": [
           "娯楽",
           "サスペンス",
@@ -94173,7 +94290,7 @@
       {
         "id": "lb-271-29zW",
         "title": "ローマの休日",
-        "rank": 278,
+        "rank": 277,
         "genres": [
           "恋愛",
           "ドラマ",
@@ -94186,7 +94303,7 @@
       {
         "id": "lb-458-2bg8",
         "title": "ヒート",
-        "rank": 279,
+        "rank": 278,
         "genres": [
           "クライム",
           "アクション",
@@ -94201,7 +94318,7 @@
       {
         "id": "lb-70-29FU",
         "title": "ハリー・ポッターと謎のプリンス",
-        "rank": 280,
+        "rank": 279,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -94217,7 +94334,7 @@
       {
         "id": "lb-99-4hk0",
         "title": "ハンガー・ゲーム FINAL：レボリューション",
-        "rank": 281,
+        "rank": 280,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -94230,7 +94347,7 @@
       {
         "id": "lb-53-29QI",
         "title": "ハリー・ポッターと秘密の部屋",
-        "rank": 282,
+        "rank": 281,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -94244,7 +94361,7 @@
       {
         "id": "lb-575-1fK0",
         "title": "千年女優",
-        "rank": 283,
+        "rank": 282,
         "genres": [
           "娯楽",
           "恋愛",
@@ -94260,7 +94377,7 @@
       {
         "id": "lb-13-1JzG",
         "title": "イングロリアス・バスターズ",
-        "rank": 284,
+        "rank": 283,
         "genres": [
           "戦争",
           "歴史",
@@ -94276,7 +94393,7 @@
       {
         "id": "custom-1791918807010-n21d",
         "title": "ガリレオ",
-        "rank": 285,
+        "rank": 284,
         "genres": [
           "コメディ",
           "TV本編",
@@ -94288,7 +94405,7 @@
       {
         "id": "lb-120-26EO",
         "title": "ボーン・アイデンティティー",
-        "rank": 286,
+        "rank": 285,
         "genres": [
           "アクション",
           "娯楽",
@@ -94301,7 +94418,7 @@
       {
         "id": "lb-107-2a0I",
         "title": "メン・イン・ブラック",
-        "rank": 287,
+        "rank": 286,
         "genres": [
           "SF",
           "アクション",
@@ -94314,7 +94431,7 @@
       {
         "id": "lb-261-1IGQ",
         "title": "月に囚われた男",
-        "rank": 288,
+        "rank": 287,
         "genres": [
           "SF",
           "ミステリー",
@@ -94329,7 +94446,7 @@
       {
         "id": "custom-1791139747386-vy04",
         "title": "THE BATMAN－ザ・バットマン－",
-        "rank": 289,
+        "rank": 288,
         "genres": [
           "クライム",
           "ミステリー",
@@ -94347,7 +94464,7 @@
       {
         "id": "custom-1791553824276-cl9b",
         "title": "世にも奇妙な物語 '19秋の特別編",
-        "rank": 290,
+        "rank": 289,
         "genres": [
           "ホラー",
           "コメディ",
@@ -94363,7 +94480,7 @@
       {
         "id": "lb-524-7bQA",
         "title": "セッション",
-        "rank": 291,
+        "rank": 290,
         "genres": [
           "ドラマ",
           "サスペンス",
@@ -94374,7 +94491,7 @@
       {
         "id": "lb-213-2TTS",
         "title": "シュガー・ラッシュ",
-        "rank": 292,
+        "rank": 291,
         "genres": [
           "娯楽",
           "アクション",
@@ -94390,7 +94507,7 @@
       {
         "id": "lb-52-2b5E",
         "title": "ロード・オブ・ザ・リング／二つの塔",
-        "rank": 293,
+        "rank": 292,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -94403,7 +94520,7 @@
       {
         "id": "lb-490-2beQ",
         "title": "12モンキーズ",
-        "rank": 294,
+        "rank": 293,
         "genres": [
           "SF",
           "世界観",
@@ -94417,7 +94534,7 @@
       {
         "id": "lb-208-1MLK",
         "title": "サウンド・オブ・ミュージック",
-        "rank": 295,
+        "rank": 294,
         "genres": [
           "ミュージカル",
           "comfort",
@@ -94434,7 +94551,7 @@
       {
         "id": "lb-108-29d2",
         "title": "ミッション:インポッシブル",
-        "rank": 296,
+        "rank": 295,
         "genres": [
           "アクション",
           "娯楽"
@@ -94443,7 +94560,7 @@
       {
         "id": "custom-1790423280120-qki8",
         "title": "トリック新作スペシャル",
-        "rank": 297,
+        "rank": 296,
         "genres": [
           "コメディ",
           "ミステリー",
@@ -94458,7 +94575,7 @@
       {
         "id": "custom-1790508960074-n6fj",
         "title": "鋼の錬金術師 FULLMETAL ALCHEMIST",
-        "rank": 298,
+        "rank": 297,
         "genres": [
           "ドラマ",
           "TV本編",
@@ -94474,7 +94591,7 @@
       {
         "id": "lb-278-2aoU",
         "title": "キューブ",
-        "rank": 299,
+        "rank": 298,
         "genres": [
           "スリラー",
           "ホラー",
@@ -94487,13 +94604,26 @@
       {
         "id": "lb-180-27oC",
         "title": "L.A.コンフィデンシャル",
-        "rank": 300,
+        "rank": 299,
         "genres": [
           "サスペンス",
           "ミステリー",
           "どんでん返し",
           "クライム",
           "ドラマ"
+        ]
+      },
+      {
+        "id": "lb-159-18U8",
+        "title": "トゥルーマン・ショー",
+        "rank": 300,
+        "genres": [
+          "ドラマ",
+          "どんでん返し",
+          "感動",
+          "コメディ",
+          "娯楽",
+          "特殊構造"
         ]
       },
       {
@@ -272978,6 +273108,136 @@
               "direction": "up"
             }
           ]
+        },
+        {
+          "id": "rr2-1796398868560-ja1df",
+          "at": 1796398868560,
+          "ids": [
+            "custom-1791553824276-cl9b",
+            "lb-213-2TTS",
+            "lb-159-18U8"
+          ],
+          "displayIds": [
+            "lb-159-18U8",
+            "custom-1791553824276-cl9b",
+            "lb-213-2TTS"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "custom-1791553824276-cl9b"
+            ],
+            [
+              "lb-213-2TTS"
+            ],
+            [
+              "lb-159-18U8"
+            ]
+          ],
+          "firstPick": "custom-1791553824276-cl9b",
+          "genreScope": "同系統を比較 · ドラマ・コメディ",
+          "jumpAuditOf": "rrpair-1796226806398-fgjun",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 41,
+            "median": 0,
+            "p90": 0,
+            "max": 28,
+            "inversions": 37
+          },
+          "triadPositions": [
+            {
+              "id": "lb-159-18U8",
+              "before": 275,
+              "after": 303,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "custom-1791553824276-cl9b",
+              "before": 290,
+              "after": 289,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-213-2TTS",
+              "before": 292,
+              "after": 291,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796398882937-tmzdv",
+          "at": 1796398882937,
+          "ids": [
+            "lb-159-18U8",
+            "lb-457-IG",
+            "lb-31-2uds"
+          ],
+          "displayIds": [
+            "lb-159-18U8",
+            "lb-457-IG",
+            "lb-31-2uds"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-159-18U8"
+            ],
+            [
+              "lb-457-IG"
+            ],
+            [
+              "lb-31-2uds"
+            ]
+          ],
+          "firstPick": "lb-159-18U8",
+          "genreScope": "ジャンルを横断して比較",
+          "jumpAuditOf": "rrpair-1796226768195-eh1wq",
+          "rankDelta": {
+            "version": 1,
+            "shared": 450,
+            "newCompared": 0,
+            "seenAfter": 450,
+            "changed": 14,
+            "median": 0,
+            "p90": 0,
+            "max": 7,
+            "inversions": 11
+          },
+          "triadPositions": [
+            {
+              "id": "lb-159-18U8",
+              "before": 303,
+              "after": 300,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-457-IG",
+              "before": 317,
+              "after": 317,
+              "beforeCount": 450,
+              "afterCount": 450
+            },
+            {
+              "id": "lb-31-2uds",
+              "before": 318,
+              "after": 318,
+              "beforeCount": 450,
+              "afterCount": 450
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
