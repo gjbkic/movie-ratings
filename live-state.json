@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796399894239,
-  "sourceUpdatedIso": "2026-12-04T15:58:14.239Z",
+  "sourceUpdatedAt": 1796399909636,
+  "sourceUpdatedIso": "2026-12-04T15:58:29.636Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:58:18.183Z",
+    "exportedAt": "2026-12-04T15:58:33.594Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -91248,6 +91248,70 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796399909557-u8msf",
+          "at": 1796399909557,
+          "ids": [
+            "lb-22-2a1m",
+            "lb-424-2cBQ",
+            "custom-1792417268319-bu7k"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "custom-1792417268319-bu7k",
+            "lb-424-2cBQ"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "lb-424-2cBQ"
+            ],
+            [
+              "custom-1792417268319-bu7k"
+            ]
+          ],
+          "firstPick": "lb-22-2a1m",
+          "genreScope": "同系統を比較 · SF・娯楽",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "custom-1792417268319-bu7k",
+              "before": 448,
+              "after": 448,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-424-2cBQ",
+              "before": 445,
+              "after": 445,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -91273,7 +91337,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1487,
+      "judged": 1488,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -278619,6 +278683,70 @@
               "id": "custom-1791362786595-8onp",
               "before": 430,
               "after": 422,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796399909557-u8msf",
+          "at": 1796399909557,
+          "ids": [
+            "lb-22-2a1m",
+            "lb-424-2cBQ",
+            "custom-1792417268319-bu7k"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "custom-1792417268319-bu7k",
+            "lb-424-2cBQ"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "lb-424-2cBQ"
+            ],
+            [
+              "custom-1792417268319-bu7k"
+            ]
+          ],
+          "firstPick": "lb-22-2a1m",
+          "genreScope": "同系統を比較 · SF・娯楽",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "custom-1792417268319-bu7k",
+              "before": 448,
+              "after": 448,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-424-2cBQ",
+              "before": 445,
+              "after": 445,
               "beforeCount": 451,
               "afterCount": 451
             }
