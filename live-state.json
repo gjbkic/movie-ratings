@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796400076987,
-  "sourceUpdatedIso": "2026-12-04T16:01:16.987Z",
+  "sourceUpdatedAt": 1796401573711,
+  "sourceUpdatedIso": "2026-12-04T16:26:13.711Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T16:01:21.097Z",
+    "exportedAt": "2026-12-04T16:26:18.423Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -91532,6 +91532,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796401573637-hfc4x",
+          "at": 1796401573637,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1792873754553-ugfj",
+          "ids": [
+            "lb-62-2b4w",
+            "custom-1792873754553-ugfj"
+          ],
+          "displayIds": [
+            "custom-1792873754553-ugfj",
+            "lb-62-2b4w"
+          ],
+          "groups": [
+            [
+              "lb-62-2b4w"
+            ],
+            [
+              "custom-1792873754553-ugfj"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792873754553-ugfj\u0000lb-62-2b4w"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・社会問題・生活",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1792873754553-ugfj",
+              "before": 5,
+              "after": 7,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-62-2b4w",
+              "before": 1,
+              "after": 1,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -91548,7 +91603,7 @@
       "n": 451,
       "compared": 451,
       "depth": 450,
-      "confident": 283,
+      "confident": 284,
       "components": 1,
       "drift": {
         "window": 40,
@@ -91557,7 +91612,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1492,
+      "judged": 1493,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -91590,10 +91645,6 @@
         "best": 4,
         "worst": 5
       },
-      "custom-1792873754553-ugfj": {
-        "best": 5,
-        "worst": 13
-      },
       "lb-138-2bc6": {
         "best": 4,
         "worst": 6
@@ -91601,6 +91652,10 @@
       "custom-1791664055006-96rv": {
         "best": 6,
         "worst": 7
+      },
+      "custom-1792873754553-ugfj": {
+        "best": 5,
+        "worst": 13
       },
       "lb-350-2bcK": {
         "best": 7,
@@ -93453,27 +93508,9 @@
         ]
       },
       {
-        "id": "custom-1792873754553-ugfj",
-        "title": "紀子の食卓",
-        "rank": 5,
-        "genres": [
-          "ドラマ",
-          "スリラー",
-          "ホラー",
-          "サスペンス",
-          "クライム",
-          "青春・若者",
-          "雰囲気・美学",
-          "バイオレンス",
-          "心理・内面",
-          "哲学・思想",
-          "社会問題・生活"
-        ]
-      },
-      {
         "id": "lb-138-2bc6",
         "title": "風の谷のナウシカ",
-        "rank": 6,
+        "rank": 5,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -93491,9 +93528,27 @@
       {
         "id": "custom-1791664055006-96rv",
         "title": "Utada Hikaru: Wild Life",
-        "rank": 7,
+        "rank": 6,
         "genres": [
           "ミュージカル"
+        ]
+      },
+      {
+        "id": "custom-1792873754553-ugfj",
+        "title": "紀子の食卓",
+        "rank": 7,
+        "genres": [
+          "ドラマ",
+          "スリラー",
+          "ホラー",
+          "サスペンス",
+          "クライム",
+          "青春・若者",
+          "雰囲気・美学",
+          "バイオレンス",
+          "心理・内面",
+          "哲学・思想",
+          "社会問題・生活"
         ]
       },
       {
@@ -279187,6 +279242,61 @@
               "id": "lb-468-1GRM",
               "before": 3,
               "after": 3,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796401573637-hfc4x",
+          "at": 1796401573637,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1792873754553-ugfj",
+          "ids": [
+            "lb-62-2b4w",
+            "custom-1792873754553-ugfj"
+          ],
+          "displayIds": [
+            "custom-1792873754553-ugfj",
+            "lb-62-2b4w"
+          ],
+          "groups": [
+            [
+              "lb-62-2b4w"
+            ],
+            [
+              "custom-1792873754553-ugfj"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792873754553-ugfj\u0000lb-62-2b4w"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・社会問題・生活",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1792873754553-ugfj",
+              "before": 5,
+              "after": 7,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-62-2b4w",
+              "before": 1,
+              "after": 1,
               "beforeCount": 451,
               "afterCount": 451
             }
