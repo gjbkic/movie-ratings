@@ -784,8 +784,8 @@ function rrRankWidths(m){
  }
  return result;
 }
-function rrAnalysisSnapshot(){
- const r=rrState(false);if(!r)return null;
+function rrAnalysisSnapshot(r=rrState(false)){
+ if(!r)return null;
  const m=rrModel(r),progress=rrProgress(r,m),bounds=rrOrderBounds(m);
  const genres=rrGenreMap(m.order).tokens;
  return {app:'movie30-rerank-analysis',schema:1,exportedAt:new Date().toISOString(),

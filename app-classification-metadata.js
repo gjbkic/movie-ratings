@@ -143,8 +143,8 @@ function filterMatches(f){
 
 async function hydrate(){
  try{
-  const response=await fetch('./tmdb-metadata.json?classification=20261120v131');if(!response.ok)return;
-  const rows=(await response.json()).films||{};let changed=false;
+  const catalog=await window.__movie30LoadCatalog();
+  const rows=catalog.films;let changed=false;
   for(const f of allFilms()){
    const r=rows[f.id]?.classification131;if(r?.schema!==2)continue;
    const titles=[f.title,f.lbTitle,f.originalTitle,f.englishTitle,...Object.values(titleInfo(f)).filter(x=>typeof x==='string')].map(norm).filter(Boolean);

@@ -2,34 +2,45 @@
    User rankings stay in the existing localStorage/IndexedDB; this worker
    never reads, migrates, or changes rating data. */
 'use strict';
-const APP_CACHE='movie30-offline-shell-20261125-v38';
+const APP_CACHE='movie30-offline-shell-20261202b-release';
 const POSTER_CACHE='movie30-offline-posters-v1';
 const SHELL_ASSETS=[
-  "app-review-assignment-repair.js?v=20261125review38",
-  "review-assignment-repair-20261125.json",
   "",
   "index.html",
   "manifest.webmanifest?v=20261112",
-  "offline-register.js?v=20261125-review38",
   "app-icon.svg",
-  "app-core.js?v=20261125-review38",
+  "review-assignment-repair-20261125.json",
+  "app-conflict-recovery.js?v=20261015integration",
+  "app-catalog.js?v=20261016catalog",
+  "app-film-queries.js?v=20261017queries",
+  "app-rank-queries.js?v=20261019detailrank",
+  "app-search-queries.js?v=20261018credits",
+  "app-lb-transport.js?v=20261019deadline",
+  "app-rank-view.js?v=20261019baseview",
+  "app-score-policy.js?v=20261020preview",
+  "app-score-entry-gate.js?v=20261020restore",
+  "app-core.js?v=20261202b-release",
   "app-save-retry.js?v=20261018save2",
   "app-remote-add.js?v=20261014c",
-  "app-enhancements.js?v=20261014c",
-  "app-cast-resolver.js?v=20261013c",
-  "app-cast.js?v=20261013d",
-  "app-people.js?v=20261013e",
-  "app-seasons.js?v=20261013f",
+  "app-render-lifecycle.js?v=20261018lifecycle",
+  "app-enhancements.js?v=20261026searchlayout",
+  "app-cast-resolver.js?v=20261016catalog",
+  "app-cast.js?v=20261026keyboard",
+  "app-people.js?v=20261016catalog",
+  "app-seasons.js?v=20261018hooks",
   "app-search-stability.js?v=20261014d",
-  "app-unrated-panels.js?v=20261014g",
-  "app-detail-layout.js?v=20261125-review38",
+  "app-unrated-panels.js?v=20261018lifecycle",
+  "app-detail-layout.js?v=20261104a-genre-jump",
+  "app-data-cleanup.js?v=20261014i",
   "app-viewing-reconcile-20261019.js?v=1",
   "app-last-attack-merge-20261022.js?v=20261022a",
   "app-crayon-duplicate-repair.js?v=20261031b",
-  "patch-v120.js?v=20261125-review38",
+  "patch-v120.js?v=20261202a-integration",
   "app-studio-metadata.js?v=20261125-review38",
-  "app-classification-metadata.js?v=20261125-review38",
-  "app-boot.js?v=20261031b"
+  "app-classification-metadata.js?v=20261202a-integration",
+  "app-review-assignment-repair.js?v=20261125review38",
+  "app-boot.js?v=20261202b-release",
+  "offline-register.js?v=20261202b-release"
 ];
 const BASE=self.registration.scope;
 const START_URL=new URL('./',BASE).href;
@@ -43,7 +54,7 @@ async function cacheShell(){
  const store=await caches.open(APP_CACHE);
  const reqs=SHELL_ASSETS.map(path=>new URL(path,BASE).href);
  // An update is considered complete only if the app entry and critical code exist.
- const essential=new Set(['','index.html','app-core.js','patch-v120.js','app-boot.js']);
+ const essential=new Set(SHELL_ASSETS.filter(path=>!path||path==='index.html'||/\.js\?/.test(path)));
  const results=await Promise.all(reqs.map(async(url,index)=>{
    try{
      const req=new Request(url,{cache:'reload'});

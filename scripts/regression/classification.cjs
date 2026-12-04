@@ -14,7 +14,7 @@ let browser;
  await isolate(context,{seed});
  await context.addInitScript(seed=>{if(!localStorage.getItem('classification-fixture')){localStorage.setItem('movie30_data_v1',JSON.stringify(seed));localStorage.setItem('classification-fixture','1')}},seed);
  const imported={...automatic,tmdbId:900014,filmTitles:[seed.customFilms[14].title],filmYear:seed.customFilms[14].year,originalLanguage:'ko',spokenLanguages:[{code:'ko'}],companies:[{id:5,name:'Tiny Independent Films'}],productionCountries:[{code:'KR'}]};
- await context.route('**/tmdb-metadata.json*',route=>route.fulfill({json:{films:{'fixture-0014':{classification131:imported}}}}));
+ await context.route('**/tmdb-metadata.json*',route=>route.fulfill({json:{schema:1,films:{'fixture-0014':{classification131:imported}}}}));
  await context.route('https://api.themoviedb.org/**',route=>{
   const u=new URL(route.request().url());
   if(u.pathname.startsWith('/3/search/'))return route.fulfill({json:{results:[]}});
