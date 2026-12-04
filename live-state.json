@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796399940330,
-  "sourceUpdatedIso": "2026-12-04T15:59:00.330Z",
+  "sourceUpdatedAt": 1796399954697,
+  "sourceUpdatedIso": "2026-12-04T15:59:14.697Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:59:04.292Z",
+    "exportedAt": "2026-12-04T15:59:18.621Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -91367,6 +91367,116 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796399948965-joztl",
+          "at": 1796399948965,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-22-2a1m",
+          "ids": [
+            "lb-22-2a1m",
+            "custom-1791664055006-96rv"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "custom-1791664055006-96rv"
+          ],
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "custom-1791664055006-96rv"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791664055006-96rv\u0000lb-22-2a1m"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 8,
+            "median": 0,
+            "p90": 0,
+            "max": 7,
+            "inversions": 7
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "custom-1791664055006-96rv",
+              "before": 7,
+              "after": 7,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796399954624-psotd",
+          "at": 1796399954624,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-22-2a1m",
+          "ids": [
+            "lb-22-2a1m",
+            "lb-138-2bc6"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "lb-138-2bc6"
+          ],
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "lb-138-2bc6"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-138-2bc6\u0000lb-22-2a1m"
+          ],
+          "genreScope": "同系統を比較 · SF・アクション",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 5,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 3
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-138-2bc6",
+              "before": 4,
+              "after": 6,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -91383,16 +91493,16 @@
       "n": 451,
       "compared": 451,
       "depth": 450,
-      "confident": 282,
+      "confident": 283,
       "components": 1,
       "drift": {
         "window": 40,
-        "median": 2,
+        "median": 1,
         "p90": 9
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1489,
+      "judged": 1491,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -91401,7 +91511,7 @@
         "within10": 53,
         "within25": 215,
         "within50": 340,
-        "comparable": 93622,
+        "comparable": 93623,
         "totalPairs": 101475,
         "top50": 41,
         "top150": 142,
@@ -91415,15 +91525,11 @@
       },
       "lb-22-2a1m": {
         "best": 2,
-        "worst": 4
+        "worst": 3
       },
       "lb-468-1GRM": {
         "best": 2,
         "worst": 3
-      },
-      "lb-138-2bc6": {
-        "best": 3,
-        "worst": 6
       },
       "lb-540-1W7A": {
         "best": 4,
@@ -91432,6 +91538,10 @@
       "custom-1792873754553-ugfj": {
         "best": 5,
         "worst": 13
+      },
+      "lb-138-2bc6": {
+        "best": 4,
+        "worst": 6
       },
       "custom-1791664055006-96rv": {
         "best": 6,
@@ -91789,13 +91899,13 @@
         "best": 92,
         "worst": 121
       },
-      "lb-463-4Xuw": {
-        "best": 79,
-        "worst": 142
-      },
       "custom-1791915774599-jgkn": {
         "best": 90,
         "worst": 114
+      },
+      "lb-463-4Xuw": {
+        "best": 79,
+        "worst": 142
       },
       "lb-471-8LnQ": {
         "best": 62,
@@ -93065,6 +93175,10 @@
         "best": 400,
         "worst": 425
       },
+      "custom-1791362786595-8onp": {
+        "best": 411,
+        "worst": 439
+      },
       "custom-1789929101832-iwdt": {
         "best": 400,
         "worst": 427
@@ -93092,10 +93206,6 @@
       "lb-114-psI": {
         "best": 417,
         "worst": 434
-      },
-      "custom-1791362786595-8onp": {
-        "best": 411,
-        "worst": 439
       },
       "lb-273-29Ji": {
         "best": 375,
@@ -93273,27 +93383,9 @@
         ]
       },
       {
-        "id": "lb-138-2bc6",
-        "title": "風の谷のナウシカ",
-        "rank": 4,
-        "genres": [
-          "ファンタジー",
-          "アドベンチャー",
-          "戦争",
-          "アクション",
-          "社会問題・生活",
-          "世界観",
-          "comfort",
-          "大作",
-          "娯楽",
-          "哲学・思想",
-          "SF"
-        ]
-      },
-      {
         "id": "lb-540-1W7A",
         "title": "パーフェクトブルー",
-        "rank": 5,
+        "rank": 4,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -93308,7 +93400,7 @@
       {
         "id": "custom-1792873754553-ugfj",
         "title": "紀子の食卓",
-        "rank": 6,
+        "rank": 5,
         "genres": [
           "ドラマ",
           "スリラー",
@@ -93321,6 +93413,24 @@
           "心理・内面",
           "哲学・思想",
           "社会問題・生活"
+        ]
+      },
+      {
+        "id": "lb-138-2bc6",
+        "title": "風の谷のナウシカ",
+        "rank": 6,
+        "genres": [
+          "ファンタジー",
+          "アドベンチャー",
+          "戦争",
+          "アクション",
+          "社会問題・生活",
+          "世界観",
+          "comfort",
+          "大作",
+          "娯楽",
+          "哲学・思想",
+          "SF"
         ]
       },
       {
@@ -94575,9 +94685,20 @@
         ]
       },
       {
+        "id": "custom-1791915774599-jgkn",
+        "title": "半沢直樹",
+        "rank": 96,
+        "genres": [
+          "ドラマ",
+          "TV本編",
+          "娯楽",
+          "コメディ"
+        ]
+      },
+      {
         "id": "lb-463-4Xuw",
         "title": "めいとこねこバス",
-        "rank": 96,
+        "rank": 97,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -94585,17 +94706,6 @@
           "コメディ",
           "comfort",
           "娯楽"
-        ]
-      },
-      {
-        "id": "custom-1791915774599-jgkn",
-        "title": "半沢直樹",
-        "rank": 97,
-        "genres": [
-          "ドラマ",
-          "TV本編",
-          "娯楽",
-          "コメディ"
         ]
       },
       {
@@ -98978,9 +99088,18 @@
         ]
       },
       {
+        "id": "custom-1791362786595-8onp",
+        "title": "マネーボール",
+        "rank": 415,
+        "genres": [
+          "ドラマ",
+          "スポーツ"
+        ]
+      },
+      {
         "id": "custom-1789929101832-iwdt",
         "title": "母なる証明",
-        "rank": 415,
+        "rank": 416,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -98994,7 +99113,7 @@
       {
         "id": "lb-212-acjI",
         "title": "グレイテスト・ショーマン",
-        "rank": 416,
+        "rank": 417,
         "genres": [
           "ミュージカル",
           "ドラマ",
@@ -99006,7 +99125,7 @@
       {
         "id": "lb-326-4hka",
         "title": "ハンガー・ゲーム FINAL：レジスタンス",
-        "rank": 417,
+        "rank": 418,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -99018,7 +99137,7 @@
       {
         "id": "lb-335-2a0y",
         "title": "メン・イン・ブラック2",
-        "rank": 418,
+        "rank": 419,
         "genres": [
           "SF",
           "娯楽",
@@ -99030,7 +99149,7 @@
       {
         "id": "lb-348-71k",
         "title": "フィフス・エレメント",
-        "rank": 419,
+        "rank": 420,
         "genres": [
           "SF",
           "娯楽",
@@ -99043,7 +99162,7 @@
       {
         "id": "lb-520-1Efm",
         "title": "アバター",
-        "rank": 420,
+        "rank": 421,
         "genres": [
           "アクション",
           "世界観",
@@ -99058,19 +99177,10 @@
       {
         "id": "lb-114-psI",
         "title": "ミッション:インポッシブル ゴースト・プロトコル",
-        "rank": 421,
+        "rank": 422,
         "genres": [
           "アクション",
           "娯楽"
-        ]
-      },
-      {
-        "id": "custom-1791362786595-8onp",
-        "title": "マネーボール",
-        "rank": 422,
-        "genres": [
-          "ドラマ",
-          "スポーツ"
         ]
       },
       {
@@ -278857,6 +278967,116 @@
               "id": "lb-540-1W7A",
               "before": 4,
               "after": 5,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796399948965-joztl",
+          "at": 1796399948965,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-22-2a1m",
+          "ids": [
+            "lb-22-2a1m",
+            "custom-1791664055006-96rv"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "custom-1791664055006-96rv"
+          ],
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "custom-1791664055006-96rv"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791664055006-96rv\u0000lb-22-2a1m"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 8,
+            "median": 0,
+            "p90": 0,
+            "max": 7,
+            "inversions": 7
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "custom-1791664055006-96rv",
+              "before": 7,
+              "after": 7,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796399954624-psotd",
+          "at": 1796399954624,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-22-2a1m",
+          "ids": [
+            "lb-22-2a1m",
+            "lb-138-2bc6"
+          ],
+          "displayIds": [
+            "lb-22-2a1m",
+            "lb-138-2bc6"
+          ],
+          "groups": [
+            [
+              "lb-22-2a1m"
+            ],
+            [
+              "lb-138-2bc6"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-138-2bc6\u0000lb-22-2a1m"
+          ],
+          "genreScope": "同系統を比較 · SF・アクション",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 5,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 3
+          },
+          "triadPositions": [
+            {
+              "id": "lb-22-2a1m",
+              "before": 2,
+              "after": 2,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-138-2bc6",
+              "before": 4,
+              "after": 6,
               "beforeCount": 451,
               "afterCount": 451
             }
