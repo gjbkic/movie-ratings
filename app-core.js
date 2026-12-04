@@ -76,6 +76,7 @@ function movie30ConflictNotice(entries,durable){
  let el=document.getElementById('movie30-tab-conflict');
  if(!el){el=document.createElement('div');el.id='movie30-tab-conflict';el.setAttribute('role','alert');el.style.cssText='position:sticky;top:0;z-index:501;padding:12px;background:#502b17;color:white';document.body.prepend(el)}
  el.textContent=durable?'別タブとの競合データを退避しました。自動統合せず保護しています。JSONを保存し、内容を確認してください。':'別タブとの競合を検出しました。退避保存できません。アプリを閉じず、今すぐ両候補のJSONを保存してください。';
+ if(!durable&&movie30ConflictArchiveError)el.append(' 理由：'+movie30ConflictArchiveError+'。');
  const button=document.createElement('button');button.textContent='競合した両候補をJSON保存';
  button.onclick=()=>{const candidates=[...movie30ConflictEntries,{source:'current-tab',json:movie30UnsavedJson()}];const url=URL.createObjectURL(new Blob([JSON.stringify({type:'movie30-conflict-backup',candidates},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='films-tab-conflict-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};el.append(button);
  const recover=document.createElement('button');recover.textContent='退避候補を比較して復帰';recover.onclick=()=>movie30RecoveryUi().catch(e=>alert(e.message));el.append(recover);
