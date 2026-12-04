@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796399993157,
-  "sourceUpdatedIso": "2026-12-04T15:59:53.157Z",
+  "sourceUpdatedAt": 1796400076987,
+  "sourceUpdatedIso": "2026-12-04T16:01:16.987Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24416,7 +24416,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-04T15:59:57.299Z",
+    "exportedAt": "2026-12-04T16:01:21.097Z",
     "rerankV2": {
       "version": 2,
       "startedAt": 1794395021969,
@@ -91477,6 +91477,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796400076914-sl2ax",
+          "at": 1796400076914,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1792873754553-ugfj",
+          "ids": [
+            "lb-468-1GRM",
+            "custom-1792873754553-ugfj"
+          ],
+          "displayIds": [
+            "custom-1792873754553-ugfj",
+            "lb-468-1GRM"
+          ],
+          "groups": [
+            [
+              "lb-468-1GRM"
+            ],
+            [
+              "custom-1792873754553-ugfj"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792873754553-ugfj\u0000lb-468-1GRM"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・スリラー",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 2,
+            "median": 0,
+            "p90": 0,
+            "max": 1,
+            "inversions": 1
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1792873754553-ugfj",
+              "before": 5,
+              "after": 5,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-468-1GRM",
+              "before": 3,
+              "after": 3,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "skips": [],
@@ -91502,7 +91557,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1491,
+      "judged": 1492,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -91899,13 +91954,13 @@
         "best": 92,
         "worst": 121
       },
-      "custom-1791915774599-jgkn": {
-        "best": 90,
-        "worst": 114
-      },
       "lb-463-4Xuw": {
         "best": 79,
         "worst": 142
+      },
+      "custom-1791915774599-jgkn": {
+        "best": 90,
+        "worst": 114
       },
       "lb-471-8LnQ": {
         "best": 62,
@@ -94685,20 +94740,9 @@
         ]
       },
       {
-        "id": "custom-1791915774599-jgkn",
-        "title": "半沢直樹",
-        "rank": 96,
-        "genres": [
-          "ドラマ",
-          "TV本編",
-          "娯楽",
-          "コメディ"
-        ]
-      },
-      {
         "id": "lb-463-4Xuw",
         "title": "めいとこねこバス",
-        "rank": 97,
+        "rank": 96,
         "genres": [
           "ファンタジー",
           "アドベンチャー",
@@ -94706,6 +94750,17 @@
           "コメディ",
           "comfort",
           "娯楽"
+        ]
+      },
+      {
+        "id": "custom-1791915774599-jgkn",
+        "title": "半沢直樹",
+        "rank": 97,
+        "genres": [
+          "ドラマ",
+          "TV本編",
+          "娯楽",
+          "コメディ"
         ]
       },
       {
@@ -279077,6 +279132,61 @@
               "id": "lb-138-2bc6",
               "before": 4,
               "after": 6,
+              "beforeCount": 451,
+              "afterCount": 451
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796400076914-sl2ax",
+          "at": 1796400076914,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1792873754553-ugfj",
+          "ids": [
+            "lb-468-1GRM",
+            "custom-1792873754553-ugfj"
+          ],
+          "displayIds": [
+            "custom-1792873754553-ugfj",
+            "lb-468-1GRM"
+          ],
+          "groups": [
+            [
+              "lb-468-1GRM"
+            ],
+            [
+              "custom-1792873754553-ugfj"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1792873754553-ugfj\u0000lb-468-1GRM"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・スリラー",
+          "rankDelta": {
+            "version": 1,
+            "shared": 451,
+            "newCompared": 0,
+            "seenAfter": 451,
+            "changed": 2,
+            "median": 0,
+            "p90": 0,
+            "max": 1,
+            "inversions": 1
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1792873754553-ugfj",
+              "before": 5,
+              "after": 5,
+              "beforeCount": 451,
+              "afterCount": 451
+            },
+            {
+              "id": "lb-468-1GRM",
+              "before": 3,
+              "after": 3,
               "beforeCount": 451,
               "afterCount": 451
             }
