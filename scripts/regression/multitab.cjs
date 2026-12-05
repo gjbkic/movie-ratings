@@ -19,6 +19,7 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
     s.fixtureArchivePadding='x'.repeat(3050000);
     s.rerankV2={events:[{id:history}]};
     s.updatedAt=stamp;
+    s.letterboxdMeta['fixture-0012'].poster84={path:null,checkedAt:new Date(stamp).toISOString()};
     return {source:'fixture-'+stamp,json:JSON.stringify(s)};
    };
    const entries=[make(1,'A'),make(2,'A'),make(3,'A'),make(4,'B')];
@@ -31,6 +32,50 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('MULTITAB: a timestamp-only rewrite permits the next genuine edit',async()=>{
+ const {context,a}=await pair();try{
+  const result=await a.evaluate(async()=>{
+   const same=JSON.parse(localStorage.getItem(STORAGE_KEY));
+   delete same.storageIntegrity;
+   same.updatedAt=Date.now()+60000;
+   movie30ChecksumSealForFixture(same);
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(same));
+   state.letterboxdMeta['fixture-0012'].note='A real edit after identical content';
+   const saved=await save();
+   return {saved,conflict:!!window.__movie30TabConflict,newer:JSON.parse(localStorage.getItem(STORAGE_KEY)).updatedAt>same.updatedAt};
+   function movie30ChecksumSealForFixture(s){
+    s.storageIntegrity={version:1,checksum:movie30Checksum(JSON.stringify(s)),films:s.customFilms.length,ranks:Object.values(s.rankOrder).flat().length};
+   }
+  });
+  assert.deepEqual(result,{saved:true,conflict:false,newer:true});
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A real edit after identical content');
+ }finally{await context.close()}
+});
+test('MULTITAB: poster checks do not block edits or hide a real rank difference',async()=>{
+ const {context,a}=await pair();try{
+  const result=await a.evaluate(async()=>{
+   const id='fixture-0012',checkedAt='2026-01-01T00:00:00.000Z';
+   state.letterboxdMeta[id].poster84={path:null,checkedAt};
+   await save();
+   const later='2026-01-02T00:00:00.000Z';
+   const peer=JSON.parse(localStorage.getItem(STORAGE_KEY));
+   peer.letterboxdMeta[id].poster84.checkedAt=later;
+   movie30SealState(peer);
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(peer));
+   state.letterboxdMeta[id].note='Edit after a background poster check';
+   const saved=await save();
+   const other=JSON.parse(movie30UnsavedJson());
+   other.letterboxdMeta[id].poster84.checkedAt=later;
+   other.rankOrder['80'].reverse();
+   const plan=await movie30RecoveryPlan(movie30UnsavedJson(),JSON.stringify(other));
+   return {saved,paths:plan.diffs.map(d=>d.path)};
+  });
+  assert.deepEqual(result,{saved:true,paths:[['rankOrder','80']]});
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Edit after a background poster check');
+ }finally{await context.close()}
+});
 test('P1: recovery retains distinct histories past the former archive limit',async()=>{
  const {context,a,b}=await pair();try{
   const archived=await a.evaluate(async()=>{
@@ -59,6 +104,47 @@ test('P1: recovery retains distinct histories past the former archive limit',asy
    return record.entries.filter(e=>e.source.startsWith('fixture-')).map(e=>JSON.parse(e.json).rerankV2.events[0].id);
   });
   assert.deepEqual(histories,['large-history-0','large-history-1','large-history-2','large-history-3']);
+ }finally{await context.close()}
+});
+test('P1: a verified external conflict backup permits recovery when the archive is full',async()=>{
+ const {context,a,b}=await pair();try{
+  await a.evaluate(async()=>{
+   const candidate=JSON.parse(movie30UnsavedJson());
+   const entries=Array.from({length:24},(_,i)=>({
+    source:'earlier-'+i,json:JSON.stringify({...candidate,fixtureArchiveVersion:i})
+   }));
+   if(!await movie30ArchiveConflictEntries(entries))throw Error('Could not fill the archive');
+   state.letterboxdMeta['fixture-0012'].note='Keep my unsaved review';
+  });
+  await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Keep the other review';return save()});
+  await conflict(a);
+  const fileOnlyBackup=await a.evaluate(()=>JSON.stringify({
+   type:'movie30-conflict-backup',candidates:[{json:JSON.stringify({...JSON.parse(movie30UnsavedJson()),fixtureFileOnly:true})}]
+  }));
+  await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  const panel=a.locator('.movie30-recovery');
+  await panel.locator('input[type=file]:enabled').setInputFiles({
+   name:'conflict-backup.json',mimeType:'application/json',buffer:Buffer.from(fileOnlyBackup)
+  });
+  await panel.locator('select').first().locator('option').filter({hasText:'ファイル内の候補 1'}).waitFor({state:'attached'});
+  const result=await a.evaluate(async()=>{
+   const plan=await movie30RecoveryPlan();
+   const choices=Object.fromEntries(plan.diffs.map(d=>[d.key,d.path.includes('fixture-0013')?'right':'left']));
+   const stopped=await movie30ResolveConflict(plan,choices);
+   const backup={type:'movie30-conflict-backup',candidates:[...movie30ConflictEntries,{json:movie30UnsavedJson()}]};
+   const incomplete=await movie30ResolveConflict(plan,choices,{...backup,candidates:backup.candidates.slice(1)});
+   const recovered=await movie30ResolveConflict(plan,choices,backup);
+   const record=await movie30Record('multitab-conflicts');
+   return {stopped,incomplete,recovered,entries:record.entries.length,active:record.active};
+  });
+  assert.deepEqual(result,{stopped:false,incomplete:false,recovered:true,entries:24,active:false});
+  await b.close();await a.reload();await ready(a);
+  const restored=await snapshot(a);
+  assert.equal(restored.letterboxdMeta['fixture-0012'].note,'Keep my unsaved review');
+  assert.equal(restored.letterboxdMeta['fixture-0013'].note,'Keep the other review');
+  assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0014'].note='Next edit';return save()}),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0014'].note,'Next edit');
  }finally{await context.close()}
 });
 test('MULTITAB: newer unsigned truncation must not replace a healthy tab',async()=>{
@@ -131,14 +217,14 @@ test('MULTITAB: localStorage-only commit can propagate when IDB writes fail',asy
 test('MULTITAB: conflict archive failure leaves both stores untouched and offers both JSON candidates',async()=>{
  const {context,a,b}=await pair();try{
   await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='uncommitted A';const original=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(args[1]==='readwrite')throw Error('archive unavailable');return original.apply(this,args)}});
-  await b.evaluate(()=>{state.genreOverrides['fixture-0013']=['SF'];return save()});
+  await b.evaluate(()=>{state.genreOverrides['fixture-0013']=['SF','ドラマ'];return save()});
   await conflict(a);const before=await disk(b);
   assert.equal(await a.evaluate(()=>save()),false);assert.deepEqual(await disk(b),before);
   assert.match(await a.locator('#movie30-tab-conflict').textContent(),/退避保存できません/);
   const [download]=await Promise.all([a.waitForEvent('download'),a.getByRole('button',{name:'競合した両候補をJSON保存',exact:true}).click()]);
   const stream=await download.createReadStream();let text='';for await(const chunk of stream)text+=chunk;
   const backup=JSON.parse(text);assert(backup.candidates.some(e=>JSON.parse(e.json).letterboxdMeta['fixture-0012'].note==='uncommitted A'));
-  assert(backup.candidates.some(e=>JSON.parse(e.json).genreOverrides['fixture-0013']?.includes('SF')));
+  assert(backup.candidates.some(e=>isDeepStrictEqual(JSON.parse(e.json).genreOverrides['fixture-0013'],['SF','ドラマ'])));
   // Unsaved edits must not retain an old checksum that makes their export unimportable.
   for(const entry of backup.candidates)assert.equal(await a.evaluate(json=>!!movie30Candidate(json,'export test'),entry.json),true);
  }finally{await context.close()}
