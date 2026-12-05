@@ -70,7 +70,9 @@ test('history Undo does not roll back an edit made while its save waits',async()
   const before=await page.evaluate(()=>localStorage.getItem('movie30_change_history_v66'));
   await page.evaluate(()=>{
    const request=navigator.locks.request.bind(navigator.locks);
-   navigator.locks.request=(...args)=>new Promise(resolve=>{window.__releaseHistorySave=()=>resolve(request(...args))});
+   navigator.locks.request=(...args)=>args[0]==='movie30-state-write'
+    ?new Promise(resolve=>{window.__releaseHistorySave=()=>resolve(request(...args))})
+    :request(...args);
    document.getElementById('histOpen66').click();
   });
   await page.locator('#histBody66 [data-u]').first().click();
