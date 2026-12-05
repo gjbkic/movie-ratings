@@ -132,6 +132,73 @@ for(const divergent of [false,true])test('MULTITAB: a receipt identifies the pre
   assert.equal(await a.evaluate(async()=>(await movie30Record('multitab-conflicts')).entries.length),divergent?3:2);
  }finally{await context.close()}
 });
+for(const dirty of [false,true])test('MULTITAB: another recovery '+(dirty?'still protects a fresh edit':'cannot be reopened by an unchanged stopped tab'),async()=>{
+ const {context,a,b}=await pair();try{
+  await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='Archived draft'});
+  await b.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='Chosen draft';return save()});
+  await conflict(a);
+  await a.evaluate(()=>{
+   window.addEventListener('storage',event=>event.stopImmediatePropagation(),true);
+   if(movie30Channel)movie30Channel.onmessage=null;
+  });
+  assert.equal(await b.evaluate(async()=>{
+   const current=movie30UnsavedJson();
+   const plan=await movie30RecoveryPlan(current,current);
+   return movie30ResolveConflict(plan,{});
+  }),true);
+  assert.equal(await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='A later committed edit';return save()}),true);
+  const other=await a.evaluate(async dirty=>{
+   if(dirty)state.letterboxdMeta['fixture-0014'].note='A fresh edit after recovery';
+   const marker=await movie30Record('multitab-resolution'),receipt=await movie30Record('multitab-commit'),disk=await movie30ReadDisk();
+   const debug={flag:!!window.__movie30TabConflict,draft:movie30PayloadWithoutPosterChecks(state)===movie30ArchivedDraft,
+    marker,receipt:receipt?.resolution,local:receipt?.local===disk.local,db:receipt?.json===disk.db,
+    active:(await movie30ReadConflictArchive())?.active};
+   return {saved:await save(false),debug};
+  },dirty);
+  assert.equal(other.saved,!dirty,JSON.stringify(other.debug));
+  const archive=await b.evaluate(()=>movie30Record('multitab-conflicts'));
+  assert.equal(archive.active,dirty);
+  assert(archive.entries.some(e=>JSON.parse(e.json).letterboxdMeta['fixture-0012'].note==='Archived draft'));
+  if(dirty){
+   assert(archive.entries.some(e=>JSON.parse(e.json).letterboxdMeta['fixture-0014'].note==='A fresh edit after recovery'));
+   return;
+  }
+  const trace=async()=>b.evaluate(async()=>{
+   const receipt=await movie30Record('multitab-commit'),disk=await movie30ReadDisk();
+   return {token:movie30ActiveResolution,receipt:receipt?.resolution,
+    matchDb:receipt?.json===disk.db,matchLocal:receipt?.local===disk.local,
+    stamp:JSON.parse(disk.db).updatedAt,local:JSON.parse(disk.local).updatedAt};
+  });
+  const beforeReload=await trace();
+  await b.reload();await ready(b);
+  const afterReload=await trace();
+  assert.equal(await b.locator('#movie30-tab-conflict').count(),0);
+  assert.equal((await snapshot(b)).letterboxdMeta['fixture-0012'].note,'Chosen draft');
+  assert.equal((await snapshot(b)).letterboxdMeta['fixture-0013'].note,'A later committed edit');
+  // A tab running the old build can mark exactly the same archived copy active.
+  assert.equal(await b.evaluate(async()=>{
+   const record=await movie30Record('multitab-conflicts');
+   const old=record.entries.find(e=>JSON.parse(e.json).letterboxdMeta['fixture-0012'].note==='Archived draft');
+   return movie30ArchiveConflictEntries([old]);
+  }),true);
+  await b.reload();await ready(b);
+  const reclose=await b.evaluate(async()=>{
+   const record=await movie30ReadConflictArchive(),marker=await movie30Record('multitab-resolution');
+   const receipt=await movie30Record('multitab-commit'),disk=await movie30ReadDisk();
+   const current=movie30PayloadWithoutPosterChecks(state);
+   const active=movie30ActiveConflictEntries(record);
+   const hashes=await movie30ResolvedAlternativeHashes(active);
+   return {count:document.querySelectorAll('#movie30-tab-conflict').length,active:record.active,
+    matched:hashes.map(h=>marker.alternatives.includes(h)),resolved:(await movie30ResolvedCandidate(disk,marker))?.stamp,
+    receipt:receipt?.resolution,token:movie30ResolutionId(marker),from:window.__movie30RestoredFrom,
+    current:current===movie30PayloadWithoutPosterChecks(disk.db)};
+  });
+  assert.equal(reclose.count,0,JSON.stringify({reclose,beforeReload,afterReload}));
+  assert.equal(await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='After recovery';return save()}),true);
+  await b.reload();await ready(b);
+  assert.equal((await snapshot(b)).letterboxdMeta['fixture-0013'].note,'After recovery');
+ }finally{await context.close()}
+});
 test('MULTITAB: keep the displayed state and retain the older backup without reactivating it',async()=>{
  const {context,a,b}=await pair();try{
   await a.evaluate(async()=>{
