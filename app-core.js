@@ -129,7 +129,8 @@ async function movie30ShowArchivedConflicts(){
   if(navigator.locks?.request&&!window.__movie30RecoveryBlocked){
    const stored=[movie30DiskBase?.local,movie30DiskBase?.db].filter(Boolean);
    const current=movie30PayloadWithoutPosterChecks(state);
-   const candidates=[...stored,...record.entries.map(e=>e.json)].map(json=>movie30Candidate(json,'startup conflict'));
+   const candidates=[...stored,...movie30ActiveConflictEntries(record).map(e=>e.json)]
+    .map(json=>movie30Candidate(json,'startup conflict'));
    if(stored.length&&candidates.every(Boolean)){
     const contents=new Set(candidates.map(c=>movie30PayloadWithoutPosterChecks(c.state)));
     const allAgree=contents.size===1&&contents.has(current);
