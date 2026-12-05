@@ -137,7 +137,7 @@ async function movie30ArchiveCompressedConflicts(){
   return persisted;
  }catch(_){return false}
 }
-async function movie30CloseConflictArchive(){
+async function movie30CloseConflictArchive(resolution){
  const db=await openMovie30Db();
  if(!db)return false;
  return new Promise(resolve=>{try{
@@ -149,6 +149,7 @@ async function movie30CloseConflictArchive(){
     if(record?.active!==false&&record){delete record.resolvedJson;store.put({...record,active:false})}
    };
   }
+  if(resolution)store.put({id:'multitab-resolution',...resolution});
   tx.oncomplete=()=>resolve(true);
   tx.onabort=()=>resolve(false);
  }catch(_){resolve(false)}});
@@ -196,6 +197,22 @@ function movie30ConflictBackupsNeeded(entries,selected){
   return !candidate||movie30PayloadWithoutPosterChecks(candidate.state)!==content;
  });
 }
+async function movie30ConflictContentHash(content){
+ const bytes=new TextEncoder().encode(content);
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ return Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function movie30ResolvedAlternativeHashes(entries){
+ if(!crypto.subtle)return [];
+ const contents=new Set();
+ for(const entry of entries){
+  const candidate=movie30Candidate(entry.json,'resolved archive');
+  if(candidate)contents.add(movie30PayloadWithoutPosterChecks(candidate.state));
+ }
+ const fingerprints=[];
+ for(const content of contents)fingerprints.push(await movie30ConflictContentHash(content));
+ return fingerprints;
+}
 async function movie30ResolveConflict(plan,choices,backup){
  if(!plan||plan.diffs.some(d=>!['left','right'].includes(choices[d.key])))return false;
  return movie30WithLock(async()=>{
@@ -229,13 +246,15 @@ async function movie30ResolveConflict(plan,choices,backup){
     return false;
    }
   }
+  const fingerprints=await movie30ResolvedAlternativeHashes([...(archive?.entries||[]),...alternatives]);
   if(movie30Payload(state)!==plan.local){setSaveStatus('退避中に編集されました · 再比較してください');return false}
   merged.updatedAt=Math.max(Date.now(),...entries.map(e=>{try{return Number(JSON.parse(e.json).updatedAt)||0}catch(_){return 0}}))+1;
   const raw=JSON.stringify(merged);merged.storageIntegrity={version:1,checksum:movie30Checksum(raw),films:merged.customFilms.length,ranks:ranks.length};
   const json=JSON.stringify(merged),parent=movie30Payload(disk.db||disk.local||movie30LastSavedJson);let localSaved=false;
   let localError='';
   try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json}catch(error){localError=error.name||''}
-  const receipt={parent,json,local:localSaved?json:disk.local};
+  const resolution={stamp:merged.updatedAt,checksum:merged.storageIntegrity.checksum};
+  const receipt={parent,json,local:localSaved?json:disk.local,resolution:movie30ResolutionId(resolution)};
   const dbSaved=await movie30WriteSnapshot(json,merged.updatedAt,receipt);
   const after=await movie30ReadDisk();
   if(!(localSaved||dbSaved)||(localSaved&&after.local!==json)||(dbSaved&&after.db!==json)){
@@ -245,10 +264,12 @@ async function movie30ResolveConflict(plan,choices,backup){
   }
   if(movie30Payload(state)!==plan.local)return movie30Conflict(after,'復帰保存中の追加編集を保護しました');
   // Keep the existing archive. When full, missing candidates are in the verified file.
-  const marked=await movie30CloseConflictArchive();
+  const marked=await movie30CloseConflictArchive({...resolution,alternatives:fingerprints});
   if(!marked){setSaveStatus('選択結果は保存済み · 解決記録の確認に失敗しました。再比較してください');return false}
   if(movie30Payload(state)!==plan.local)return movie30Conflict(after,'解決記録中の追加編集を保護しました');
   state=normalizeState(merged);movie30LastSavedJson=json;movie30DiskBase=after;
+  movie30SaveGeneration++;
+  movie30ActiveResolution=receipt.resolution;movie30ArchivedDraft='';
   window.__movie30TabConflict=false;window.__movie30SaveFailed=false;
   document.getElementById('movie30-tab-conflict')?.remove();
   movie30StorageWarning(false,false);
