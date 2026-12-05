@@ -70,7 +70,9 @@ test('history Undo does not roll back an edit made while its save waits',async()
   const before=await page.evaluate(()=>localStorage.getItem('movie30_change_history_v66'));
   await page.evaluate(()=>{
    const request=navigator.locks.request.bind(navigator.locks);
-   navigator.locks.request=(...args)=>new Promise(resolve=>{window.__releaseHistorySave=()=>resolve(request(...args))});
+   navigator.locks.request=(...args)=>args[0]==='movie30-state-write'
+    ?new Promise(resolve=>{window.__releaseHistorySave=()=>resolve(request(...args))})
+    :request(...args);
    document.getElementById('histOpen66').click();
   });
   await page.locator('#histBody66 [data-u]').first().click();
@@ -101,7 +103,12 @@ test('history write failure leaves an exportable candidate and stale Undo is ref
  const browser=await chromium.launch(options),context=await browser.newContext();try{
   await isolate(context);const page=await context.newPage();await page.goto(origin);await ready(page);
   await page.evaluate(async()=>{state.letterboxdMeta['fixture-0012'].note='changed before Undo';await save()});
-  await page.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,...rest){if(key==='movie30_change_history_v66')throw new DOMException('quota','QuotaExceededError');return original.call(this,key,...rest)};document.getElementById('histOpen66').click()});
+  await page.evaluate(()=>{
+   const original=Storage.prototype.setItem,put=IDBObjectStore.prototype.put;
+   Storage.prototype.setItem=function(key,...rest){if(key==='movie30_change_history_v66')throw new DOMException('quota','QuotaExceededError');return original.call(this,key,...rest)};
+   IDBObjectStore.prototype.put=function(value,...rest){if(value?.id==='movie30_change_history_v66')throw new DOMException('quota','QuotaExceededError');return put.call(this,value,...rest)};
+   document.getElementById('histOpen66').click();
+  });
   await page.locator('#histBody66 [data-u]').first().click();
   await page.waitForSelector('#movie30-history-undo-warning button');
   const saved=await page.evaluate(()=>state.letterboxdMeta['fixture-0012'].note);
