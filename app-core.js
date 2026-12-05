@@ -503,30 +503,35 @@ function save(touch=true,historyAction=null){
   const receipt={parent,json,local:localSaved?json:previous.local,resolution:movie30ActiveResolution};
   const ok=await movie30WriteSnapshot(json,snapshot.updatedAt,receipt);
   const committed={local:receipt.local,db:ok?json:previous.db};
-  if(ok||localSaved){
+  const saved=ok||localSaved;
+  let historyFailed=false;
+  if(saved){
    if(movie30EquivalentDiskStamp)movie30EquivalentDiskStamp=Math.max(movie30EquivalentDiskStamp,Number(snapshot.updatedAt||0));
    movie30DiskBase=committed;movie30LastSavedJson=json;
-   if(window.__movie30CommitHistory&&!await window.__movie30CommitHistory(parentJson,json,historyAction)){
-    window.__movie30HistorySaveFailed=true;
-    setSaveStatus('映画は'+(localSaved?'この端末':'IndexedDB')+'に保存済みですが変更履歴を保存できません · JSONを保存してください');movie30StorageWarning(true,false);
-   }
+   historyFailed=!!window.__movie30CommitHistory&&!await window.__movie30CommitHistory(parentJson,json,historyAction);
    try{localStorage.setItem(VIEW_KEY,JSON.stringify(view))}catch(_){}
    try{movie30Channel?.postMessage({...receipt,disk:committed})}catch(_){}
   }
   if(seq===movie30SaveSequence){
-   window.__movie30SaveFailed=!ok&&!localSaved;
-   setSaveStatus(window.__movie30HistorySaveFailed?'映画は'+(localSaved?'この端末':'IndexedDB')+'に保存済みですが変更履歴を保存できません · JSONを保存してください':ok||localSaved?'自動保存済み · '+(localSaved?'この端末':'IndexedDB'):'保存失敗 · アプリを閉じずJSONバックアップを保存してください');
-   movie30StorageWarning(window.__movie30HistorySaveFailed||!ok&&!localSaved,false);
+   window.__movie30SaveFailed=!saved;
+   window.__movie30HistorySaveFailed=historyFailed;
+   const destination=localSaved?'この端末':'IndexedDB';
+   setSaveStatus(!saved?'保存失敗 · アプリを閉じずJSONバックアップを保存してください':
+    historyFailed?'映画は'+destination+'に保存済みですが変更履歴を保存できません':'自動保存済み · '+destination);
+   movie30StorageWarning(!saved,false,historyFailed);
   }
   return ok||localSaved;
  }).finally(()=>{movie30PendingWrites--});
  return window.__movie30PendingSave;
 }
-function movie30StorageWarning(failed,fallback){
+function movie30StorageWarning(failed,fallback,historyOnly=false){
  let el=document.getElementById('movie30-storage-warning');
  if(!el){el=document.createElement('div');el.id='movie30-storage-warning';el.setAttribute('role','alert');el.style.cssText='position:sticky;top:0;z-index:500;padding:12px;background:#502b17;color:#fff;line-height:1.6';document.body.prepend(el)}
- const conflicts=state.rankRecovery?.conflicts?.length||0;el.hidden=!failed&&!fallback&&!conflicts;
- el.innerHTML=conflicts&&!failed&&!fallback?'復旧基準と異なる順位が '+conflicts+' 点数帯にあります。後日の編集を保護して維持しています。必要ならJSONを保存して復旧データと比較してください。 ':failed?'保存できません。アプリを閉じる前にJSONを保存してください。 ':'保存領域が不足しています。IndexedDBに保存済みです。定期的にJSONを保存してください。 ';
+ const conflicts=state.rankRecovery?.conflicts?.length||0;el.hidden=!failed&&!fallback&&!conflicts&&!historyOnly;
+ el.innerHTML=failed?'保存できません。アプリを閉じる前にJSONを保存してください。 ':
+  historyOnly?'作品の変更は保存済みです。元に戻すための編集履歴だけ保存できませんでした。 ':
+  conflicts&&!fallback?'復旧基準と異なる順位が '+conflicts+' 点数帯にあります。後日の編集を保護して維持しています。必要ならJSONを保存して復旧データと比較してください。 ':
+  '保存領域が不足しています。IndexedDBに保存済みです。定期的にJSONを保存してください。 ';
  const b=document.createElement('button');b.textContent='現在のデータをJSON保存';b.onclick=()=>{const snapshot=deepCopy(state);delete snapshot.storageIntegrity;const u=URL.createObjectURL(new Blob([JSON.stringify({type:'movie30-backup',state:snapshot,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='films-backup-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};el.append(b);
 }
 function movie30ExportUndoArchive(row){try{return {id:row.id,...JSON.parse(row.json)}}catch(_){return {id:row.id,rawJson:row.json,parseError:true}}}
@@ -6322,7 +6327,38 @@ const css=document.createElement('style');css.textContent=`
 const MAPS=['assignments','starOverrides','exactScores','rankOrder','titleOverrides','categoryOverrides','mediaTypeOverrides','genreOverrides','originOverrides','formatOverrides','runtimeOverrides','letterboxdMeta'];
 const snapOf=s=>{const o={};for(const k of MAPS)o[k]=clone(s[k]||{});o.customFilms=clone(s.customFilms||[]);return o},snap=()=>snapOf(state);
 let shadow=snap(), applying=false, hist=read(HISTORY_KEY,[]);if(!Array.isArray(hist))hist=[];
-window.__movie30PeerHistoryBaseline=()=>{shadow=snap();const latest=read(HISTORY_KEY,null);if(Array.isArray(latest)){hist=latest;renderHist()}};
+async function readHistory66(){
+ const saved=await movie30ReadDbRecord(HISTORY_KEY);
+ const records=saved?saved.records:JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');
+ if(!Array.isArray(records))throw Error('Invalid history');
+ return {records,indexed:!!saved};
+}
+async function writeHistory66(records,indexed){
+ if(!indexed){
+  try{
+   const json=JSON.stringify(records);
+   localStorage.setItem(HISTORY_KEY,json);
+   if(localStorage.getItem(HISTORY_KEY)!==json)throw Error('History readback differs');
+   return;
+  }catch(error){if(error.name!=='QuotaExceededError')throw error}
+ }
+ const db=await openMovie30Db();
+ if(!db)throw Error('Cannot open the history store');
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction('snapshots','readwrite');
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(tx.error||Error('History write failed'));
+  tx.objectStore('snapshots').put({id:HISTORY_KEY,records});
+ });
+}
+function refreshHistory66(){
+ if(!navigator.locks?.request)return;
+ return navigator.locks.request('movie30-history-write',async()=>{
+  hist=(await readHistory66()).records;renderHist();
+ }).catch(error=>console.warn('History could not be loaded',error));
+}
+window.__movie30PeerHistoryBaseline=()=>{shadow=snap();void refreshHistory66()};
+void window.__movie30StorageReady?.then(()=>refreshHistory66());
 const sessionHistory=new Map();
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function diff(a,b){const z=[];for(const f of MAPS){const x=a[f]||{},y=b[f]||{},ks=new Set([...Object.keys(x),...Object.keys(y)]);for(const k of ks){const hx=Object.prototype.hasOwnProperty.call(x,k),hy=Object.prototype.hasOwnProperty.call(y,k);if(hx===hy&&same(x[k],y[k]))continue;z.push({f,k,hx,b:hx?clone(x[k]):null})}}if(!same(a.customFilms,b.customFilms)){const before=new Map(a.customFilms.map(f=>[f.id,f])),after=new Map(b.customFilms.map(f=>[f.id,f]));for(const id of new Set([...before.keys(),...after.keys()]))if(!same(before.get(id),after.get(id)))z.push({f:'customFilms',filmId:id,had:before.has(id),b:before.has(id)?clone(before.get(id)):null})}return z}
@@ -6334,12 +6370,10 @@ window.__movie30CommitHistory=async(beforeJson,afterJson,action)=>{
   const before=snapOf(JSON.parse(beforeJson||'{}')),after=snapOf(JSON.parse(afterJson)),changes=diff(before,after);
   if(!changes.length)return true;
   const h={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),at:Date.now(),t:htitle(changes),c:changes};
-  return await navigator.locks.request('movie30-history-write',()=>{
-  const raw=localStorage.getItem(HISTORY_KEY),latest=raw==null?[]:JSON.parse(raw);
-  if(!Array.isArray(latest))throw Error('Invalid history');
+  return await navigator.locks.request('movie30-history-write',async()=>{
+  const {records:latest,indexed}=await readHistory66();
   latest.unshift(h);while(latest.length>50)latest.pop();while(latest.length>1&&JSON.stringify(latest).length>250000)latest.pop();
-  const json=JSON.stringify(latest);localStorage.setItem(HISTORY_KEY,json);
-  if(localStorage.getItem(HISTORY_KEY)!==json)throw Error('History readback differs');
+  await writeHistory66(latest,indexed);
   hist=latest;sessionHistory.set(h.id,{epoch:window.__movie30HistoryEpoch||0,after});renderHist();return true;
  })}catch(error){console.error('History commit failed',error);return false}
 };
@@ -6372,11 +6406,13 @@ async function undo(h){
      (c.f==='customFilms'?!c.filmId||typeof c.had!=='boolean':!!c.filmId||typeof c.k!=='string'||typeof c.hx!=='boolean'))){
   setSaveStatus('履歴を戻せません · 保存状態と形式を確認しJSONを保存してください');movie30StorageWarning(true,false);return;
  }
- let historyRaw;
- try{historyRaw=localStorage.getItem(HISTORY_KEY);if(!JSON.parse(historyRaw||'[]').some(x=>x.id===h.id))throw Error('History entry changed')}
- catch(_){setSaveStatus('履歴の保存記録を確認できません · Undoを停止しました');movie30StorageWarning(true,false);return}
+ const before=clone(state);
  undoPending=true;
- const before=clone(state),candidate=clone(state);
+ try{
+  if(!(await readHistory66()).records.some(x=>x.id===h.id)||!same(state,before))throw Error('History entry changed');
+ }
+ catch(_){undoPending=false;setSaveStatus('履歴の保存記録を確認できません · Undoを停止しました');movie30StorageWarning(true,false);return}
+ const candidate=clone(before);
  try{
   for(const c of [...h.c].reverse()){
    if(c.filmId){candidate.customFilms=candidate.customFilms.filter(f=>f.id!==c.filmId);if(c.had)candidate.customFilms.push(clone(c.b));continue}
@@ -6403,15 +6439,14 @@ async function undo(h){
   }
   shadow=snap();
   let remaining;
-  try{remaining=await navigator.locks.request('movie30-history-write',()=>{
-   const raw=localStorage.getItem(HISTORY_KEY),latest=JSON.parse(raw||'[]');
-   if(!Array.isArray(latest)||!latest.some(x=>x.id===h.id))throw Error('History entry changed');
-   const next=latest.filter(x=>x.id!==h.id),historyJson=JSON.stringify(next);
-   localStorage.setItem(HISTORY_KEY,historyJson);
-   if(localStorage.getItem(HISTORY_KEY)!==historyJson)throw Error('History readback differs');
+  try{remaining=await navigator.locks.request('movie30-history-write',async()=>{
+   const {records:latest,indexed}=await readHistory66();
+   if(!latest.some(x=>x.id===h.id))throw Error('History entry changed');
+   const next=latest.filter(x=>x.id!==h.id);
+   await writeHistory66(next,indexed);
    return next;
   })}
-  catch(_){window.__movie30SaveFailed=true;setSaveStatus('Undoした作品は保存済みですが履歴を更新できません · JSONを保存してください');movie30StorageWarning(true,false);void historyUndoNotice();render();return}
+  catch(_){window.__movie30HistorySaveFailed=true;setSaveStatus('Undoした作品は保存済みですが履歴を更新できません');movie30StorageWarning(false,false,true);void historyUndoNotice();render();return}
   await new Promise(resolve=>{try{const tx=db.transaction('snapshots','readwrite');tx.objectStore('snapshots').put({id:archiveId,status:'complete',json:JSON.stringify({before,candidate,history:h}),updatedAt:Number(state.updatedAt||0)});tx.oncomplete=tx.onerror=tx.onabort=()=>resolve()}catch(_){resolve()}});
   hist=remaining;render();renderHist();toast('変更を元に戻しました');
  }catch(error){
@@ -6657,7 +6692,7 @@ document.getElementById('auditOpen66').onclick=()=>{ag=document.getElementById('
 // history sheet
 const hb=document.createElement('div');hb.id='histBg66';hb.className='v66-bg';hb.innerHTML=`<div class="v66-sheet"><div class="v66-head" style="display:flex;justify-content:space-between"><div><div class="v66-title">変更履歴</div><div class="v66-sub">直近50件。各変更だけ個別にUndoできます。</div></div><button class="btn" id="histClose66">閉じる</button></div><div id="histBody66"></div></div>`;document.body.appendChild(hb);
 function renderHist(){const b=document.getElementById('histBody66');if(!b)return;b.innerHTML=hist.length?hist.map(h=>`<div class="v66-row"><div><strong>${esc(h.t||'変更')}</strong><small>${new Date(h.at).toLocaleString('ja-JP')} · ${h.c.length}項目</small></div><button class="v66-mini v66-bad" data-u="${h.id}">この変更を戻す</button></div>`).join(''):'<div class="v66-empty">まだ履歴はありません。</div>';b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>undo(hist.find(h=>h.id===x.dataset.u)));const u=document.getElementById('undo66');if(u)u.disabled=!hist.length}
-document.getElementById('histOpen66').onclick=()=>{renderHist();hb.classList.add('open')};document.getElementById('histClose66').onclick=()=>hb.classList.remove('open');hb.onclick=e=>{if(e.target===hb)hb.classList.remove('open')};document.getElementById('undo66').onclick=()=>hist[0]&&undo(hist[0]);renderHist();
+document.getElementById('histOpen66').onclick=()=>{renderHist();hb.classList.add('open');void refreshHistory66()};document.getElementById('histClose66').onclick=()=>hb.classList.remove('open');hb.onclick=e=>{if(e.target===hb)hb.classList.remove('open')};document.getElementById('undo66').onclick=()=>hist[0]&&undo(hist[0]);renderHist();
 
 // preserve current filters' own handlers but make sure the new handle behavior is refreshed.
 for(const id of filterIds.filter(x=>x!=='searchRank')){const e=document.getElementById(id);if(!e)continue;const o=e.onchange;e.onchange=x=>{if(typeof o==='function')o.call(e,x);else renderRank();setTimeout(decorate,0)}}const sr=document.getElementById('searchRank');if(sr){const o=sr.oninput;sr.oninput=x=>{if(typeof o==='function')o.call(sr,x);else renderRank();setTimeout(decorate,0)}}

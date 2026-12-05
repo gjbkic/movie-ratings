@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const previous=movie30StorageWarning;
-  movie30StorageWarning=function(failed,fallback){
-    const result=previous.call(this,failed,fallback);
+  movie30StorageWarning=function(failed,fallback,historyOnly){
+    const result=previous.call(this,failed,fallback,historyOnly);
     const panel=document.getElementById('movie30-storage-warning');
     if(failed&&panel){
       const detail=document.createElement('div');
