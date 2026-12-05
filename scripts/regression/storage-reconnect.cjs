@@ -1,6 +1,33 @@
 'use strict';
 const {test}=require('node:test');
 const {launch,origin,ready,assert,snapshot}=require('./harness.cjs');
+test('inactive IndexedDB transaction retries before saving and on reopening',async()=>{
+ const browser=await launch();try{
+  const page=await browser.newPage();await page.goto(origin);await ready(page);
+  function interruptFirstRead(){
+   const get=IDBObjectStore.prototype.get;
+   let interrupted=false;
+   IDBObjectStore.prototype.get=function(key){
+    if(!interrupted&&this.transaction.mode==='readonly'&&key==='current'){
+     interrupted=true;
+     throw new DOMException('Attempt to get a record from database without an in-progress transaction','TransactionInactiveError');
+    }
+    return get.call(this,key);
+   };
+  }
+  await page.evaluate(interruptFirstRead);
+  assert.equal(await page.evaluate(()=>{
+   state.letterboxdMeta['fixture-0012'].note='Persists after IndexedDB reconnects';
+   return save();
+  }),true);
+  await page.addInitScript(interruptFirstRead);
+  await page.reload();await ready(page);
+  assert.deepEqual(await page.evaluate(()=>({
+   note:state.letterboxdMeta['fixture-0012'].note,
+   conflict:!!window.__movie30TabConflict,uncertain:!!window.__movie30DbReadUncertain
+  })),{note:'Persists after IndexedDB reconnects',conflict:false,uncertain:false});
+ }finally{await browser.close()}
+});
 test('quota-full localStorage plus closed IDB connection recovers without losing latest edits',async()=>{
  const browser=await launch();try{const p=await browser.newPage();await p.goto(origin);await ready(p);
  const before=await snapshot(p);

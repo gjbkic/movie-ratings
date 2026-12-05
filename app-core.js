@@ -19,7 +19,39 @@ let movie30DbPromise=null,movie30WriteQueue=Promise.resolve(),movie30SaveSequenc
 let movie30DbConnection=null;
 function movie30InvalidateDb(db){if(!db||movie30DbConnection===db){movie30DbPromise=null;movie30DbConnection=null}try{db?.close()}catch(_){}}
 function openMovie30Db(){if(movie30DbPromise)return movie30DbPromise;if(!window.indexedDB)return Promise.resolve(null);movie30DbPromise=new Promise(resolve=>{let settled=false,req;const done=db=>{if(settled){if(db)db.close();return}settled=true;if(db){movie30DbConnection=db;db.onclose=()=>movie30InvalidateDb(db);db.onversionchange=()=>movie30InvalidateDb(db)}resolve(db)};try{req=indexedDB.open(MOVIE30_DB_NAME,MOVIE30_DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("snapshots"))db.createObjectStore("snapshots",{keyPath:"id"})};req.onsuccess=()=>done(req.result);req.onerror=()=>done(null);req.onblocked=()=>done(null)}catch(_){done(null)}}).then(db=>{if(!db)movie30DbPromise=null;return db});return movie30DbPromise}
-function movie30ReadSnapshot(){return openMovie30Db().then(db=>new Promise(resolve=>{const failed=()=>{window.__movie30DbReadUncertain=true;resolve(null)};if(!db)return failed();try{const tx=db.transaction("snapshots","readonly"),req=tx.objectStore("snapshots").get("current");req.onsuccess=()=>{resolve(req.result||null)};req.onerror=failed;tx.onabort=failed}catch(_){failed()}}))}
+function movie30RetryableDbRead(error){
+ return ['InvalidStateError','TransactionInactiveError','AbortError'].includes(error?.name)||
+  /without an in-progress transaction/i.test(error?.message||'');
+}
+async function movie30ReadDbRecord(id){
+ for(let attempt=0;attempt<3;attempt++){
+  const db=await openMovie30Db();
+  if(!db)throw Error('IndexedDBを開けません');
+  try{
+   return await new Promise((resolve,reject)=>{
+    const tx=db.transaction('snapshots','readonly');
+    const request=tx.objectStore('snapshots').get(id);
+    let value=null;
+    request.onsuccess=()=>{value=request.result||null};
+    request.onerror=()=>reject(request.error||Error('IndexedDBを読み取れません'));
+    tx.onabort=()=>reject(tx.error||new DOMException('IndexedDBの読み取りが中断されました','AbortError'));
+    tx.oncomplete=()=>resolve(value);
+   });
+  }catch(error){
+   if(!movie30RetryableDbRead(error)||attempt===2)throw error;
+   movie30InvalidateDb(db);
+  }
+ }
+}
+function movie30MarkDbReadFailure(error){
+ window.__movie30DbReadUncertain=true;
+ window.__movie30DbReadRetryable=movie30RetryableDbRead(error);
+ window.__movie30LastDbError=error.message;
+}
+async function movie30ReadSnapshot(){
+ try{return await movie30ReadDbRecord('current')}
+ catch(error){movie30MarkDbReadFailure(error);return null}
+}
 function movie30WriteSnapshot(json,updatedAt,receipt){if(window.__movie30DbReadUncertain){window.__movie30LastDbError='保存済みデータを読み取れないため保護しています。最新JSONを保存してから再読み込みしてください';return Promise.resolve(false)}window.__movie30LastDbError='';movie30WriteQueue=movie30WriteQueue.then(async()=>{for(let attempt=0;attempt<2;attempt++){const db=await openMovie30Db();if(!db){window.__movie30LastDbError='IndexedDBを開けません';return false}const result=await new Promise(resolve=>{try{const tx=db.transaction("snapshots","readwrite"),store=tx.objectStore("snapshots"),read=store.get("current");read.onsuccess=()=>{if(read.result&&read.result.json!==json)store.put({...read.result,id:"previous"});store.put({id:"current",json,updatedAt:Number(updatedAt)||0});if(receipt)store.put({...receipt,id:"multitab-commit"})};tx.oncomplete=()=>resolve({ok:true});tx.onerror=()=>{};tx.onabort=()=>{window.__movie30LastDbError=tx.error?.name||'TransactionAbort';resolve({ok:false,retry:['InvalidStateError','UnknownError','AbortError'].includes(tx.error?.name)})}}catch(error){window.__movie30LastDbError=error.name;resolve({ok:false,retry:['InvalidStateError','UnknownError'].includes(error.name)})}});if(result.ok)return true;if(!result.retry)return false;movie30InvalidateDb(db)}return false}).catch(()=>false);return movie30WriteQueue}
 let movie30Candidates=[],movie30LastSavedJson='',movie30StartupArchive=[];
 // Same-origin tab coordination. Neither timestamps nor checksums establish ancestry.
@@ -63,23 +95,17 @@ function movie30WithLock(work){
 }
 async function movie30ReadDisk(){
  // Reopen a closed handle before comparing disk; never treat an unreadable DB as empty.
- if(window.__movie30DbReadUncertain)throw Error('保存済みデータの読み取りを確認できません。JSON保存後に再読み込みしてください');
+ if(window.__movie30DbReadUncertain&&!window.__movie30DbReadRetryable)throw Error('保存済みデータの読み取りを確認できません。JSON保存後に再読み込みしてください');
+ const recovering=window.__movie30DbReadUncertain;
  try{
+  if(recovering)movie30InvalidateDb(movie30DbConnection);
   const local=localStorage.getItem(STORAGE_KEY);
-  for(let attempt=0;attempt<2;attempt++){
-   const db=await openMovie30Db();if(!db)throw Error('IndexedDBを開けません');
-   try{return await new Promise((resolve,reject)=>{
-    const tx=db.transaction('snapshots','readonly'),r=tx.objectStore('snapshots').get('current');
-    let json=null;r.onsuccess=()=>{json=r.result?.json||null};
-    tx.oncomplete=()=>resolve({local,db:json});
-    r.onerror=()=>reject(r.error||Error('Cannot read committed state'));
-    tx.onabort=()=>reject(tx.error||Error('Cannot read committed state'));
-   })}catch(error){
-    if(attempt===0&&error.name==='InvalidStateError'){movie30InvalidateDb(db);continue}
-    throw error;
-   }
+  const db=await movie30ReadDbRecord('current');
+  if(recovering){
+   window.__movie30DbReadUncertain=false;window.__movie30DbReadRetryable=false;window.__movie30LastDbError='';
   }
- }catch(error){window.__movie30DbReadUncertain=true;window.__movie30LastDbError=error.message;throw error}
+  return {local,db:db?.json||null};
+ }catch(error){movie30MarkDbReadFailure(error);throw error}
 }
 function movie30SameDisk(a,b){return !!a&&!!b&&a.local===b.local&&a.db===b.db}
 // Compare each changed store with its own base, excluding only save envelope
@@ -101,8 +127,7 @@ function movie30RebaseEquivalentDisk(disk){
  return true;
 }
 async function movie30Record(id){
- const db=await openMovie30Db();if(!db)return null;
- return new Promise(resolve=>{try{const tx=db.transaction('snapshots','readonly'),r=tx.objectStore('snapshots').get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=tx.onabort=()=>resolve(null)}catch(_){resolve(null)}});
+ try{return await movie30ReadDbRecord(id)}catch(_){return null}
 }
 function movie30UnsavedJson(){const copy=deepCopy(state);delete copy.storageIntegrity;return JSON.stringify(copy)}
 function movie30DownloadConflictBackup(extra=[]){
