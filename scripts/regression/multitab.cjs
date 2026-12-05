@@ -155,6 +155,13 @@ test('MULTITAB: keep the displayed state and retain the older backup without rea
   await panel.getByLabel('過去の候補も表示').check();
   assert.equal(await options.filter({hasText:'older-test-backup'}).count(),1);
   await b.close();
+  await a.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(value,...args){
+    if(value?.id==='multitab-conflicts'&&value.active===true)throw new DOMException('Archive quota','QuotaExceededError');
+    return put.call(this,value,...args);
+   };
+  });
   a.on('dialog',d=>d.accept());
   await panel.getByRole('button',{name:'現在表示中のデータで保存を再開'}).click();
   await a.waitForFunction(()=>!window.__movie30TabConflict);
@@ -399,8 +406,8 @@ test('P1: changed shared data invalidates an explicit recovery plan',async()=>{
 test('P1: pre-recovery archive failure preserves both stores and the local review',async()=>{
  const {context,a,b}=await pair();try{
   await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='A'});await b.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='B';return save()});await conflict(a);
-  const before=await disk(b);await a.evaluate(async()=>{window.testPlan=await movie30RecoveryPlan();const original=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(args[1]==='readwrite')throw Error('quota');return original.apply(this,args)}});
-  assert.equal(await a.evaluate(()=>movie30ResolveConflict(testPlan,Object.fromEntries(testPlan.diffs.map(d=>[d.key,'left'])))),false);assert.deepEqual(await disk(b),before);assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A');
+  const before=await disk(b);await a.evaluate(async()=>{state.letterboxdMeta['fixture-0012'].note='A newer unarchived edit';window.testPlan=await movie30RecoveryPlan();const original=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(args[1]==='readwrite')throw Error('quota');return original.apply(this,args)}});
+  assert.equal(await a.evaluate(()=>movie30ResolveConflict(testPlan,Object.fromEntries(testPlan.diffs.map(d=>[d.key,'left'])))),false);assert.deepEqual(await disk(b),before);assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A newer unarchived edit');
  }finally{await context.close()}
 });
 test('P1: recovery UI requires explicit review choice and persists it',async()=>{
@@ -418,7 +425,7 @@ test('P1: recovery UI requires explicit review choice and persists it',async()=>
 test('P1: both recovery writes failing cannot release the stop or change current data',async()=>{
  const {context,a,b}=await pair();try{
   await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='unsaved A'});await b.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='saved B';return save()});await conflict(a);const before=await disk(b);
-  await a.evaluate(async()=>{window.testPlan=await movie30RecoveryPlan();const archive=movie30ArchiveConflictEntries;movie30ArchiveConflictEntries=async e=>{const ok=await archive(e);Storage.prototype.setItem=function(){throw Error('quota')};movie30WriteSnapshot=async()=>false;return ok}});
+  await a.evaluate(async()=>{window.testPlan=await movie30RecoveryPlan();Storage.prototype.setItem=function(){throw Error('quota')};movie30WriteSnapshot=async()=>false;});
   assert.equal(await a.evaluate(()=>movie30ResolveConflict(testPlan,Object.fromEntries(testPlan.diffs.map(d=>[d.key,'left'])))),false);assert.deepEqual(await disk(b),before);assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'unsaved A');assert.equal(await a.evaluate(()=>!!window.__movie30TabConflict),true);
  }finally{await context.close()}
 });
