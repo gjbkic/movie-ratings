@@ -9248,9 +9248,12 @@ const posterUrl84=(path,size='w185')=>posterValid84(path)?POSTER_CDN84+size+path
 function normPoster84(t){return String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 const posterTasks84=[],queuedPoster84=new Set();let fetchingPoster84=0,savePosterTimer84=0;
 const posterLookup84=new Map();
+const posterMiss84=new Map();
 let posterIntersection84=null;
-function posterCheckedRecently84(poster){
- return !!poster?.checkedAt&&Date.now()-Date.parse(poster.checkedAt)<14*86400000;
+function posterCheckedRecently84(f,poster){
+ const miss=posterMiss84.get(f.id);
+ const recent=miss?.identity===posterIdentity84(f)?miss.time:0;
+ return Date.now()-Math.max(recent,Date.parse(poster?.checkedAt)||0)<14*86400000;
 }
 function cachePoster84(f,poster){
   const current=filmById(f.id);
@@ -9272,7 +9275,7 @@ async function loadPoster84(f,force=false){
   if(!f)return null;
   const old=posterMeta84(f),identity=posterIdentity84(f);
   if(!force&&posterValid84(old?.path))return old.path;
-  if(!force&&posterCheckedRecently84(old))return null;
+  if(!force&&posterCheckedRecently84(f,old))return null;
   if(!getTmdbCredential())return null;
   const m=state.letterboxdMeta?.[f.id]||{};
   const tv=m.contentType==='tv_episode'||m.contentType==='tv_series';
@@ -9366,6 +9369,13 @@ async function loadPoster84(f,force=false){
     }
   }
   const valid=posterValid84(path);
+  if(!valid&&!matchedId&&!posterValid84(m.poster84?.path)){
+    // A lookup without a match cannot clear an existing film ID or start a
+    // library save merely to record that there is still no image.
+    posterMiss84.set(f.id,{identity,time:Date.parse(stamp)});
+    return null;
+  }
+  posterMiss84.delete(f.id);
   cachePoster84(f,{path:valid?path:null,tmdbId:matchedId,checkedAt:stamp,
     provider:'tmdb',checkedIdentity84:identity,matchedTitle84:matchedTitle,
     validated84:true,mediaKind84:sourceKind,
@@ -9400,7 +9410,7 @@ function queuePoster84(f,force=false){
     if(p.checkedIdentity84===posterIdentity84(f)&&p.validated84===true)return;
     force=true;
   }
-  if(!force&&posterCheckedRecently84(p))return;
+  if(!force&&posterCheckedRecently84(f,p))return;
   if(queuedPoster84.has(f.id))return;
   queuedPoster84.add(f.id);posterTasks84.push({id:f.id,force});runPosterQueue84();
 }
