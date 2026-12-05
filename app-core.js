@@ -34,16 +34,18 @@ function movie30Payload(value){
   return JSON.stringify(canonical(body));
  }catch(_){return ''}
 }
-function movie30PosterCheckTime(value){
- if(typeof value!=='string')return NaN;
- const time=Date.parse(value);
- return Number.isFinite(time)&&new Date(time).toISOString()===value?time:NaN;
+const movie30PosterLookupFields=new Set([
+ 'checkedAt','checkedIdentity84','matchedTitle84','mediaKind84',
+ 'posterPinTrust84','provider','validated84'
+]);
+function movie30PosterContent(poster){
+ return Object.fromEntries(Object.entries(poster).filter(([key])=>!movie30PosterLookupFields.has(key)));
 }
 function movie30PayloadWithoutPosterChecks(value){
  const body=JSON.parse(movie30Payload(value));
  for(const meta of Object.values(body.letterboxdMeta||{})){
   const poster=meta?.poster84;
-  if(Number.isFinite(movie30PosterCheckTime(poster?.checkedAt)))delete poster.checkedAt;
+  if(poster&&typeof poster==='object'&&!Array.isArray(poster))meta.poster84=movie30PosterContent(poster);
  }
  return JSON.stringify(body);
 }
@@ -80,8 +82,8 @@ async function movie30ReadDisk(){
  }catch(error){window.__movie30DbReadUncertain=true;window.__movie30LastDbError=error.message;throw error}
 }
 function movie30SameDisk(a,b){return !!a&&!!b&&a.local===b.local&&a.db===b.db}
-// A new save envelope alone does not establish a divergent edit. Rebase only
-// when each changed store has the same valid content as that store's own base.
+// Compare each changed store with its own base, excluding only save envelope
+// fields and automatically generated poster lookup details.
 function movie30RebaseEquivalentDisk(disk){
  if(!movie30DiskBase)return false;
  let high=movie30EquivalentDiskStamp;
@@ -9204,7 +9206,10 @@ const posterYearMatch84=(f,item,kind='movie')=>{
 // A legacy incorrect match for Perfect Blue Lecture Series is deliberately hidden
 // until its own TMDb entry is revalidated (the 2011 Joy Road poster is unrelated).
 const posterMeta84=f=>{
-  const p=state.letterboxdMeta?.[f.id]?.poster84||null;
+  const stored=state.letterboxdMeta?.[f.id]?.poster84||null;
+  const cached=posterLookup84.get(f.id);
+  const p=stored&&cached?.stored===stored&&cached.poster.path===stored.path&&
+    cached.poster.tmdbId===stored.tmdbId?cached.poster:stored;
   if(!p)return null;
   if(p.checkedIdentity84&&p.checkedIdentity84!==posterIdentity84(f))return null;
   const pinned=posterPinnedMovie84(f);
@@ -9217,23 +9222,23 @@ const posterMeta84=f=>{
 const posterUrl84=(path,size='w185')=>posterValid84(path)?POSTER_CDN84+size+path:'';
 function normPoster84(t){return String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 const posterTasks84=[],queuedPoster84=new Set();let fetchingPoster84=0,savePosterTimer84=0;
-const posterCheckTimes84=new Map();
+const posterLookup84=new Map();
 let posterIntersection84=null;
-function posterCheckedRecently84(f,poster){
- const cached=posterCheckTimes84.get(f.id);
- const time=Math.max(Date.parse(poster?.checkedAt)||0,cached?.identity===posterIdentity84(f)?cached.time:0);
- return Date.now()-time<14*86400000;
+function posterCheckedRecently84(poster){
+ return !!poster?.checkedAt&&Date.now()-Date.parse(poster.checkedAt)<14*86400000;
 }
 function cachePoster84(f,poster){
   const current=filmById(f.id);
   if(!current||poster.checkedIdentity84!==posterIdentity84(current))return;
-  posterCheckTimes84.set(f.id,{identity:poster.checkedIdentity84,time:Date.parse(poster.checkedAt)||0});
   state.letterboxdMeta=state.letterboxdMeta||{};
   const m=state.letterboxdMeta[f.id]=state.letterboxdMeta[f.id]||{};
   if(m.poster84){
-    const content=p=>{const {checkedAt,...details}=p;return movie30Payload(details)};
-    if(content(m.poster84)===content(poster))return;
+    const content=p=>movie30Payload({poster:movie30PosterContent(p)});
+    if(content(m.poster84)===content(poster)){
+      posterLookup84.set(f.id,{stored:m.poster84,poster});return;
+    }
   }
+  posterLookup84.delete(f.id);
   m.poster84=poster;
   if(savePosterTimer84)clearTimeout(savePosterTimer84);
   savePosterTimer84=setTimeout(()=>{savePosterTimer84=0;save();},4000);
@@ -9242,7 +9247,7 @@ async function loadPoster84(f,force=false){
   if(!f)return null;
   const old=posterMeta84(f),identity=posterIdentity84(f);
   if(!force&&posterValid84(old?.path))return old.path;
-  if(!force&&posterCheckedRecently84(f,old))return null;
+  if(!force&&posterCheckedRecently84(old))return null;
   if(!getTmdbCredential())return null;
   const m=state.letterboxdMeta?.[f.id]||{};
   const tv=m.contentType==='tv_episode'||m.contentType==='tv_series';
@@ -9370,7 +9375,7 @@ function queuePoster84(f,force=false){
     if(p.checkedIdentity84===posterIdentity84(f)&&p.validated84===true)return;
     force=true;
   }
-  if(!force&&posterCheckedRecently84(f,p))return;
+  if(!force&&posterCheckedRecently84(p))return;
   if(queuedPoster84.has(f.id))return;
   queuedPoster84.add(f.id);posterTasks84.push({id:f.id,force});runPosterQueue84();
 }

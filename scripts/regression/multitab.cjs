@@ -60,18 +60,24 @@ test('MULTITAB: poster checks do not block edits or hide a real rank difference'
    await save();
    const later='2026-01-02T00:00:00.000Z';
    const peer=JSON.parse(localStorage.getItem(STORAGE_KEY));
-   peer.letterboxdMeta[id].poster84.checkedAt=later;
+   const lookup={checkedAt:later,checkedIdentity84:'fixture|2000',matchedTitle84:'Fixture',
+    mediaKind84:'movie',posterPinTrust84:null,provider:'tmdb',validated84:true};
+   Object.assign(peer.letterboxdMeta[id].poster84,lookup);
    movie30SealState(peer);
    localStorage.setItem(STORAGE_KEY,JSON.stringify(peer));
    state.letterboxdMeta[id].note='Edit after a background poster check';
    const saved=await save();
    const other=JSON.parse(movie30UnsavedJson());
-   other.letterboxdMeta[id].poster84.checkedAt=later;
+   Object.assign(other.letterboxdMeta[id].poster84,lookup);
    other.rankOrder['80'].reverse();
    const plan=await movie30RecoveryPlan(movie30UnsavedJson(),JSON.stringify(other));
-   return {saved,paths:plan.diffs.map(d=>d.path)};
+   other.letterboxdMeta[id].poster84.path='/different-cover.jpg';
+   const changedPoster=await movie30RecoveryPlan(movie30UnsavedJson(),JSON.stringify(other));
+   return {saved,paths:plan.diffs.map(d=>d.path),changedPoster:changedPoster.diffs.map(d=>d.path)};
   });
-  assert.deepEqual(result,{saved:true,paths:[['rankOrder','80']]});
+  assert.deepEqual(result,{saved:true,paths:[['rankOrder','80']],changedPoster:[
+   ['letterboxdMeta','fixture-0012','poster84'],['rankOrder','80']
+  ]});
   await a.reload();await ready(a);
   assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Edit after a background poster check');
  }finally{await context.close()}
