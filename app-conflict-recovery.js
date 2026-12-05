@@ -111,7 +111,7 @@ async function movie30RecoveryPlan(leftJson=movie30UnsavedJson(),rightJson){
 }
 function movie30BackupCoversConflict(backup,entries){
  if(backup?.type!=='movie30-conflict-backup'||!Array.isArray(backup.candidates))return false;
- const identity=json=>movie30Candidate(json,'backup')?movie30Payload(json):json;
+ const identity=json=>movie30Candidate(json,'backup')?movie30PayloadWithoutPosterChecks(json):json;
  const available=new Set(backup.candidates.filter(e=>typeof e?.json==='string').map(e=>identity(e.json)));
  return entries.every(e=>available.has(identity(e.json)));
 }
@@ -135,7 +135,10 @@ async function movie30ResolveConflict(plan,choices,backup){
    if(!f||value==null||Number(value)!==Number(score)){setSaveStatus('点数と順位の選択が一致しません · 保存しません');return false}
   }
   const entries=[{source:'before-resolution',json:movie30UnsavedJson()},{source:'left-choice',json:plan.leftJson},{source:'right-choice',json:plan.rightJson},...Object.entries(disk).filter(([,json])=>json).map(([source,json])=>({source,json}))];
-  if(!await movie30ArchiveConflictEntries(entries)){
+  const archive=await movie30Record('multitab-conflicts');
+  const alreadyProtected=movie30BackupCoversConflict({type:'movie30-conflict-backup',candidates:archive?.entries},
+   [...movie30ConflictEntries,...entries]);
+  if(!alreadyProtected&&!await movie30ArchiveConflictEntries(entries)){
    const canUseFile=['内容の異なる退避候補が保存上限に達しました','端末の保存容量が不足しています'].includes(movie30ConflictArchiveError);
    if(!canUseFile||!movie30BackupCoversConflict(backup,[...movie30ConflictEntries,...entries])){
     setSaveStatus(canUseFile?'保存停止 · 最新の退避JSONを選んでください':'復帰前の退避に失敗 · 保存停止を維持');
@@ -146,12 +149,15 @@ async function movie30ResolveConflict(plan,choices,backup){
   merged.updatedAt=Math.max(Date.now(),...entries.map(e=>{try{return Number(JSON.parse(e.json).updatedAt)||0}catch(_){return 0}}))+1;
   const raw=JSON.stringify(merged);merged.storageIntegrity={version:1,checksum:movie30Checksum(raw),films:merged.customFilms.length,ranks:ranks.length};
   const json=JSON.stringify(merged),parent=movie30Payload(disk.db||disk.local||movie30LastSavedJson);let localSaved=false;
-  try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json}catch(_){}
+  let localError='';
+  try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json}catch(error){localError=error.name||''}
   const receipt={parent,json,local:localSaved?json:disk.local};
   const dbSaved=await movie30WriteSnapshot(json,merged.updatedAt,receipt);
   const after=await movie30ReadDisk();
   if(!(localSaved||dbSaved)||(localSaved&&after.local!==json)||(dbSaved&&after.db!==json)){
-   setSaveStatus('復帰の保存確認に失敗 · 停止を維持しJSONを保存してください');return false;
+   const quota=[localError,window.__movie30LastDbError].includes('QuotaExceededError');
+   setSaveStatus(quota?'端末の保存容量が不足しています · 復帰結果を保存できません':
+    '復帰の保存確認に失敗 · 停止を維持しJSONを保存してください');return false;
   }
   if(movie30Payload(state)!==plan.local)return movie30Conflict(after,'復帰保存中の追加編集を保護しました');
   // Keep the existing archive. When full, missing candidates are in the verified file.
@@ -171,6 +177,7 @@ async function movie30RecoveryUi(){
  const old=host.querySelector('.movie30-recovery');old?.remove();
  const panel=document.createElement('div');panel.className='movie30-recovery';host.append(panel);
  const keep=document.createElement('button');keep.textContent='現在表示中のデータで保存を再開';panel.append(keep);
+ const recoveryStatus=document.createElement('p');recoveryStatus.setAttribute('role','status');panel.append(recoveryStatus);
  const fileRow=document.createElement('label');fileRow.textContent='退避JSONを選ぶと、閉じる前に保存した候補も比較できます。端末の退避容量が足りない場合は、すべての候補が入った最新のファイルが必要です。';
  const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.disabled=true;fileRow.append(file);panel.append(fileRow);
  const fileStatus=document.createElement('p');fileStatus.setAttribute('role','status');panel.append(fileStatus);
@@ -187,13 +194,16 @@ async function movie30RecoveryUi(){
  keep.onclick=async()=>{
   if(!confirm('画面に出ている作品・点数・順位をそのまま保存します。他の候補は退避に残ります。続けますか？'))return;
   keep.disabled=true;
+  recoveryStatus.textContent='復帰内容を保存・確認しています…';
   try{
    const current=movie30UnsavedJson();
    const plan=await movie30RecoveryPlan(current,current);
-   if(!plan||plan.local!==movie30Payload(current)||!await movie30ResolveConflict(plan,{},backup)){
-    fileStatus.textContent=document.getElementById('saveState')?.textContent||'保存を再開できませんでした。';
+   if(plan&&plan.local!==movie30Payload(current)){
+    recoveryStatus.textContent='画面のデータが変わりました。現在の内容を確認してから保存を再開してください。';
+   }else if(!plan||!await movie30ResolveConflict(plan,{},backup)){
+    recoveryStatus.textContent=document.getElementById('saveState')?.textContent||'保存を再開できませんでした。';
    }
-  }catch(error){fileStatus.textContent=error.message}
+  }catch(error){recoveryStatus.textContent=error.message}
   finally{keep.disabled=false}
  };
  const saveBackup=document.createElement('button');saveBackup.textContent='比較中の全候補をJSON保存';panel.insertBefore(saveBackup,compare);
