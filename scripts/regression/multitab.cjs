@@ -82,6 +82,51 @@ test('MULTITAB: poster checks do not block edits or hide a real rank difference'
   assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Edit after a background poster check');
  }finally{await context.close()}
 });
+test('MULTITAB: reopening releases a poster-only stop and keeps the archived candidates',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  assert.equal(await a.evaluate(async()=>{
+   const id='fixture-0012';
+   state.letterboxdMeta[id].poster84={path:null};
+   if(!await save())return false;
+   const prior=JSON.parse(movie30UnsavedJson());
+   Object.assign(prior.letterboxdMeta[id].poster84,{provider:'tmdb',validated84:true,checkedIdentity84:'fixture|2000'});
+   return movie30ArchiveConflictEntries([{source:'old-conflict',json:JSON.stringify(prior)}]);
+  }),true);
+  await a.reload();await ready(a);
+  assert.deepEqual(await a.evaluate(async()=>{
+   const record=await movie30Record('multitab-conflicts');
+   return {stopped:!!window.__movie30TabConflict,active:record.active,candidates:record.entries.length};
+  }),{stopped:false,active:false,candidates:1});
+  assert.equal(await a.evaluate(()=>{
+   state.rankOrder['80'].reverse();
+   return save();
+  }),true);
+  const ranks=(await snapshot(a)).rankOrder['80'];
+  await a.reload();await ready(a);
+  assert.deepEqual((await snapshot(a)).rankOrder['80'],ranks);
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+ }finally{await context.close()}
+});
+test('MULTITAB: large recovery lists are grouped and the warning can scroll on mobile',async()=>{
+ const {context,a,b}=await pair();try{
+  await a.setViewportSize({width:390,height:650});
+  await a.evaluate(()=>{
+   for(const id of state.rankOrder['80'])state.assignments[id]='high';
+  });
+  await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Saved elsewhere';return save()});
+  await conflict(a);
+  await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  const panel=a.locator('.movie30-recovery');
+  await panel.getByRole('button',{name:'候補を比較',exact:true}).click();
+  const group=panel.locator('summary').filter({hasText:'星内区分（'});
+  await group.click();
+  assert.equal(await a.locator('#movie30-tab-conflict').evaluate(el=>{
+   el.scrollTop=el.scrollHeight;
+   return el.clientHeight<window.innerHeight&&el.scrollTop>0;
+  }),true);
+ }finally{await context.close()}
+});
 test('P1: recovery retains distinct histories past the former archive limit',async()=>{
  const {context,a,b}=await pair();try{
   const archived=await a.evaluate(async()=>{
