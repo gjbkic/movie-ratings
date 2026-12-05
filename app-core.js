@@ -255,13 +255,14 @@ function movie30ReceivePeer(){
   const disk=await movie30ReadDisk();
   if(window.__movie30TabConflict)return movie30AcceptResolvedSave(disk);
   if(movie30SameDisk(disk,movie30DiskBase)||movie30RebaseEquivalentDisk(disk))return true;
-  if(await movie30AcceptResolvedSave(disk))return true;
   const stored=await movie30Record('multitab-commit');
   const receipt=[movie30PeerReceipt,stored&&{...stored,disk:{local:stored.local,db:stored.json}}].find(r=>r&&movie30SameDisk(r.disk,disk));
   const candidate=receipt&&movie30Candidate(receipt.json,'committed peer');
-  if(!candidate||!candidate.state.storageIntegrity||receipt.parent!==movie30Payload(movie30LastSavedJson)||movie30PendingWrites||movie30Payload(state)!==movie30Payload(movie30LastSavedJson))return movie30Conflict(disk,'競合または由来を確認できない別タブ更新');
+  if(!candidate||!candidate.state.storageIntegrity||receipt.parent!==movie30Payload(movie30LastSavedJson)||movie30PendingWrites||movie30Payload(state)!==movie30Payload(movie30LastSavedJson)){
+   if(receipt?.resolution&&await movie30AcceptResolvedSave(disk))return true;
+   return movie30Conflict(disk,'競合または由来を確認できない別タブ更新');
+  }
   state=normalizeState(candidate.state);movie30LastSavedJson=JSON.stringify(state);movie30DiskBase=disk;
- movie30SaveGeneration++;
  movie30ActiveResolution=receipt.resolution||null;
   window.__movie30HistoryEpoch=(window.__movie30HistoryEpoch||0)+1;
   window.__movie30PeerHistoryBaseline?.();
@@ -491,15 +492,12 @@ function save(touch=true,historyAction=null){
    return movie30Conflict(disk,'別タブで保存データが変更されました');
   }
   const snapshot=JSON.parse(json);
-  const parentJson=movie30LastSavedJson,parent=movie30Payload(parentJson),previous={...disk};
-  const prior=parentJson?JSON.parse(parentJson):null;
-  const ceiling=Math.max(movie30EquivalentDiskStamp,Number(prior?.updatedAt||0));
-  const changed=parent!==movie30Payload(snapshot);
-  if(ceiling&&Number(snapshot.updatedAt||0)<=ceiling&&(changed||movie30EquivalentDiskStamp)){
-   snapshot.updatedAt=ceiling+1;
+  if(movie30EquivalentDiskStamp&&Number(snapshot.updatedAt||0)<=movie30EquivalentDiskStamp){
+   snapshot.updatedAt=movie30EquivalentDiskStamp+1;
    state.updatedAt=Math.max(Number(state.updatedAt||0),snapshot.updatedAt);
    movie30SealState(snapshot);json=JSON.stringify(snapshot);
   }
+  const parentJson=movie30LastSavedJson,parent=movie30Payload(parentJson),previous={...disk};
   let localSaved=false;
   try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json;storageWorks=localSaved}catch(_){storageWorks=false}
   const receipt={parent,json,local:localSaved?json:previous.local,resolution:movie30ActiveResolution};
