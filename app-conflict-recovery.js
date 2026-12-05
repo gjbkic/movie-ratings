@@ -162,6 +162,8 @@ async function movie30RecoveryUi(){
  const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.disabled=true;fileRow.append(file);panel.append(fileRow);
  const fileStatus=document.createElement('p');fileStatus.setAttribute('role','status');panel.append(fileStatus);
  const entries=[{source:'現在のタブ',json:movie30UnsavedJson()},...movie30ConflictEntries];
+ const sourceNames={localStorage:'端末保存（localStorage）',local:'端末保存（localStorage）',
+  indexedDB:'端末保存（IndexedDB）',db:'端末保存（IndexedDB）','local-tab':'競合時のタブ'};
  const disk=await movie30ReadDisk();for(const [source,json]of Object.entries(disk))if(json)entries.push({source,json});
  const selects=['左の候補','右の候補'].map(label=>{const row=document.createElement('label');row.textContent=label;const select=document.createElement('select');row.append(select);panel.append(row);return select});
  const compare=document.createElement('button');compare.textContent='候補を比較';panel.append(compare);
@@ -171,11 +173,18 @@ async function movie30RecoveryUi(){
  saveBackup.onclick=()=>movie30DownloadConflictBackup([...entries,...(backup?.candidates||[])]);
  const refreshCandidates=()=>{
   const seen=new Set();
-  candidates=[...entries,...(backup?.candidates||[])].filter(e=>{
-   if(!movie30Candidate(e.json,'choice'))return false;
-   const content=movie30PayloadWithoutPosterChecks(e.json);if(seen.has(content))return false;seen.add(content);return true;
+  candidates=[...entries,...(backup?.candidates||[])].flatMap(e=>{
+   const candidate=movie30Candidate(e.json,'choice');
+   if(!candidate)return [];
+   const content=movie30PayloadWithoutPosterChecks(e.json);
+   if(seen.has(content))return [];
+   seen.add(content);
+   return [{...e,stamp:candidate.stamp}];
   });
-  for(const select of selects)select.replaceChildren(...candidates.map((e,i)=>new Option((i+1)+' '+e.source,i)));
+  for(const select of selects)select.replaceChildren(...candidates.map((e,i)=>{
+   const date=new Date(e.stamp),stamp=e.stamp>0&&Number.isFinite(date.getTime())?date.toLocaleString('ja-JP'):'日時不明';
+   return new Option((i+1)+' '+(Object.hasOwn(sourceNames,e.source)?sourceNames[e.source]:e.source)+' · '+stamp,i);
+  }));
   selects[1].value=String(Math.max(0,candidates.length-1));
   compare.disabled=!candidates.length;
  };

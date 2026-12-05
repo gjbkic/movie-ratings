@@ -9,6 +9,17 @@ const {launch,ready,origin,snapshot,assert}=require('./harness.cjs');
    openSheet('fixture-0012');
   });
   await page.waitForTimeout(250);
+  const reused=await page.evaluate(()=>{
+   const img=document.querySelector('#movie30PosterDetail84 img');
+   const src=img.getAttribute('src');
+   closeSheet();
+   openSheet('fixture-0012');
+   const reopened=document.querySelector('#movie30PosterDetail84 img');
+   return {sameNode:reopened===img,src,unchanged:reopened.getAttribute('src')===src};
+  });
+  assert.equal(reused.sameNode,true);
+  assert.equal(reused.unchanged,true);
+  assert.match(reused.src,/\/w185\/synthetic-first\.jpg$/);
   const before=await snapshot(page);
   const writes=await page.evaluate(async()=>{
    const img=document.querySelector('#movie30PosterDetail84 img');
