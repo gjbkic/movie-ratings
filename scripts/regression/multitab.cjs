@@ -132,6 +132,41 @@ for(const divergent of [false,true])test('MULTITAB: a receipt identifies the pre
   assert.equal(await a.evaluate(async()=>(await movie30Record('multitab-conflicts')).entries.length),divergent?3:2);
  }finally{await context.close()}
 });
+test('MULTITAB: keep the displayed state and retain the older backup without reactivating it',async()=>{
+ const {context,a,b}=await pair();try{
+  await a.evaluate(async()=>{
+   const old=JSON.parse(movie30UnsavedJson());
+   old.updatedAt=1;
+   old.letterboxdMeta['fixture-0012'].note='Old archive';
+   await movie30ArchiveConflictEntries([{source:'older-test-backup',json:JSON.stringify(old)}]);
+   await movie30CloseConflictArchive();
+   state.letterboxdMeta['fixture-0012'].note='Displayed edit';
+  });
+  await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Alternative';return save()});
+  await conflict(a);
+  assert.equal(await a.evaluate(async()=>{
+   const record=await movie30Record('multitab-conflicts');
+   return movie30ActiveConflictEntries(record).some(e=>e.source==='older-test-backup');
+  }),false);
+  await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  const panel=a.locator('.movie30-recovery');
+  const options=panel.locator('select').first().locator('option');
+  assert.equal(await options.filter({hasText:'older-test-backup'}).count(),0);
+  await panel.getByLabel('過去の候補も表示').check();
+  assert.equal(await options.filter({hasText:'older-test-backup'}).count(),1);
+  await b.close();
+  a.on('dialog',d=>d.accept());
+  await panel.getByRole('button',{name:'現在表示中のデータで保存を再開'}).click();
+  await a.waitForFunction(()=>!window.__movie30TabConflict);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Displayed edit');
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+  assert.equal(await a.evaluate(async()=>{
+   const record=await movie30Record('multitab-conflicts');
+   return record.entries.some(e=>e.source==='older-test-backup')&&record.entries.some(e=>JSON.parse(e.json).letterboxdMeta['fixture-0013'].note==='Alternative');
+  }),true);
+ }finally{await context.close()}
+});
 test('MULTITAB: large recovery lists are grouped and the warning can scroll on mobile',async()=>{
  const {context,a,b}=await pair();try{
   await a.setViewportSize({width:390,height:650});

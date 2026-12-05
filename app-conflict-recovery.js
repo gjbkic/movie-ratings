@@ -5,6 +5,12 @@ let movie30ConflictArchiveError='';
 // while keeping a bound independent of the browser's remaining storage quota.
 const MOVIE30_CONFLICT_ARCHIVE_MAX_ENTRIES=24;
 const MOVIE30_CONFLICT_ARCHIVE_MAX_CHARS=32000000;
+function movie30ActiveConflictEntries(record){
+ if(record.active===false)return [];
+ const entries=record.entries||[],indexes=record.activeEntryIndexes;
+ if(!Array.isArray(indexes)||!indexes.length||indexes.some(i=>!Number.isInteger(i)||!entries[i]))return entries;
+ return indexes.map(i=>entries[i]);
+}
 document.addEventListener('DOMContentLoaded',()=>{
  const host=document.getElementById('page-data');if(!host)return;
  const button=document.createElement('button');button.textContent='競合の退避記録を確認';
@@ -18,12 +24,14 @@ async function movie30ArchiveConflictEntries(entries){
  return new Promise(resolve=>{try{
   const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),r=store.get('multitab-conflicts');
   r.onsuccess=()=>{
-   const raw=new Set(),byContent=new Map(),all=[];
-   for(const entry of [...(r.result?.entries||[]),...movie30ConflictEntries,...entries]){
+   const record=r.result||{},stored=record.entries||[];
+   const raw=new Set(),byContent=new Map(),identities=new Map(),all=[];
+   for(const entry of [...stored,...movie30ConflictEntries,...entries]){
     if(raw.has(entry.json))continue;
     raw.add(entry.json);
     const candidate=movie30Candidate(entry.json,entry.source);
     const content=candidate&&movie30PayloadWithoutPosterChecks(candidate.state);
+    identities.set(entry.json,content||entry.json);
     if(!content){all.push(entry);continue}
     const previous=byContent.get(content);
     if(!previous){
@@ -43,7 +51,11 @@ async function movie30ArchiveConflictEntries(entries){
     movie30ConflictArchiveError='内容の異なる退避候補が保存上限に達しました';
     tx.abort();return;
    }
-   store.put({id:'multitab-conflicts',entries:all,active:true});
+   const storedRaw=new Set(stored.map(e=>e.json));
+   const active=new Set([...movie30ActiveConflictEntries(record),...entries,
+    ...movie30ConflictEntries.filter(e=>!storedRaw.has(e.json))].map(e=>identities.get(e.json)));
+   const activeEntryIndexes=all.flatMap((e,i)=>active.has(identities.get(e.json))?[i]:[]);
+   store.put({id:'multitab-conflicts',entries:all,active:true,activeEntryIndexes});
   };
   tx.oncomplete=()=>resolve(true);
   tx.onabort=()=>{
@@ -158,6 +170,7 @@ async function movie30RecoveryUi(){
  const host=document.getElementById('movie30-tab-conflict');if(!host)return;
  const old=host.querySelector('.movie30-recovery');old?.remove();
  const panel=document.createElement('div');panel.className='movie30-recovery';host.append(panel);
+ const keep=document.createElement('button');keep.textContent='現在表示中のデータで保存を再開';panel.append(keep);
  const fileRow=document.createElement('label');fileRow.textContent='退避JSONを選ぶと、閉じる前に保存した候補も比較できます。端末の退避容量が足りない場合は、すべての候補が入った最新のファイルが必要です。';
  const file=document.createElement('input');file.type='file';file.accept='.json,application/json';file.disabled=true;fileRow.append(file);panel.append(fileRow);
  const fileStatus=document.createElement('p');fileStatus.setAttribute('role','status');panel.append(fileStatus);
@@ -165,15 +178,29 @@ async function movie30RecoveryUi(){
  const sourceNames={localStorage:'端末保存（localStorage）',local:'端末保存（localStorage）',
   indexedDB:'端末保存（IndexedDB）',db:'端末保存（IndexedDB）','local-tab':'競合時のタブ'};
  const disk=await movie30ReadDisk();for(const [source,json]of Object.entries(disk))if(json)entries.push({source,json});
+ const olderLabel=document.createElement('label'),older=document.createElement('input');
+ older.type='checkbox';olderLabel.append(older,' 過去の候補も表示');panel.append(olderLabel);
  const selects=['左の候補','右の候補'].map(label=>{const row=document.createElement('label');row.textContent=label;const select=document.createElement('select');row.append(select);panel.append(row);return select});
  const compare=document.createElement('button');compare.textContent='候補を比較';panel.append(compare);
  const output=document.createElement('div');panel.append(output);
  let backup=null,candidates=[],fileVersion=0;
+ keep.onclick=async()=>{
+  if(!confirm('画面に出ている作品・点数・順位をそのまま保存します。他の候補は退避に残ります。続けますか？'))return;
+  keep.disabled=true;
+  try{
+   const current=movie30UnsavedJson();
+   const plan=await movie30RecoveryPlan(current,current);
+   if(!plan||plan.local!==movie30Payload(current)||!await movie30ResolveConflict(plan,{},backup)){
+    fileStatus.textContent=document.getElementById('saveState')?.textContent||'保存を再開できませんでした。';
+   }
+  }catch(error){fileStatus.textContent=error.message}
+  finally{keep.disabled=false}
+ };
  const saveBackup=document.createElement('button');saveBackup.textContent='比較中の全候補をJSON保存';panel.insertBefore(saveBackup,compare);
  saveBackup.onclick=()=>movie30DownloadConflictBackup([...entries,...(backup?.candidates||[])]);
  const refreshCandidates=()=>{
   const seen=new Set();
-  candidates=[...entries,...(backup?.candidates||[])].flatMap(e=>{
+  const all=[...entries,...(backup?.candidates||[])].flatMap(e=>{
    const candidate=movie30Candidate(e.json,'choice');
    if(!candidate)return [];
    const content=movie30PayloadWithoutPosterChecks(e.json);
@@ -181,14 +208,18 @@ async function movie30RecoveryUi(){
    seen.add(content);
    return [{...e,stamp:candidate.stamp}];
   });
+  const recent=all.slice(1).sort((a,b)=>b.stamp-a.stamp);
+  candidates=[...all.slice(0,1),...recent.filter((e,i)=>older.checked||i===0||e.source.startsWith('ファイル内の候補 '))];
+  olderLabel.hidden=candidates.length===all.length&&!older.checked;
   for(const select of selects)select.replaceChildren(...candidates.map((e,i)=>{
    const date=new Date(e.stamp),stamp=e.stamp>0&&Number.isFinite(date.getTime())?date.toLocaleString('ja-JP'):'日時不明';
    return new Option((i+1)+' '+(Object.hasOwn(sourceNames,e.source)?sourceNames[e.source]:e.source)+' · '+stamp,i);
   }));
-  selects[1].value=String(Math.max(0,candidates.length-1));
+  selects[1].value=String(Math.min(1,Math.max(0,candidates.length-1)));
   compare.disabled=!candidates.length;
  };
  refreshCandidates();
+ older.onchange=()=>{output.replaceChildren();refreshCandidates()};
  file.onchange=async()=>{
   const version=++fileVersion;
   backup=null;output.replaceChildren();compare.disabled=true;
