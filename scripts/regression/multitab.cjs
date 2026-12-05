@@ -223,9 +223,40 @@ test('P1: recovery retains distinct histories past the former archive limit',asy
   assert.deepEqual(histories,['large-history-0','large-history-1','large-history-2','large-history-3']);
  }finally{await context.close()}
 });
+test('P1: a full archive does not block saving a chosen current edit already protected by alternatives',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  const archived=await a.evaluate(async()=>{
+   window.CompressionStream=undefined;
+   const disk=await movie30ReadDisk();
+   const s=JSON.parse(movie30UnsavedJson());
+   const entries=[{source:'saved',json:disk.db},...Array.from({length:23},(_,i)=>({
+    source:'older-'+i,json:JSON.stringify({...s,fixtureArchiveVersion:i})
+   }))];
+   if(!await movie30ArchiveConflictEntries(entries))return false;
+   const ts=state.updatedAt;
+   state.letterboxdMeta['fixture-0012'].note='My selected new edit';
+   await movie30Conflict(await movie30ReadDisk(),'Archive already at its limit');
+   return {sameTime:state.updatedAt===ts,error:movie30ConflictArchiveError};
+  });
+  assert.deepEqual(archived,{sameTime:true,error:'内容の異なる退避候補が保存上限に達しました'});
+  await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  a.on('dialog',d=>d.accept());
+  await a.getByRole('button',{name:'現在表示中のデータで保存を再開'}).click();
+  await a.waitForFunction(()=>!window.__movie30TabConflict);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'My selected new edit');
+  assert.equal(await a.evaluate(async()=>(await movie30Record('multitab-conflicts')).entries.length),24);
+  assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Next edit';return save()}),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0013'].note,'Next edit');
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+ }finally{await context.close()}
+});
 test('P1: a verified external conflict backup permits recovery when the archive is full',async()=>{
  const {context,a,b}=await pair();try{
   await a.evaluate(async()=>{
+   window.CompressionStream=undefined;
    const candidate=JSON.parse(movie30UnsavedJson());
    const entries=Array.from({length:24},(_,i)=>({
     source:'earlier-'+i,json:JSON.stringify({...candidate,fixtureArchiveVersion:i})
@@ -262,6 +293,34 @@ test('P1: a verified external conflict backup permits recovery when the archive 
   assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0014'].note='Next edit';return save()}),true);
   await a.reload();await ready(a);
   assert.equal((await snapshot(a)).letterboxdMeta['fixture-0014'].note,'Next edit');
+ }finally{await context.close()}
+});
+test('P1: compressed overflow retains a new candidate when the legacy archive is at capacity',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  const result=await a.evaluate(async()=>{
+   const original=JSON.parse(movie30UnsavedJson());
+   const entries=Array.from({length:24},(_,i)=>({source:'history-'+i,
+    json:JSON.stringify({...original,fixtureArchiveVersion:i})}));
+   if(!await movie30ArchiveConflictEntries(entries))throw Error('Could not seed the legacy archive');
+   state.letterboxdMeta['fixture-0012'].note='New edit with a full archive';
+   await movie30Conflict(await movie30ReadDisk(),'Legacy archive at capacity');
+   const packed=await movie30ReadDbRecord(MOVIE30_CONFLICT_PACKED_KEY);
+   const archive=await movie30ReadConflictArchive();
+   return {count:archive.entries.length,compressed:packed.entries.every(e=>e.data.size<e.chars),
+    saved:archive.entries.some(e=>JSON.parse(e.json).letterboxdMeta['fixture-0012'].note==='New edit with a full archive')};
+  });
+  assert.deepEqual(result,{count:26,compressed:true,saved:true});
+  await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  a.on('dialog',d=>d.accept());
+  await a.getByRole('button',{name:'現在表示中のデータで保存を再開'}).click();
+  await a.waitForFunction(()=>!window.__movie30TabConflict);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'New edit with a full archive');
+  assert.equal(await a.evaluate(async()=>(await movie30ReadConflictArchive()).active),false);
+  assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Another edit';return save()}),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0013'].note,'Another edit');
  }finally{await context.close()}
 });
 test('MULTITAB: newer unsigned truncation must not replace a healthy tab',async()=>{

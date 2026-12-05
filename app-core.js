@@ -127,7 +127,8 @@ function movie30RebaseEquivalentDisk(disk){
  return true;
 }
 async function movie30Record(id){
- try{return await movie30ReadDbRecord(id)}catch(_){return null}
+ try{return id==='multitab-conflicts'?await movie30ReadConflictArchive():await movie30ReadDbRecord(id)}
+ catch(_){return null}
 }
 function movie30UnsavedJson(){const copy=deepCopy(state);delete copy.storageIntegrity;return JSON.stringify(copy)}
 function movie30DownloadConflictBackup(extra=[]){
@@ -147,7 +148,14 @@ function movie30ConflictNotice(entries,durable){
  const recover=document.createElement('button');recover.textContent='退避候補を比較して復帰';recover.onclick=()=>movie30RecoveryUi().catch(e=>alert(e.message));el.append(recover);
 }
 async function movie30ShowArchivedConflicts(){
- const record=await movie30Record('multitab-conflicts');
+ let record;
+ try{record=await movie30ReadConflictArchive()}
+ catch(error){
+  window.__movie30RecoveryBlocked=true;
+  setSaveStatus('退避候補を読み取れません · 元のデータを保護して保存を停止');
+  console.error('Conflict archive could not be read',error);
+  return;
+ }
  if(record?.entries?.length&&record.active!==false){
   // This runs under the startup write lock. Only release the stop if the
   // restored state, both readable stores and every archived candidate agree.

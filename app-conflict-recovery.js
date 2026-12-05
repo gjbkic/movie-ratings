@@ -5,6 +5,9 @@ let movie30ConflictArchiveError='';
 // while keeping a bound independent of the browser's remaining storage quota.
 const MOVIE30_CONFLICT_ARCHIVE_MAX_ENTRIES=24;
 const MOVIE30_CONFLICT_ARCHIVE_MAX_CHARS=32000000;
+const MOVIE30_CONFLICT_PACKED_KEY='multitab-conflicts-compressed';
+const MOVIE30_CONFLICT_PACKED_MAX_BYTES=16000000;
+const MOVIE30_CONFLICT_PACKED_MAX_CHARS=96000000;
 function movie30ActiveConflictEntries(record){
  if(record.active===false)return [];
  const entries=record.entries||[],indexes=record.activeEntryIndexes;
@@ -18,6 +21,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  host.append(button);
 });
 async function movie30ArchiveConflictEntries(entries){
+ if(await movie30ArchivePlainConflictEntries(entries))return true;
+ if(!['内容の異なる退避候補が保存上限に達しました','端末の保存容量が不足しています'].includes(movie30ConflictArchiveError))return false;
+ return movie30ArchiveCompressedConflicts();
+}
+async function movie30ArchivePlainConflictEntries(entries){
  movie30ConflictArchiveError='';
  const db=await openMovie30Db();
  if(!db){movie30ConflictArchiveError='端末の退避領域を開けませんでした';return false}
@@ -55,7 +63,11 @@ async function movie30ArchiveConflictEntries(entries){
    const active=new Set([...movie30ActiveConflictEntries(record),...entries,
     ...movie30ConflictEntries.filter(e=>!storedRaw.has(e.json))].map(e=>identities.get(e.json)));
    const activeEntryIndexes=all.flatMap((e,i)=>active.has(identities.get(e.json))?[i]:[]);
-   store.put({id:'multitab-conflicts',entries:all,active:true,activeEntryIndexes});
+   try{store.put({id:'multitab-conflicts',entries:all,active:true,activeEntryIndexes})}
+   catch(error){
+    if(error.name==='QuotaExceededError')movie30ConflictArchiveError='端末の保存容量が不足しています';
+    tx.abort();
+   }
   };
   tx.oncomplete=()=>resolve(true);
   tx.onabort=()=>{
@@ -65,16 +77,78 @@ async function movie30ArchiveConflictEntries(entries){
   };
  }catch(_){movie30ConflictArchiveError='端末の退避領域に保存できませんでした';resolve(false)}});
 }
+async function movie30ReadConflictArchive(){
+ const raw=await movie30ReadDbRecord('multitab-conflicts');
+ const packed=await movie30ReadDbRecord(MOVIE30_CONFLICT_PACKED_KEY);
+ if(!packed?.entries?.length)return raw;
+ const entries=await Promise.all(packed.entries.map(async ({source,data})=>{
+  const json=await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return {source,json};
+ }));
+ const base=raw?.entries||[];
+ const activeRaw=new Set(movie30ActiveConflictEntries(raw||{}));
+ const activeEntryIndexes=base.flatMap((entry,i)=>activeRaw.has(entry)?[i]:[]);
+ const activePacked=new Set(movie30ActiveConflictEntries(packed));
+ activeEntryIndexes.push(...packed.entries.flatMap((e,i)=>activePacked.has(e)?[base.length+i]:[]));
+ return {id:'multitab-conflicts',entries:[...base,...entries],active:activeEntryIndexes.length>0,activeEntryIndexes};
+}
+async function movie30ArchiveCompressedConflicts(){
+ if(typeof CompressionStream!=='function'||typeof DecompressionStream!=='function')return false;
+ try{
+  const archived=await movie30ReadConflictArchive();
+  const previous=await movie30ReadDbRecord(MOVIE30_CONFLICT_PACKED_KEY);
+  const identity=json=>{
+   const candidate=movie30Candidate(json,'archive overflow');
+   return candidate?movie30PayloadWithoutPosterChecks(candidate.state):json;
+  };
+  const seen=new Set((archived?.entries||[]).map(e=>identity(e.json)));
+  const missing=movie30ConflictEntries.filter(e=>{
+   const key=identity(e.json);
+   if(seen.has(key))return false;
+   seen.add(key);return true;
+  });
+  if(!missing.length){movie30ConflictArchiveError='';return true}
+  const retained=previous?.entries||[];
+  if(retained.length+missing.length>96||retained.reduce((sum,e)=>sum+e.chars,0)+
+     missing.reduce((sum,e)=>sum+e.json.length,0)>MOVIE30_CONFLICT_PACKED_MAX_CHARS)return false;
+  const entries=[...retained];
+  let byteCount=entries.reduce((sum,e)=>sum+e.data.size,0);
+  for(const {source,json}of missing){
+   const data=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+   byteCount+=data.size;
+   if(byteCount>MOVIE30_CONFLICT_PACKED_MAX_BYTES)return false;
+   entries.push({source,data,chars:json.length});
+  }
+  const db=await openMovie30Db();
+  if(!db)return false;
+  const persisted=await new Promise(resolve=>{
+   const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
+   const request=store.get(MOVIE30_CONFLICT_PACKED_KEY);
+   request.onsuccess=()=>{
+    if(request.result?.revision!==previous?.revision){tx.abort();return}
+    const activeBefore=new Set(movie30ActiveConflictEntries(previous||{}));
+    const activeEntryIndexes=entries.flatMap((e,i)=>i>=retained.length||activeBefore.has(e)?[i]:[]);
+    store.put({id:MOVIE30_CONFLICT_PACKED_KEY,revision:crypto.randomUUID(),entries,active:true,activeEntryIndexes});
+   };
+   tx.oncomplete=()=>resolve(true);
+   tx.onabort=()=>resolve(false);
+  });
+  if(persisted)movie30ConflictArchiveError='';
+  return persisted;
+ }catch(_){return false}
+}
 async function movie30CloseConflictArchive(){
  const db=await openMovie30Db();
  if(!db)return false;
  return new Promise(resolve=>{try{
   const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
-  const request=store.get('multitab-conflicts');
-  request.onsuccess=()=>{
-   const record=request.result;
-   if(record){delete record.resolvedJson;store.put({...record,active:false})}
-  };
+  for(const key of ['multitab-conflicts',MOVIE30_CONFLICT_PACKED_KEY]){
+   const request=store.get(key);
+   request.onsuccess=()=>{
+    const record=request.result;
+    if(record?.active!==false&&record){delete record.resolvedJson;store.put({...record,active:false})}
+   };
+  }
   tx.oncomplete=()=>resolve(true);
   tx.onabort=()=>resolve(false);
  }catch(_){resolve(false)}});
@@ -115,6 +189,13 @@ function movie30BackupCoversConflict(backup,entries){
  const available=new Set(backup.candidates.filter(e=>typeof e?.json==='string').map(e=>identity(e.json)));
  return entries.every(e=>available.has(identity(e.json)));
 }
+function movie30ConflictBackupsNeeded(entries,selected){
+ const content=movie30PayloadWithoutPosterChecks(selected);
+ return entries.filter(entry=>{
+  const candidate=movie30Candidate(entry.json,'recovery backup');
+  return !candidate||movie30PayloadWithoutPosterChecks(candidate.state)!==content;
+ });
+}
 async function movie30ResolveConflict(plan,choices,backup){
  if(!plan||plan.diffs.some(d=>!['left','right'].includes(choices[d.key])))return false;
  return movie30WithLock(async()=>{
@@ -136,11 +217,14 @@ async function movie30ResolveConflict(plan,choices,backup){
   }
   const entries=[{source:'before-resolution',json:movie30UnsavedJson()},{source:'left-choice',json:plan.leftJson},{source:'right-choice',json:plan.rightJson},...Object.entries(disk).filter(([,json])=>json).map(([source,json])=>({source,json}))];
   const archive=await movie30Record('multitab-conflicts');
-  const alreadyProtected=movie30BackupCoversConflict({type:'movie30-conflict-backup',candidates:archive?.entries},
-   [...movie30ConflictEntries,...entries]);
-  if(!alreadyProtected&&!await movie30ArchiveConflictEntries(entries)){
+  // Only alternatives need another backup. The chosen state is the next main
+  // snapshot and is verified before the existing archive is marked resolved.
+  const alternatives=movie30ConflictBackupsNeeded([...movie30ConflictEntries,...entries],merged);
+  const archiveBackup={type:'movie30-conflict-backup',candidates:archive?.entries||[]};
+  const alreadyProtected=movie30BackupCoversConflict(archiveBackup,alternatives);
+  if(!alreadyProtected&&!await movie30ArchiveConflictEntries(movie30ConflictBackupsNeeded(entries,merged))){
    const canUseFile=['内容の異なる退避候補が保存上限に達しました','端末の保存容量が不足しています'].includes(movie30ConflictArchiveError);
-   if(!canUseFile||!movie30BackupCoversConflict(backup,[...movie30ConflictEntries,...entries])){
+   if(!canUseFile||!movie30BackupCoversConflict(backup,alternatives)){
     setSaveStatus(canUseFile?'保存停止 · 最新の退避JSONを選んでください':'復帰前の退避に失敗 · 保存停止を維持');
     return false;
    }
@@ -223,7 +307,7 @@ async function movie30RecoveryUi(){
   olderLabel.hidden=candidates.length===all.length&&!older.checked;
   for(const select of selects)select.replaceChildren(...candidates.map((e,i)=>{
    const date=new Date(e.stamp),stamp=e.stamp>0&&Number.isFinite(date.getTime())?date.toLocaleString('ja-JP'):'日時不明';
-   return new Option((i+1)+' '+(Object.hasOwn(sourceNames,e.source)?sourceNames[e.source]:e.source)+' · '+stamp,i);
+   return new Option((i+1)+' '+(Object.hasOwn(sourceNames,e.source)?sourceNames[e.source]:e.source)+' · 最終保存 '+stamp,i);
   }));
   selects[1].value=String(Math.min(1,Math.max(0,candidates.length-1)));
   compare.disabled=!candidates.length;
