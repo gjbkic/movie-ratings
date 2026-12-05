@@ -138,8 +138,9 @@ for(const dirty of [false,true])test('MULTITAB: another recovery '+(dirty?'still
   await b.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='Chosen draft';return save()});
   await conflict(a);
   await a.evaluate(()=>{
-   window.addEventListener('storage',event=>event.stopImmediatePropagation(),true);
-   if(movie30Channel)movie30Channel.onmessage=null;
+   window.fixtureStoppedSave=save;
+   save=()=>Promise.resolve(false);
+   movie30ReceivePeer=()=>{};
   });
   assert.equal(await b.evaluate(async()=>{
    const current=movie30UnsavedJson();
@@ -153,7 +154,7 @@ for(const dirty of [false,true])test('MULTITAB: another recovery '+(dirty?'still
    const debug={flag:!!window.__movie30TabConflict,draft:movie30PayloadWithoutPosterChecks(state)===movie30ArchivedDraft,
     marker,receipt:receipt?.resolution,local:receipt?.local===disk.local,db:receipt?.json===disk.db,
     active:(await movie30ReadConflictArchive())?.active};
-   return {saved:await save(false),debug};
+   return {saved:await window.fixtureStoppedSave(false),debug};
   },dirty);
   assert.equal(other.saved,!dirty,JSON.stringify(other.debug));
   const archive=await b.evaluate(()=>movie30Record('multitab-conflicts'));

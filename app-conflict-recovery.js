@@ -268,6 +268,7 @@ async function movie30ResolveConflict(plan,choices,backup){
   if(!marked){setSaveStatus('選択結果は保存済み · 解決記録の確認に失敗しました。再比較してください');return false}
   if(movie30Payload(state)!==plan.local)return movie30Conflict(after,'解決記録中の追加編集を保護しました');
   state=normalizeState(merged);movie30LastSavedJson=json;movie30DiskBase=after;
+  movie30SaveGeneration++;
   movie30ActiveResolution=receipt.resolution;movie30ArchivedDraft='';
   window.__movie30TabConflict=false;window.__movie30SaveFailed=false;
   document.getElementById('movie30-tab-conflict')?.remove();

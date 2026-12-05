@@ -58,6 +58,7 @@ let movie30Candidates=[],movie30LastSavedJson='',movie30StartupArchive=[];
 let movie30DiskBase=null,movie30PendingWrites=0,movie30PeerReceipt=null;
 let movie30ArchivedDraft='';
 let movie30ActiveResolution=null;
+let movie30SaveGeneration=0;
 let movie30EquivalentDiskStamp=0;
 let movie30Channel=null;
 try{movie30Channel=new BroadcastChannel('movie30-committed-state');movie30Channel.onmessage=e=>{movie30PeerReceipt=e.data;movie30ReceivePeer()}}catch(_){}
@@ -213,6 +214,7 @@ async function movie30AcceptResolvedSave(disk){
  const archive=await movie30ReadConflictArchive();
  if(archive?.active!==false||movie30PayloadWithoutPosterChecks(state)!==draft)return false;
  state=normalizeState(resolved.state);movie30LastSavedJson=resolved.json;movie30DiskBase=disk;
+ movie30SaveGeneration++;
  movie30ActiveResolution=movie30ResolutionId(marker);
  movie30ArchivedDraft='';window.__movie30TabConflict=false;window.__movie30SaveFailed=false;
  document.getElementById('movie30-tab-conflict')?.remove();
@@ -259,6 +261,7 @@ function movie30ReceivePeer(){
   const candidate=receipt&&movie30Candidate(receipt.json,'committed peer');
   if(!candidate||!candidate.state.storageIntegrity||receipt.parent!==movie30Payload(movie30LastSavedJson)||movie30PendingWrites||movie30Payload(state)!==movie30Payload(movie30LastSavedJson))return movie30Conflict(disk,'競合または由来を確認できない別タブ更新');
   state=normalizeState(candidate.state);movie30LastSavedJson=JSON.stringify(state);movie30DiskBase=disk;
+ movie30SaveGeneration++;
  movie30ActiveResolution=receipt.resolution||null;
   window.__movie30HistoryEpoch=(window.__movie30HistoryEpoch||0)+1;
   window.__movie30PeerHistoryBaseline?.();
@@ -357,13 +360,15 @@ async function movie30RestoreStorageLocked(){
   }
  movie30Candidates.sort((a,b)=>b.stamp-a.stamp);
  if(movie30Candidates.length){
-  const selected=movie30ChooseCandidate(movie30Candidates);
   const committed=await movie30Record('multitab-commit');
-  const confirmed=committed?.resolution&&committed.json===snap?.json&&
-   committed.local===movie30DiskBase?.local&&movie30Candidate(committed.json,'startup commit');
-  if(confirmed?.state.storageIntegrity&&selected.stamp<=confirmed.stamp){
-   movie30ActiveResolution=committed.resolution;
-  }
+  const marker=committed?.resolution&&await movie30Record('multitab-resolution');
+  const confirmed=marker&&movie30ResolutionId(marker)===committed.resolution&&
+   committed.json===snap?.json&&committed.local===movie30DiskBase?.local&&
+   movie30Candidate(committed.json,'IndexedDB（復帰後の保存）');
+  // The last commit and receipt share one IndexedDB transaction. After an
+  // explicit recovery they supersede the old copies regardless of their clocks.
+  const selected=confirmed?.state.storageIntegrity?confirmed:movie30ChooseCandidate(movie30Candidates);
+  if(selected===confirmed)movie30ActiveResolution=committed.resolution;
   state=normalizeState(deepCopy(selected.state));
   window.__movie30RestoredFrom=selected.source;
   // A newer partial record can still contain a valid addition or review.
@@ -472,23 +477,28 @@ function save(touch=true,historyAction=null){
  if(touch)state.updatedAt=Math.max(Date.now(),Number(state.updatedAt||0)+1);
  const seq=++movie30SaveSequence;let json;movie30SealState();
  try{json=JSON.stringify(state)}catch(_){setSaveStatus('保存失敗 · JSONバックアップが必要です');return}
+ const generation=movie30SaveGeneration;
  // Capture the edit now; never read a later mutable state inside a queued save.
  movie30PendingWrites++;
  setSaveStatus('保存中 · アプリを閉じずにお待ちください');
  window.__movie30PendingSave=movie30WithLock(async()=>{
   if(window.__movie30TabConflict)return false;
+  if(generation!==movie30SaveGeneration)return movie30Payload(json)===movie30Payload(movie30LastSavedJson);
   const disk=await movie30ReadDisk();
   if(!movie30SameDisk(disk,movie30DiskBase)&&!movie30RebaseEquivalentDisk(disk)){
    if(await movie30AcceptResolvedSave(disk))return true;
    return movie30Conflict(disk,'別タブで保存データが変更されました');
   }
   const snapshot=JSON.parse(json);
-  if(movie30EquivalentDiskStamp&&Number(snapshot.updatedAt||0)<=movie30EquivalentDiskStamp){
-   snapshot.updatedAt=movie30EquivalentDiskStamp+1;
+  const parentJson=movie30LastSavedJson,parent=movie30Payload(parentJson),previous={...disk};
+  const prior=parentJson?JSON.parse(parentJson):null;
+  const ceiling=Math.max(movie30EquivalentDiskStamp,Number(prior?.updatedAt||0));
+  const changed=parent!==movie30Payload(snapshot);
+  if(ceiling&&Number(snapshot.updatedAt||0)<=ceiling&&(changed||movie30EquivalentDiskStamp)){
+   snapshot.updatedAt=ceiling+1;
    state.updatedAt=Math.max(Number(state.updatedAt||0),snapshot.updatedAt);
    movie30SealState(snapshot);json=JSON.stringify(snapshot);
   }
-  const parentJson=movie30LastSavedJson,parent=movie30Payload(parentJson),previous={...disk};
   let localSaved=false;
   try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json;storageWorks=localSaved}catch(_){storageWorks=false}
   const receipt={parent,json,local:localSaved?json:previous.local,resolution:movie30ActiveResolution};
