@@ -660,7 +660,7 @@ function refreshDetailPoster(){
  const detail=document.getElementById('movie30PosterDetail84');
  const img=detail?.querySelector('img.movie30-poster84[data-poster-id]');
  if(img&&selectedId){
-  const src=posterFor(selectedId,'w342');
+  const src=posterFor(selectedId,img.dataset.posterSize||'w185');
   if(src&&img.getAttribute('src')!==src)img.src=src;
   if(!img.hasAttribute('tabindex'))img.tabIndex=0;
   if(img.getAttribute('role')!=='button')img.setAttribute('role','button');

@@ -9547,17 +9547,32 @@ if(posterSheet84){
 function drawPosterDetail84(id){
   if(!posterDetail84)return;
   const f=filmById(id);if(!f)return;
-  const m=posterMeta84(f),url=posterUrl84(m?.path,'w342');
-  posterDetail84.innerHTML='<img class="movie30-poster84" data-poster-id="'+encodeURIComponent(id)
-    +'" data-poster-size="w342" alt="ポスター" loading="lazy"'+(url?' src="'+url+'"':'')+'>'
-    +'<div><button type="button" id="posterReload84">TMDbからポスター取得・更新</button>'
-    +'<small id="posterStatus84">'+(url?'ポスター取得済み':getTmdbCredential()?'未取得：画面に表示されると自動取得します':'TMDb APIキーを設定すると取得できます')
-    +'</small><small>画像提供：The Movie Database (TMDb)</small></div>';
-  const img=posterDetail84.querySelector('img');
-  if(img)observePoster84(img,f);
+  const m=posterMeta84(f),url=posterUrl84(m?.path,'w185');
+  const hasCredential=!!getTmdbCredential();
+  if(!posterDetail84.querySelector('img')){
+    posterDetail84.innerHTML='<img class="movie30-poster84" data-poster-size="w185" alt="ポスター" decoding="async">'
+      +'<div><button type="button" id="posterReload84">TMDbからポスター取得・更新</button>'
+      +'<small id="posterStatus84"></small><small>画像提供：The Movie Database (TMDb)</small></div>';
+  }
+  const img=posterDetail84.querySelector('img'),encoded=encodeURIComponent(id);
+  if(img.dataset.posterId!==encoded){
+    posterIntersection84?.unobserve(img);
+    img.dataset.posterId=encoded;
+  }
+  if(url){
+    posterIntersection84?.unobserve(img);
+    if(img.getAttribute('src')!==url)img.src=url;
+    img.classList.add('movie30-poster-loaded84');
+  }else{
+    img.removeAttribute('src');
+    img.classList.remove('movie30-poster-loaded84');
+    observePoster84(img,f);
+  }
+  const status=posterDetail84.querySelector('#posterStatus84');
+  const message=url?'ポスター取得済み':hasCredential?'未取得：画面に表示されると自動取得します':'TMDb APIキーを設定すると取得できます';
+  if(status.textContent!==message)status.textContent=message;
   const btn=posterDetail84.querySelector('#posterReload84');
   if(btn)btn.onclick=()=>{
-    const status=posterDetail84.querySelector('#posterStatus84');
     status.textContent=getTmdbCredential()?'更新中…':'TMDb APIキーが必要です';
     if(getTmdbCredential())queuePoster84(f,true);
   };
