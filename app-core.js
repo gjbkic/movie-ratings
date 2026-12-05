@@ -129,16 +129,30 @@ async function movie30ShowArchivedConflicts(){
   if(navigator.locks?.request&&!window.__movie30RecoveryBlocked){
    const stored=[movie30DiskBase?.local,movie30DiskBase?.db].filter(Boolean);
    const current=movie30PayloadWithoutPosterChecks(state);
-   const allAgree=stored.length&&[...stored,...record.entries.map(e=>e.json)].every(json=>{
-    const candidate=movie30Candidate(json,'startup conflict');
-    return candidate&&movie30PayloadWithoutPosterChecks(candidate.state)===current;
-   });
-   if(allAgree&&await movie30CloseConflictArchive())return;
+   const candidates=[...stored,...record.entries.map(e=>e.json)].map(json=>movie30Candidate(json,'startup conflict'));
+   if(stored.length&&candidates.every(Boolean)){
+    const contents=new Set(candidates.map(c=>movie30PayloadWithoutPosterChecks(c.state)));
+    const allAgree=contents.size===1&&contents.has(current);
+    const oldCopy=allAgree?null:await movie30ProvenPreviousLocalCopy(current);
+    if((allAgree||oldCopy&&contents.size===2&&contents.has(oldCopy)&&contents.has(current))&&
+       await movie30CloseConflictArchive())return;
+   }
   }
   window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
   setSaveStatus('保存停止 · 退避候補を比較して復帰してください');
   movie30ConflictNotice(record.entries,true);
  }
+}
+async function movie30ProvenPreviousLocalCopy(current){
+ const {local,db}=movie30DiskBase||{};
+ if(!local||!db||local===db)return null;
+ const receipt=await movie30Record('multitab-commit');
+ // The IndexedDB commit and its receipt are written in one transaction.
+ // A matching parent proves this local copy precedes the loaded commit.
+ if(receipt?.json!==db||receipt.local!==local||receipt.parent!==movie30Payload(local))return null;
+ const committed=movie30Candidate(db,'startup receipt');
+ if(!committed?.state.storageIntegrity||movie30PayloadWithoutPosterChecks(committed.state)!==current)return null;
+ return movie30PayloadWithoutPosterChecks(local);
 }
 async function movie30Conflict(disk,reason){
  window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
