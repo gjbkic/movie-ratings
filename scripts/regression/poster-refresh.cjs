@@ -49,6 +49,23 @@ const {launch,ready,origin,snapshot,assert}=require('./harness.cjs');
   assert.match(await page.locator('#movie30PosterDetail84 img').getAttribute('src'),/synthetic-other\.jpg$/);
   assert.equal(await page.locator('#movie30PosterDetail84 img').getAttribute('role'),'button');
   assert.equal(await page.locator('#movie30PosterDetail84 img').getAttribute('aria-label'),'ポスターを大きく表示');
+  const miss=await page.evaluate(async()=>{
+   const film=filmById('fixture-0013');
+   film.year=1995;
+   state.titleOverrides[film.id]={englishTitle:'On Your Mark'};
+   const original={tmdbId:10840,checkedIdentity84:'onyourmark|1995',provider:'tmdb'};
+   state.letterboxdMeta[film.id].poster84=original;
+   const oldFetch=tmdbFetch,oldCredential=getTmdbCredential;
+   let calls=0;
+   tmdbFetch=async()=>{calls++;throw Error('HTTP 404')};
+   getTmdbCredential=()=> 'local-fixture';
+   try{
+    const first=await window.__movie30PosterBridge84.load(film,true);
+    const second=await window.__movie30PosterBridge84.load(film);
+    return {first,second,calls,same:state.letterboxdMeta[film.id].poster84===original};
+   }finally{tmdbFetch=oldFetch;getTmdbCredential=oldCredential}
+  });
+  assert.deepEqual(miss,{first:null,second:null,calls:1,same:true});
   console.log('POSTER_REFRESH_PASS: unchanged attributes, state preserved, late metadata, current detail');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
