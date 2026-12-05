@@ -53,6 +53,20 @@ async function movie30ArchiveConflictEntries(entries){
   };
  }catch(_){movie30ConflictArchiveError='端末の退避領域に保存できませんでした';resolve(false)}});
 }
+async function movie30CloseConflictArchive(){
+ const db=await openMovie30Db();
+ if(!db)return false;
+ return new Promise(resolve=>{try{
+  const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
+  const request=store.get('multitab-conflicts');
+  request.onsuccess=()=>{
+   const record=request.result;
+   if(record){delete record.resolvedJson;store.put({...record,active:false})}
+  };
+  tx.oncomplete=()=>resolve(true);
+  tx.onabort=()=>resolve(false);
+ }catch(_){resolve(false)}});
+}
 async function movie30RecoveryPlan(leftJson=movie30UnsavedJson(),rightJson){
  return movie30WithLock(async()=>{
   const disk=await movie30ReadDisk();
@@ -129,8 +143,7 @@ async function movie30ResolveConflict(plan,choices,backup){
   }
   if(movie30Payload(state)!==plan.local)return movie30Conflict(after,'復帰保存中の追加編集を保護しました');
   // Keep the existing archive. When full, missing candidates are in the verified file.
-  const db=await openMovie30Db();
-  const marked=await new Promise(resolve=>{try{const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),r=store.get('multitab-conflicts');r.onsuccess=()=>{const record=r.result;if(record){delete record.resolvedJson;store.put({...record,active:false})}};tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false)}catch(_){resolve(false)}});
+  const marked=await movie30CloseConflictArchive();
   if(!marked){setSaveStatus('選択結果は保存済み · 解決記録の確認に失敗しました。再比較してください');return false}
   if(movie30Payload(state)!==plan.local)return movie30Conflict(after,'解決記録中の追加編集を保護しました');
   state=normalizeState(merged);movie30LastSavedJson=json;movie30DiskBase=after;

@@ -124,6 +124,17 @@ function movie30ConflictNotice(entries,durable){
 async function movie30ShowArchivedConflicts(){
  const record=await movie30Record('multitab-conflicts');
  if(record?.entries?.length&&record.active!==false){
+  // This runs under the startup write lock. Only release the stop if the
+  // restored state, both readable stores and every archived candidate agree.
+  if(navigator.locks?.request&&!window.__movie30RecoveryBlocked){
+   const stored=[movie30DiskBase?.local,movie30DiskBase?.db].filter(Boolean);
+   const current=movie30PayloadWithoutPosterChecks(state);
+   const allAgree=stored.length&&[...stored,...record.entries.map(e=>e.json)].every(json=>{
+    const candidate=movie30Candidate(json,'startup conflict');
+    return candidate&&movie30PayloadWithoutPosterChecks(candidate.state)===current;
+   });
+   if(allAgree&&await movie30CloseConflictArchive())return;
+  }
   window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
   setSaveStatus('保存停止 · 退避候補を比較して復帰してください');
   movie30ConflictNotice(record.entries,true);

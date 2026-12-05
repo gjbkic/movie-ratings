@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261205e-poster-conflict';
+    if (build) build.textContent = 'app build 20261205f-save-resume';
 
     try {
       // All saved candidates have been read and raw local records archived.
