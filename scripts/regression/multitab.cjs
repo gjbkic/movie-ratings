@@ -108,6 +108,25 @@ test('MULTITAB: reopening releases a poster-only stop and keeps the archived can
   assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
  }finally{await context.close()}
 });
+test('MULTITAB: large recovery lists are grouped and the warning can scroll on mobile',async()=>{
+ const {context,a,b}=await pair();try{
+  await a.setViewportSize({width:390,height:650});
+  await a.evaluate(()=>{
+   for(const id of state.rankOrder['80'])state.assignments[id]='high';
+  });
+  await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Saved elsewhere';return save()});
+  await conflict(a);
+  await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  const panel=a.locator('.movie30-recovery');
+  await panel.getByRole('button',{name:'候補を比較',exact:true}).click();
+  const group=panel.locator('summary').filter({hasText:'星内区分（'});
+  await group.click();
+  assert.equal(await a.locator('#movie30-tab-conflict').evaluate(el=>{
+   el.scrollTop=el.scrollHeight;
+   return el.clientHeight<window.innerHeight&&el.scrollTop>0;
+  }),true);
+ }finally{await context.close()}
+});
 test('P1: recovery retains distinct histories past the former archive limit',async()=>{
  const {context,a,b}=await pair();try{
   const archived=await a.evaluate(async()=>{

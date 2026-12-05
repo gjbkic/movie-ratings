@@ -202,6 +202,19 @@ async function movie30RecoveryUi(){
   const note=document.createElement('p');note.textContent=plan.diffs.length
    ?'表示された項目だけ選んでください。順位は点数帯ごとに選びます。'
    :'この2候補には、選択が必要な差分がありません。下のボタンで保存を再開できます。';output.append(note);
+  const groups=new Map(),groupLabels={assignments:'星内区分',rankOrder:'同点内の順位',exactScores:'点数',starOverrides:'星評価',letterboxdMeta:'レビュー・鑑賞記録など'};
+  for(const d of plan.diffs){
+   const key=d.path[0];
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(d);
+  }
+  const containers=new Map();
+  for(const [key,items] of groups){
+   if(items.length===1){containers.set(key,output);continue}
+   const section=document.createElement('details'),summary=document.createElement('summary');
+   summary.textContent=(Object.hasOwn(groupLabels,key)?groupLabels[key]:key)+'（'+items.length+'件）';
+   section.append(summary);output.append(section);containers.set(key,section);
+  }
   for(const d of plan.diffs){const row=document.createElement('details'),title=document.createElement('summary');
    const rank=d.path.length===2&&d.path[0]==='rankOrder';
    title.textContent=rank?d.path[1]+'点の並び順':d.path.join(' / ');row.append(title);
@@ -212,7 +225,7 @@ async function movie30RecoveryUi(){
      return (i+1)+'. '+(plan[side].titleOverrides?.[id]?.title||f?.title||id);
     }).join('\n'):null;
     pre.textContent=(side==='left'?'左: ':'右: ')+(titles!=null?'\n'+titles:value===undefined?'（項目なし）':JSON.stringify(value,null,2));row.append(pre)}
-   const select=document.createElement('select');select.setAttribute('aria-label',d.path.join(' / '));for(const [value,text]of [['','選択してください'],['left','左を採用'],['right','右を採用']]){const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o)}select.onchange=()=>choices[d.key]=select.value;row.append(select);output.append(row);
+   const select=document.createElement('select');select.setAttribute('aria-label',d.path.join(' / '));for(const [value,text]of [['','選択してください'],['left','左を採用'],['right','右を採用']]){const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o)}select.onchange=()=>choices[d.key]=select.value;row.append(select);containers.get(d.path[0]).append(row);
   }
   const apply=document.createElement('button');apply.textContent='選択内容を退避・保存して復帰';output.append(apply);
   apply.onclick=async()=>{if(!confirm('選んだ値を保存します。退避JSONを選んだ場合は、復帰後もそのファイルを保管してください。続けますか？'))return;apply.disabled=true;try{const ok=await movie30ResolveConflict(plan,choices,backup);if(!ok){apply.disabled=false;alert('復帰できません。未選択項目と保存表示を確認してください。退避容量が足りない場合は最新の退避JSONを選んでください。')}}catch(e){apply.disabled=false;alert(e.message)}};
