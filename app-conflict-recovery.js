@@ -67,12 +67,15 @@ async function movie30RecoveryPlan(leftJson=movie30UnsavedJson(),rightJson){
   const walk=(a,b,path,ha=true,hb=true)=>{
    if(ha&&hb&&JSON.stringify(a)===JSON.stringify(b))return;
    const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+   const poster=path.length===3&&path[0]==='letterboxdMeta'&&path[2]==='poster84';
+   if(poster&&object(a)&&object(b)){
+    if(movie30Payload({poster:movie30PosterContent(a)})!==movie30Payload({poster:movie30PosterContent(b)})){
+     diffs.push({key:JSON.stringify(path),path,left:a,right:b,hasLeft:ha,hasRight:hb});
+    }
+    return;
+   }
    if(ha&&hb&&object(a)&&object(b)){
-    const samePoster=path.length===3&&path[0]==='letterboxdMeta'&&path[2]==='poster84'&&
-     Number.isFinite(movie30PosterCheckTime(a.checkedAt))&&Number.isFinite(movie30PosterCheckTime(b.checkedAt))&&
-     movie30PayloadWithoutPosterChecks({letterboxdMeta:{poster:{poster84:a}}})===movie30PayloadWithoutPosterChecks({letterboxdMeta:{poster:{poster84:b}}});
     for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
-     if(samePoster&&key==='checkedAt')continue;
      walk(a[key],b[key],[...path,key],Object.hasOwn(a,key),Object.hasOwn(b,key));
     }
    }else diffs.push({key:JSON.stringify(path),path,left:a,right:b,hasLeft:ha,hasRight:hb});
@@ -183,7 +186,9 @@ async function movie30RecoveryUi(){
  compare.onclick=async()=>{output.replaceChildren();try{
   const plan=await movie30RecoveryPlan(candidates[selects[0].value].json,candidates[selects[1].value].json);if(!plan)return;
   const choices={};
-  const note=document.createElement('p');note.textContent='配列（順位・作品一覧など）は全体を選択します。異なる全項目を明示的に選んでください。選ばなかった値も退避JSONに残ります。';output.append(note);
+  const note=document.createElement('p');note.textContent=plan.diffs.length
+   ?'表示された項目だけ選んでください。順位は点数帯ごとに選びます。'
+   :'この2候補には、選択が必要な差分がありません。下のボタンで保存を再開できます。';output.append(note);
   for(const d of plan.diffs){const row=document.createElement('details'),title=document.createElement('summary');
    const rank=d.path.length===2&&d.path[0]==='rankOrder';
    title.textContent=rank?d.path[1]+'点の並び順':d.path.join(' / ');row.append(title);
