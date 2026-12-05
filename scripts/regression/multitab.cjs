@@ -466,7 +466,7 @@ test('P1: pre-recovery archive failure preserves both stores and the local revie
  const {context,a,b}=await pair();try{
   await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='A'});await b.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='B';return save()});await conflict(a);
   const before=await disk(b);await a.evaluate(async()=>{state.letterboxdMeta['fixture-0012'].note='A newer unarchived edit';window.testPlan=await movie30RecoveryPlan();const original=IDBDatabase.prototype.transaction;IDBDatabase.prototype.transaction=function(...args){if(args[1]==='readwrite')throw Error('quota');return original.apply(this,args)}});
-  assert.equal(await a.evaluate(()=>movie30ResolveConflict(testPlan,Object.fromEntries(testPlan.diffs.map(d=>[d.key,'left'])))),false);assert.deepEqual(await disk(b),before);assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A newer unarchived edit');
+  assert.equal(await a.evaluate(()=>movie30ResolveConflict(testPlan,Object.fromEntries(testPlan.diffs.map(d=>[d.key,'right'])))),false);assert.deepEqual(await disk(b),before);assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'A newer unarchived edit');
  }finally{await context.close()}
 });
 test('P1: recovery UI requires explicit review choice and persists it',async()=>{
