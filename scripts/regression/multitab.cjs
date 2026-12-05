@@ -108,6 +108,30 @@ test('MULTITAB: reopening releases a poster-only stop and keeps the archived can
   assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
  }finally{await context.close()}
 });
+for(const divergent of [false,true])test('MULTITAB: a receipt identifies the previous local copy'+(divergent?' but protects a third edit':''),async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  assert.equal(await a.evaluate(async divergent=>{
+   const old=localStorage.getItem(STORAGE_KEY);
+   const set=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(key===STORAGE_KEY)throw new DOMException('Full','QuotaExceededError');
+    return set.call(this,key,value);
+   };
+   state.letterboxdMeta['fixture-0012'].note='Committed on IndexedDB';
+   try{if(!await save())return false}finally{Storage.prototype.setItem=set}
+   const alternate=JSON.parse(old);
+   if(divergent)alternate.letterboxdMeta['fixture-0013'].note='A third edit';
+   const entries=[{source:'localStorage',json:old},{source:'indexedDB',json:(await movie30ReadDisk()).db}];
+   if(divergent){movie30SealState(alternate);entries.push({source:'local-tab',json:JSON.stringify(alternate)})}
+   return movie30ArchiveConflictEntries(entries);
+  },divergent),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Committed on IndexedDB');
+  assert.equal(await a.evaluate(()=>!!window.__movie30TabConflict),divergent);
+  assert.equal(await a.evaluate(async()=>(await movie30Record('multitab-conflicts')).entries.length),divergent?3:2);
+ }finally{await context.close()}
+});
 test('MULTITAB: large recovery lists are grouped and the warning can scroll on mobile',async()=>{
  const {context,a,b}=await pair();try{
   await a.setViewportSize({width:390,height:650});
