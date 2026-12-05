@@ -461,6 +461,7 @@ function save(touch=true,historyAction=null){
  if(window.__movie30TabConflict)return window.__movie30PendingSave=movie30WithLock(async()=>{
   const disk=await movie30ReadDisk();
   if(await movie30AcceptResolvedSave(disk))return true;
+  if(!touch&&movie30ArchivedDraft===movie30PayloadWithoutPosterChecks(state))return false;
   return movie30Conflict(disk,'停止後の編集があります');
  });
  if(window.__movie30BulkBoot||window.__movie30RecoveryBlocked)return;
