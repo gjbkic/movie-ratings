@@ -10,9 +10,19 @@
   };
   if(status)new MutationObserver(updateDetail).observe(status,{childList:true,characterData:true,subtree:true});
   const previous=movie30StorageWarning;
-  movie30StorageWarning=function(failed,fallback,historyOnly){
+  let checkingStartup=true,pendingWarning=null,deadline;
+  const finishStartup=()=>{
+    checkingStartup=false;
+    clearTimeout(deadline);
+    const pending=pendingWarning;pendingWarning=null;
+    if(pending)renderWarning(...pending);
+  };
+  document.addEventListener('pointerdown',finishStartup,{capture:true,once:true});
+  document.addEventListener('keydown',finishStartup,{capture:true,once:true});
+  function renderWarning(failed,fallback,historyOnly){
     const result=previous.call(this,failed,fallback,historyOnly);
     const panel=document.getElementById('movie30-storage-warning');
+    panel?.setAttribute('role','alert');
     if(failed&&panel){
       const detail=document.createElement('div');
       detail.id='movie30-save-failure-detail';
@@ -24,6 +34,26 @@
       panel.append(retry);
     }
     return result;
+  }
+  movie30StorageWarning=function(failed,fallback,historyOnly){
+    const actionable=window.__movie30RecoveryBlocked||!navigator.locks?.request||
+      (window.__movie30DbReadUncertain&&!window.__movie30DbReadRetryable)||
+      document.getElementById('movie30-tab-conflict');
+    if(checkingStartup&&failed&&!historyOnly&&!actionable){
+      if(!pendingWarning){
+        deadline=setTimeout(finishStartup,4000);
+        previous.call(this,false,false);
+        const panel=document.getElementById('movie30-storage-warning');
+        panel.setAttribute('role','status');
+        panel.textContent='保存状態を確認中…';
+        panel.hidden=false;
+      }
+      pendingWarning=[failed,fallback,historyOnly];
+      return;
+    }
+    pendingWarning=null;
+    finishStartup();
+    return renderWarning(failed,fallback,historyOnly);
   };
   if(window.__movie30SaveFailed)movie30StorageWarning(true,false);
 })();

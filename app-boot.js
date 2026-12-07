@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261207e-closed-conflict';
+    if (build) build.textContent = 'app build 20261207f-save-status';
 
     try {
       // All saved candidates have been read and raw local records archived.

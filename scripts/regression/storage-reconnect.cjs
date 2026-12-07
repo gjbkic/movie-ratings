@@ -1,6 +1,37 @@
 'use strict';
 const {test}=require('node:test');
 const {launch,origin,ready,assert,snapshot}=require('./harness.cjs');
+test('startup save checks show pending status and only escalate a persistent error',async()=>{
+ const browser=await launch();try{
+  for(const mode of ['recovers','persists','blocked','interaction']){
+   const page=await browser.newPage();
+   await page.route('**/app-boot.js?*',route=>route.fulfill({
+    contentType:'text/javascript',
+    body:`if(${mode==='blocked'})window.__movie30RecoveryBlocked=true;
+     setSaveStatus('保存失敗 · fixture startup check');
+     movie30StorageWarning(true,false);`
+   }));
+   await page.goto(origin);
+   const warning=page.locator('#movie30-storage-warning'),retry=page.locator('#movie30-save-retry');
+   if(mode!=='blocked'){
+    assert.equal(await warning.getAttribute('role'),'status');
+    assert.equal(await warning.textContent(),'保存状態を確認中…');
+    assert.equal(await retry.count(),0);
+   }
+   if(mode==='recovers'){
+    await page.evaluate(()=>movie30StorageWarning(false,false));
+    assert.equal(await warning.isVisible(),false);
+    await page.evaluate(()=>movie30StorageWarning(true,false));
+   }
+   if(mode==='interaction')await page.keyboard.press('Tab');
+   await retry.waitFor({timeout:mode==='persists'?6000:1000});
+   assert.equal(await warning.getAttribute('role'),'alert');
+   assert.match(await warning.textContent(),/保存できません/);
+   assert.match(await page.locator('#movie30-save-failure-detail').textContent(),/fixture startup check/);
+   await page.close();
+  }
+ }finally{await browser.close()}
+});
 test('inactive IndexedDB transaction retries before saving and on reopening',async()=>{
  const browser=await launch();try{
   const page=await browser.newPage();await page.goto(origin);await ready(page);
