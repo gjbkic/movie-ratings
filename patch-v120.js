@@ -1427,7 +1427,51 @@ function rrChooseTriad(r,mode=r.mode){
  }
  return [ids[0],ids[Math.floor(n/2)],ids[n-1]];
 }
-function rrFilmCard(id,m){
+const rrStarOptions=[
+ ['', '★判定'],['upper','★4以上'],['below','★4未満'],
+ ['5','★5'],['4.5','★4.5'],['4','★4'],['3.5','★3.5'],['3','★3'],['2.5','★2.5']
+];
+const rrStarRanges={below:[0,3.5],upper:[4,5],2.5:[2.5,2.5],3:[3,3],3.5:[3.5,3.5],4:[4,4],4.5:[4.5,4.5],5:[5,5]};
+function rrStarSelect(r,id){
+ const value=r.starJudgments?.[id];
+ return '<select class="rr-star-select" data-rr-star="'+encodeURIComponent(id)+'" aria-label="'+
+   esc(displayTitle(filmById(id))+'の新ランキングの星判定')+'">'+
+   rrStarOptions.map(([key,label])=>'<option value="'+key+'"'+(key===(value||'')?' selected':'')+'>'+label+
+    (!key&&value?'を保留':'')+'</option>').join('')+'</select>';
+}
+function rrStarConflicts(r,m){
+ const marked=new Map(m.ids.filter(id=>Object.hasOwn(rrStarRanges,r.starJudgments?.[id])).map(id=>[id,rrStarRanges[r.starJudgments[id]]]));
+ if(marked.size<2)return [];
+ const seen=new Set(),conflicts=[];
+ for(let i=r.events.length-1;i>=0;i--){
+  const event=r.events[i];
+  if(event.ambiguous||!Array.isArray(event.groups))continue;
+  event.groups.forEach((group,g)=>(group||[]).filter(id=>marked.has(id)).forEach(better=>{
+   for(let h=g;h<event.groups.length;h++)for(const worse of event.groups[h]||[]){
+    if(better===worse||!marked.has(worse))continue;
+    const key=rrPairKey(better,worse);
+    if(seen.has(key))continue;
+    seen.add(key);
+    if(g<h&&marked.get(better)[1]<marked.get(worse)[0])conflicts.push({better,worse});
+   }
+  }));
+ }
+ return conflicts;
+}
+function rrStarBoundaryTriad(r,m){
+ const cutoff=m.ids.filter(id=>Number(filmStar(filmById(id)))>=4).length;
+ if(!cutoff||cutoff>=m.ids.length)return [];
+ const bounds=rrRankWidths(m),pos=new Map(m.order.map((id,i)=>[id,i+1]));
+ const unfinished=m.order.filter(id=>!r.starJudgments?.[id]);
+ const crosses=id=>bounds[id]&&bounds[id].best<=cutoff&&bounds[id].worst>cutoff;
+ const wide=id=>crosses(id)&&bounds[id].worst-bounds[id].best>=25;
+ const priority=id=>wide(id)?0:crosses(id)?1:2;
+ unfinished.sort((a,b)=>priority(a)-priority(b)||Math.abs(pos.get(a)-cutoff)-Math.abs(pos.get(b)-cutoff));
+ if(!unfinished.length)return [];
+ const near=m.order.slice().sort((a,b)=>Math.abs(pos.get(a)-cutoff)-Math.abs(pos.get(b)-cutoff));
+ return [...new Set([...unfinished.slice(0,3),...near])].slice(0,3);
+}
+function rrFilmCard(id,m,r){
  const f=filmById(id);if(!f)return '';
  const path=rrPosterMeta(f)?.path;
  const size=rrPosterSize();
@@ -1443,7 +1487,7 @@ function rrFilmCard(id,m){
    '<span class="rr-fast-title">'+rrTitleHtml(id,true)+'</span>'+
    '<span class="rr-fast-year">'+(f.year||'')+'</span></button>'+
    '<details class="rr-fast-rank"><summary aria-label="'+esc(displayTitle(f))+'の現在の順位">順位を見る</summary>'+
-   '<div class="rr-fast-rank-value">'+ranking+'</div></details></div>';
+   '<div class="rr-fast-rank-value">'+ranking+'</div></details>'+rrStarSelect(r,id)+'</div>';
 }
 function rrGroups(){
   if(rrOrder.length!==3)return [];
@@ -1651,7 +1695,11 @@ function rrDeleteEvent(id){
 }
 function rrNew(){
   if(!confirm("新ランキングの比較履歴だけを消してやり直しますか？\n旧ランキング・星・点数・レビューは変更しません。"))return;
-  rrCycleUndoToTriad=false;rrRankSelectedId=null;state.rerankV2=rrNewSession();save();
+  rrCycleUndoToTriad=false;rrRankSelectedId=null;
+  const stars=state.rerankV2?.starJudgments;
+  state.rerankV2=rrNewSession();
+  if(stars)state.rerankV2.starJudgments=stars;
+  save();
   rrSetTriad(rrChooseTriad(state.rerankV2,"local"));rrRender();
 }
 function rrHistoryHtml(r){
@@ -1758,7 +1806,7 @@ function rrRankWorkbenchHtml(r,m,id){
   (poster?'<img src="'+esc(poster)+'" alt="" loading="lazy">':'<span class="rr-rank-work-placeholder"></span>')+
   '<div><strong>'+rrTitleHtml(id)+'</strong><small>'+(rank===null?'未比較・順位未定':rank+'位（暫定）')+
   (film?.year?' · '+esc(String(film.year)):'')+'</small>'+
-  '</div></div>'+
+  rrStarSelect(r,id)+'</div></div>'+
   '<p class="rr-muted">各相手について、上記の選択作品が上か下かをタップすると、'+
   '最新の直接判断として保存します。同じ相手は選び直すと以前の回答を置き換えます。直前なら取り消せます。</p>'+
   (undo?'<button type="button" id="rrRankUndoPair">↶ 最後の比較を取り消す</button>':'')+
@@ -2034,6 +2082,7 @@ function rrRender(){
  }
  const nSeen=[...m.stats.counts.values()].filter(n=>n>0).length,showLogs=rrLogOpen;
  const progress=rrProgress(r,m);
+ const starConflicts=rrStarConflicts(r,m);
  // Preserve loaded images when a film appears in consecutive comparisons.
  const reusable=new Map();
  if(!showLogs){
@@ -2065,7 +2114,12 @@ function rrRender(){
       '<div class="rr-muted">直接勝敗を優先・途中を再比較 · 循環で保留 '+(m.replay?.held?.length||0)+'組</div>'+
       rrRankFiltersHtml(m)+(rrRankSelectedId?rrRankWorkbenchHtml(r,m,rrRankSelectedId):'')+'<div id="rrRankResults">'+rrPreviewHtml(r,m)+'</div>'+'</div>':
      rrLogTab==='conflicts'?
-     '<div class="rr-drawer-inner">'+rrConflictsHtml(r,m)+'</div>':
+     '<div class="rr-drawer-inner">'+
+      (starConflicts.length?'<section class="rr-status-card"><h3>星判定と直接比較の食い違い</h3>'+
+       starConflicts.map(({better,worse})=>'<div class="rr-hrow">'+rrTitleHtml(better)+' ＞ '+rrTitleHtml(worse)+
+        '<small>直接比較の順番 · ← '+rrStarOptions.find(([key])=>key===r.starJudgments[better])[1]+' / → '+
+        rrStarOptions.find(([key])=>key===r.starJudgments[worse])[1]+'</small></div>').join('')+'</section>':'')+
+      rrConflictsHtml(r,m)+'</div>':
      rrLogTab==='progress'?rrProgressDetail(progress,r):
      '<div class="rr-drawer-inner rr-settings"><h3>次に表示する組み合わせ</h3>'+
       '<div class="rr-mode">'+
@@ -2077,6 +2131,9 @@ function rrRender(){
    '</div>':
    activeCycle&&!rrCycleUndoToTriad?rrCycleReviewHtml(r,m,activeCycle):
    '<div class="rr-fast-stage">'+
+    '<div class="rr-star-controls"><button id="rrStarBoundary" type="button">★4の境目を比較</button>'+
+    (starConflicts.length?'<button id="rrStarConflicts" type="button">星判定の食い違い '+starConflicts.length+'組</button>':'')+'</div>'+
+    '<p class="rr-muted" id="rrStarBoundaryStatus" role="status"></p>'+
     (pending.length?'<button id="rrOpenPending" class="rr-pending-banner">要確認の過去判断 '+pending.length+'組 · 1組ずつ確認</button>':'')+
     '<div class="rr-fast-progress"><span>比較 <strong>'+r.events.length+'</strong> 回</span>'+
      '<span>比較済み <strong>'+nSeen+'</strong> / '+m.ids.length+' 本</span></div>'+ 
@@ -2087,7 +2144,7 @@ function rrRender(){
   rrScopeLabel(rrTriad)})())+'</div>'+
     '<div class="rr-fast-instruction" id="rrPickInstruction">好きな順にポスターをタップ</div>'+
     '<div class="rr-fast-sub" id="rrPickSub">1位 → 2位の2タップで次へ</div>'+
-    '<div class="rr-fast-grid">'+rrTriad.map(id=>rrFilmCard(id,m)).join('')+'</div>'+
+    '<div class="rr-fast-grid">'+rrTriad.map(id=>rrFilmCard(id,m,r)).join('')+'</div>'+
     '<div class="rr-fast-caption">作品名で詳細。ポスターをタップで順位を選択（長押しでも詳細）。</div>'+
    '</div>'+
    '<div class="rr-fast-bottom">'+
@@ -2112,6 +2169,24 @@ function rrRender(){
  bind('#rrOpenSettings',()=>{rrLogOpen=true;rrLogTab='settings';rrRender()});
  bind('#rrOpenProgress',()=>{rrLogTab='progress';rrLogOpen=true;rrRender()});
  bind('#rrOpenPending',()=>{rrLogTab='conflicts';rrLogOpen=true;rrRender()});
+ bind('#rrStarConflicts',()=>{rrLogTab='conflicts';rrLogOpen=true;rrRender()});
+ bind('#rrStarBoundary',()=>{
+  const status=root.querySelector('#rrStarBoundaryStatus');
+  if(rrPicks.length){status.textContent='この比較を終えると、境目の作品に切り替えられます。';return;}
+  const ids=rrStarBoundaryTriad(r,m);
+  if(ids.length!==3){status.textContent='境目の比較候補はありません。';return;}
+  rrReviewPairs=null;rrHeldReviewFlow=false;rrSetTriad(ids);rrRender();
+  root.querySelector('#rrStarBoundaryStatus').textContent='現行の★4以上の本数を目安に、境目で未判定の作品を優先しています。';
+ });
+ root.querySelectorAll('[data-rr-star]').forEach(select=>select.onchange=()=>{
+  const id=decodeURIComponent(select.dataset.rrStar);
+  const value=select.value;
+  if(value&&!Object.hasOwn(rrStarRanges,value))return;
+  r.starJudgments={...r.starJudgments};
+  if(value)r.starJudgments[id]=value;
+  else delete r.starJudgments[id];
+  save();rrRender();
+ });
  root.querySelectorAll('[data-rr-logtab]').forEach(btn=>btn.onclick=()=>{
   rrLogOpen=true;rrLogTab=btn.dataset.rrLogtab;rrTiePartner=false;
   rrRender();
@@ -2331,6 +2406,9 @@ body.rr-immersive-on #page-rerank{position:fixed!important;inset:0!important;dis
 .rr-fast-rank{margin-top:4px;color:#b8cbe3;font-size:12px;text-align:center}
 .rr-fast-rank summary{min-height:44px;align-content:center;cursor:pointer;touch-action:manipulation}
 .rr-fast-rank-value{padding:4px 2px 8px;color:#f5f8ff;font-weight:700}
+.rr-star-select{max-width:100%;width:100%;min-height:38px;padding:5px;border:1px solid #39516e;border-radius:8px;background:#132238;color:#e8f0fa;font-size:16px}
+.rr-star-controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px}.rr-star-controls button{min-height:40px}
+#rrStarBoundaryStatus:empty{display:none}
 .rr-fast-card{display:flex;flex-direction:column;text-align:left;min-width:0;width:100%;padding:0 0 11px;overflow:hidden;background:#142034;border:2px solid #3a4e69;color:#f5f8ff;border-radius:12px;cursor:pointer;appearance:none;-webkit-appearance:none;touch-action:manipulation;transition:transform .09s,border-color .09s,background .09s}
 .rr-fast-card:active{transform:scale(.974)}
 .rr-fast-card.rr-picked-first{border-color:#f7d16a;background:#293049;box-shadow:0 0 0 2px rgba(247,209,106,.25)}
