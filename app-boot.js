@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261207f-save-status';
+    if (build) build.textContent = 'app build 20261207g-star-boundary';
 
     try {
       // All saved candidates have been read and raw local records archived.

@@ -6882,14 +6882,17 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
     if(!silent)setLbStatus('Letterboxdを確認中…');
     try{
       const xml=await fetchLbRss(username),items=parseLbRss(xml);
-      let added=0,updated=0,pending=0,skipped=0;const seen=new Set();
+      let added=0,updated=0,pending=0,skipped=0,titlesUpdated=0;const seen=new Set();
       for(const raw of items){
         const sig=(raw.tmdbId||normKey(raw.title)+raw.year);if(seen.has(sig))continue;seen.add(sig);
         const rating=parseFloat(raw.rating),hasRating=Number.isFinite(rating)&&rating>=0.5;
         let existing=findExistingFilm(raw);
         if(existing){
           if(hasRating&&filmStar(existing)!==rating){state.starOverrides[existing.id]=rating;updated++;}
-          if(raw.tmdbId&&!titleInfo(existing).tmdbId)state.titleOverrides[existing.id]={...(state.titleOverrides[existing.id]||{}),tmdbId:Number(raw.tmdbId)};
+          if(raw.tmdbId&&!titleInfo(existing).tmdbId){
+            state.titleOverrides[existing.id]={...(state.titleOverrides[existing.id]||{}),tmdbId:Number(raw.tmdbId)};
+            titlesUpdated++;
+          }
           continue;
         }
         let meta=await enrichFromTmdb({...raw,tmdbId:raw.tmdbId?Number(raw.tmdbId):null,englishTitle:raw.title});
@@ -6897,7 +6900,7 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
         if(isRecentUnrated(raw)){addPendingLetterboxd(meta);pending++;}
         else skipped++;
       }
-      save();render();
+      if(added||pending||updated||titlesUpdated){save();render();}
       const bits=[`新規 ${added}本`];if(pending)bits.push(`★未取得 ${pending}本を未採点へ`);if(updated)bits.push(`★更新 ${updated}本`);if(skipped)bits.push(`古い未評価 ${skipped}件は保留`);
       setLbStatus('同期完了：'+bits.join('／'),'ok');
       return true;
@@ -9461,7 +9464,8 @@ function posterCheckedRecently84(f,poster){
 }
 function cachePoster84(f,poster){
   const current=filmById(f.id);
-  if(!current||poster.checkedIdentity84!==posterIdentity84(current))return;
+  if(!current||poster.checkedIdentity84!==posterIdentity84(current)||
+     window.__movie30RecoveryBlocked||window.__movie30TabConflict)return;
   state.letterboxdMeta=state.letterboxdMeta||{};
   const m=state.letterboxdMeta[f.id]=state.letterboxdMeta[f.id]||{};
   if(m.poster84){
@@ -9473,7 +9477,10 @@ function cachePoster84(f,poster){
   posterLookup84.delete(f.id);
   m.poster84=poster;
   if(savePosterTimer84)clearTimeout(savePosterTimer84);
-  savePosterTimer84=setTimeout(()=>{savePosterTimer84=0;save();},4000);
+  savePosterTimer84=setTimeout(()=>{
+    savePosterTimer84=0;
+    if(!window.__movie30RecoveryBlocked&&!window.__movie30TabConflict)save(false);
+  },4000);
 }
 async function loadPoster84(f,force=false){
   if(!f)return null;

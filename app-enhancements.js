@@ -461,16 +461,17 @@ function applyCatalog(data){
  if(!data||data.schema!==1||!data.films||typeof data.films!=='object')throw Error('メタデータ形式が不正です');
  catalog=data.films;
  state.letterboxdMeta=state.letterboxdMeta||{};
- let directors=0,posters=0,recognized=0;
+ let directors=0,posters=0,recognized=0,changed=false;
+ const currentMetadata=m=>JSON.stringify([m.crew84,m.crew84Failure,m.crew85Failure,m.crew87Failure,m.poster84]);
  for(const f of allFilms()){
   const r=catalog[f.id];if(!r)continue;
   recognized++;
-  const m=state.letterboxdMeta[f.id]=state.letterboxdMeta[f.id]||{};
+  const m=state.letterboxdMeta[f.id]||{},before=currentMetadata(m);
   if((r.directors?.length||0)+(r.creators?.length||0)>0){
    directors++;
    // Explicit user edits take precedence; remote fetched credits go into automatic field only.
    m.crew84={directors:r.directors||[],creators:r.creators||[],
-    source:'tmdb-github',fetchedAt:data.updatedAt||new Date().toISOString()};
+    source:'tmdb-github',fetchedAt:data.updatedAt||''};
    delete m.crew84Failure;delete m.crew85Failure;delete m.crew87Failure;
   }
   // Remove previously cached covers that belonged to incorrectly matched TMDb entries.
@@ -492,10 +493,13 @@ function applyCatalog(data){
     m.poster84.path=r.posterPath;m.poster84.checkedAt=data.updatedAt;
    }
   }
+  if(currentMetadata(m)!==before){state.letterboxdMeta[f.id]=m;changed=true;}
  }
  // Does not change scores, ranks, reviews, or the updatedAt used by GitHub state sync.
- save(false);
- try{render()}catch(err){console.warn('Movie metadata render failed',err)}
+ if(changed){
+  save(false);
+  try{render()}catch(err){console.warn('Movie metadata render failed',err)}
+ }
  // Update already-mounted poster images, including missing Wildlife thumbnails.
  for(const img of document.querySelectorAll('img.movie30-poster84[data-poster-id]')){
   const r=catalog[img.dataset.posterId];

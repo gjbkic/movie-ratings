@@ -20,11 +20,11 @@ const {launch,origin,ready,snapshot,reload,assert}=require('./harness.cjs');
    save=function(...args){saves++;return originalSave.apply(this,args)};
    render=function(...args){renders++;return originalRender.apply(this,args)};
    try{
-    const ok=await syncLetterboxd(false);
-    return {ok,saves,renders,same:JSON.stringify(state)===before};
+    const manual=await syncLetterboxd(false),automatic=await syncLetterboxd(true);
+    return {manual,automatic,saves,renders,same:JSON.stringify(state)===before};
    }finally{save=originalSave;render=originalRender;}
   });
-  assert.deepEqual(noChange,{ok:true,saves:0,renders:0,same:true});
+  assert.deepEqual(noChange,{manual:true,automatic:true,saves:0,renders:0,same:true});
   console.log('PASS an unchanged RSS response does not save or redraw the catalog');
   feed=rss.replaceAll('Fixture Film 12','Synthetic New Diary Film').replaceAll('synthetic-film','synthetic-new-diary-film');
   await page.locator('#topLbSyncV73').click();
