@@ -7,6 +7,10 @@ const assert=require('node:assert/strict');
   const errors=[];
   page.on('pageerror',e=>errors.push(String(e)));
   await page.addInitScript(()=>{localStorage.setItem('movie30_tmdb_credential','test-key-not-secret')});
+  await page.route('https://image.tmdb.org/**/mock-image.jpg',route=>route.fulfill({
+    contentType:'image/svg+xml',
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30"><rect width="20" height="30" fill="red"/></svg>'
+  }));
   await page.route('https://api.themoviedb.org/3/**',async route=>{
     const url=new URL(route.request().url()),p=url.pathname,lang=url.searchParams.get('language')||'';
     const movie={id:995001,media_type:'movie',title:'CIUnique Movie 2026',original_title:'CIUnique Movie 2026',release_date:'2026-04-02',poster_path:'/mock-image.jpg',overview:'Automated movie test.',genres:[{id:18,name:'Drama'}]};
