@@ -21,8 +21,16 @@ let browser;
  await page.locator('[data-rr-pick]').nth(1).locator('.rr-fast-poster').click();
  await page.waitForFunction(()=>document.getElementById('gptSyncStatus').textContent.includes('同期しました'),{},{timeout:20000});
  assert(writes.length,'A new comparison triggers automatic sync without an old ranking edit');
+ const star=page.locator('[data-rr-star]').first();
+ const starId=decodeURIComponent(await star.getAttribute('data-rr-star'));
+ const starSync=page.waitForResponse(response=>response.url().includes('/contents/live-state.json')&&
+  response.request().method()==='PUT'&&response.ok(),{timeout:20000});
+ await star.selectOption('upper');
+ await starSync;
+ await page.waitForFunction(()=>document.getElementById('gptSyncStatus').textContent.includes('同期しました'),{},{timeout:20000});
  const local=await page.evaluate(()=>JSON.parse(JSON.stringify(window.__movie30RerankSnapshot()))),sent=writes.at(-1);
  assert.deepEqual(sent.state.rerankV2.events,local.rerankV2.events,'Full comparison history is sent');
+ assert.deepEqual(sent.state.rerankV2.starJudgments,{[starId]:'upper'},'Star judgments sync with new rankings');
  assert.deepEqual(sent.newRanking.rerankV2,sent.state.rerankV2);
  assert.deepEqual(sent.newRanking.films,local.films,'Synced provisional order matches the displayed model');
  assert(sent.newRanking.films.some(f=>f.rank===null),'Uncompared films keep unknown ranks');

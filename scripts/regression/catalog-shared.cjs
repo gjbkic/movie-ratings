@@ -33,6 +33,12 @@ test('shared fictional catalog still drives credits, poster, search, actor filte
    return {cast:cast.cast[0].name,filter,search:match(f,'Test Director Alias'),poster:state.letterboxdMeta[f.id].poster84.path,crew:state.letterboxdMeta[f.id].crew84.directors,before,after:JSON.stringify({score:state.exactScores[f.id],ranks:state.rankOrder,note:state.letterboxdMeta[f.id].note,watch:state.letterboxdMeta[f.id].watchHistory})};
   });
   assert.equal(out.cast,'Fictional Actor');assert.equal(out.filter,true);assert.equal(out.search,true);assert.equal(out.poster,'/fictional.jpg');assert.deepEqual(out.crew,['Fictional Director']);assert.equal(out.before,out.after);
+  const writes=await page.evaluate(async()=>{
+   const originalSave=save;let calls=0;
+   save=(...args)=>{calls++;return originalSave(...args);};
+   try{await window.__movie30CloudCredits88.reload();return calls;}finally{save=originalSave;}
+  });
+  assert.equal(writes,0,'An unchanged background catalog must not attempt another save');
  }finally{await browser.close()}
 });
 test('failed catalog does not poison manual retry or change stored ratings',async()=>{
