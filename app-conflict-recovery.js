@@ -278,6 +278,68 @@ async function movie30ResolveConflict(plan,choices,backup){
   render();setSaveStatus('競合を解決して保存確認済み · 再読み込みで確認できます');return true;
  });
 }
+function movie30ConflictDiagnosticControl(reason,durable){
+ const wrap=document.createElement('details');
+ const trigger=document.createElement('summary');trigger.textContent='診断コードを表示';
+ const status=document.createElement('p');status.setAttribute('role','status');
+ const output=document.createElement('textarea');output.rows=5;output.readOnly=true;output.hidden=true;
+ output.setAttribute('aria-label','保存停止の診断コード');
+ output.style.width='100%';
+ const copy=document.createElement('button');copy.textContent='診断コードをコピー';copy.hidden=true;
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(output.value);status.textContent='コピーしました。'}
+  catch(_){output.focus();output.select();status.textContent='選択した診断コードをコピーしてください。'}
+ };
+ wrap.append(trigger,status,output,copy);
+ wrap.ontoggle=async()=>{
+  if(!wrap.open||output.value)return;
+  status.textContent='保存記録を読み取り中…';
+  try{
+   output.value=JSON.stringify(await movie30BuildConflictDiagnostic(reason,durable));
+   output.hidden=copy.hidden=false;
+   status.textContent='作品名・レビュー本文・トークンを含みません。';
+  }catch(_){status.textContent='診断コードを作れませんでした。保存記録の読み取りに失敗しました。'}
+ };
+ return wrap;
+}
+async function movie30BuildConflictDiagnostic(reason,durable){
+ const read=task=>Promise.resolve().then(task).then(value=>({value}),error=>({error:error instanceof DOMException?error.name:'ReadError'}));
+ const [local,db,previous,archive,receipt,resolution]=await Promise.all([
+  read(()=>localStorage.getItem(STORAGE_KEY)),
+  read(()=>movie30ReadDbRecord('current')),
+  read(()=>movie30ReadDbRecord('previous')),
+  read(movie30ReadConflictArchive),
+  read(()=>movie30ReadDbRecord('multitab-commit')),
+  read(()=>movie30ReadDbRecord('multitab-resolution'))
+ ]);
+ const current=movie30PayloadWithoutPosterChecks(state);
+ const fields=['customFilms','exactScores','starOverrides','rankOrder','letterboxdMeta','rerankV2','rankRecovery','assignments','genreOverrides','titleOverrides'];
+ const baseline=JSON.parse(current);
+ const marker=resolution.value;
+ const known=new Set([marker?.accepted,...(marker?.alternatives||[])].filter(Boolean));
+ const describe=async json=>{
+  if(!json)return null;
+  const c=movie30Candidate(json,'diagnostic');
+  if(!c)return {valid:false,chars:json.length};
+  const contents=movie30PayloadWithoutPosterChecks(c.state),other=JSON.parse(contents);
+  const differences=Object.keys({...baseline,...other}).filter(k=>JSON.stringify(baseline[k])!==JSON.stringify(other[k]));
+  return {at:c.stamp,chars:json.length,sealed:!!c.state.storageIntegrity,
+   current:contents===current,changed:fields.filter(f=>differences.includes(f)),
+   other:differences.filter(f=>!fields.includes(f)).length,
+   resolved:known.size>0&&!!crypto.subtle&&known.has(await movie30ConflictContentHash(contents))};
+ };
+ const active=movie30ActiveConflictEntries(archive.value||{});
+ const localJson=local.value,dbJson=db.value?.json,commit=receipt.value;
+ return {version:1,reason,durable,build:document.getElementById('movie30BuildV29')?.textContent,
+  locks:!!navigator.locks?.request,standalone:!!navigator.standalone||matchMedia('(display-mode: standalone)').matches,
+  state:{at:Number(state.updatedAt)||0,films:state.customFilms.length},
+  local:local.error||await describe(localJson),db:db.error||await describe(dbJson),
+  previous:previous.error||await describe(previous.value?.json),
+  receipt:receipt.error||(commit?{matchesDb:commit.json===dbJson,matchesLocal:commit.local===localJson,olderLocal:commit.localIsAncestor===true,afterRecovery:!!commit.resolution}:null),
+  resolution:resolution.error||(marker?{at:marker.stamp,accepted:!!marker.accepted,alternatives:known.size}:null),
+  archive:archive.error||{total:archive.value?.entries?.length||0,active:active.length,
+   candidates:await Promise.all(active.slice(0,12).map(e=>describe(e.json)))}};
+}
 function movie30KeepDisplayedControl(getBackup=()=>null){
  const wrap=document.createElement('div');wrap.className='movie30-keep-displayed';
  const keep=document.createElement('button');keep.textContent='現在表示中のデータで保存を再開';
