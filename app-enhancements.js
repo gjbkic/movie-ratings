@@ -534,6 +534,7 @@ const marker=document.getElementById('movie30BuildV29');if(marker)marker.textCon
 'use strict';
 const filmId='custom-1791664055006-96rv';
 const cover='https://www.sonymusic.co.jp/Music/Info/utadahikaru/en/music/img/dvd/img_music_dvd_14.jpg';
+window.__movie30OfficialCover=id=>id===filmId?cover:'';
 let pending=false;
 function refresh(){
   for(const img of document.querySelectorAll('img.movie30-poster84[data-poster-id]')){
@@ -571,8 +572,6 @@ window.__movie30WildLife89={refresh,source:'official-artist-cover'};
 'use strict';
 // v90: Search results reuse posters in every view; details open a full-screen cover viewer.
 const VERSION='20261012a';
-const WILD='custom-1791664055006-96rv';
-const WILD_COVER='https://www.sonymusic.co.jp/Music/Info/utadahikaru/en/music/img/dvd/img_music_dvd_14.jpg';
 const css=document.createElement('style');css.id='movie30-search-posters-lightbox90';
 css.textContent=[
 '.movie90-result-with-art{position:relative!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:76px!important;box-sizing:border-box!important;overflow:hidden!important}',
@@ -599,15 +598,12 @@ css.textContent=[
 ].join('\n');
 document.head.appendChild(css);
 
-function posterFor(id,size='w342'){
- const film=filmById(id),m=state.letterboxdMeta?.[id]||{};
- if(id===WILD)return WILD_COVER;
- const path=m.poster84?.path;
- if(typeof path==='string'&&/^\/[a-zA-Z0-9_\-./]+\.(?:jpe?g|png|webp)$/i.test(path)&&!path.includes('..')){
-  return 'https://image.tmdb.org/t/p/'+size+path;
- }
- return '';
+function posterFor(id,size='w342',catalogPath){
+ const film=filmById(id),bridge=window.__movie30PosterBridge84;
+ return window.__movie30OfficialCover?.(id)||
+  (film&&bridge?.url(bridge.meta(film)?.path,size))||bridge?.url(catalogPath,size)||'';
 }
+window.__movie30DisplayPoster=posterFor;
 const roots=['rankRoot','classifyRoot','watchList83'];
 function decorateResult(card,id){
  if(card.querySelector('.movie90-result-art'))return;
@@ -967,10 +963,7 @@ document.head.appendChild(style);
 const inputs=[];
 const remoteCache=new Map();
 function poster(f){
- const m=state.letterboxdMeta?.[f.id]?.poster84||{};
- const r=catalog[f.id]||{};
- const p=validPoster(m.path)?m.path:r.posterPath;
- return validPoster(p)?'https://image.tmdb.org/t/p/w92'+p:'';
+ return window.__movie30DisplayPoster(f.id,'w92',catalog[f.id]?.posterPath);
 }
 function localData(q){
  const target=norm(q),movieItems=[],people=new Map();
@@ -1075,9 +1068,20 @@ function label(item){
 }
 function addEntry(box,item){
  const b=document.createElement('button');b.type='button';b.className='movie92-entry';
- const image=item.image;
- if(image){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';b.appendChild(img);}
- else {const placeholder=document.createElement('span');placeholder.className='movie92-person';placeholder.textContent=item.kind==='director'||item.media==='person'?'👤':'🎬';b.appendChild(placeholder);}
+ const placeholder=document.createElement('span');placeholder.className='movie92-person';placeholder.textContent=item.kind==='director'||item.media==='person'?'👤':'🎬';
+ b.appendChild(placeholder);
+ const showImage=src=>{
+  if(!src||!placeholder.parentNode)return;
+  const img=document.createElement('img');img.alt='';img.decoding='async';
+  img.onerror=()=>img.replaceWith(placeholder);
+  placeholder.replaceWith(img);img.src=src;
+ };
+ showImage(item.image);
+ if(!item.image&&item.kind==='movie'&&window.__movie30PosterBridge84?.hasCredential()){
+  window.__movie30PosterBridge84.loadShared(item.f).then(path=>{
+   if(b.isConnected)showImage(window.__movie30PosterBridge84.url(path,'w92'));
+  }).catch(()=>{});
+ }
  const span=document.createElement('span');span.className='movie92-entry-text';
  const title=document.createElement('span');title.className='movie92-entry-title';title.textContent=label(item);
  const sub=document.createElement('span');sub.className='movie92-entry-sub';sub.textContent=item.detail||'';
@@ -2215,11 +2219,24 @@ function backupRepair(){
 // Preserve scores throughout all nested sync wrappers, including metadata updates.
 const oldSync=syncLetterboxd;
 let inProgress=null;
+let inProgressSilent=false;
 syncLetterboxd=async function(...args){
- if(inProgress)return inProgress;
- const scoresBefore=snapshot();
+ const silent=!!args[0];
+ if(inProgress){
+  if(silent||!inProgressSilent)return inProgress;
+  await inProgress;
+  return syncLetterboxd(...args);
+ }
+ inProgressSilent=silent;
  inProgress=(async()=>{
-  try{return await oldSync.apply(this,args);}
+  const restored=await window.__movie30StorageReady;
+  if(restored===false||window.__movie30RecoveryBlocked||window.__movie30TabConflict){
+   if(!silent)setLbStatus('保存を再開してからLetterboxd同期を実行してください。','bad');
+   return false;
+  }
+  const scoresBefore=snapshot(),previousSave=window.__movie30PendingSave;
+  let result;
+  try{result=await oldSync.apply(this,args);}
   finally{
    const change=restoreScored(scoresBefore);
    if(change.restored||change.corrected){
@@ -2228,6 +2245,11 @@ syncLetterboxd=async function(...args){
     if(status)status.textContent+=' · アプリ内採点を保護 '+(change.restored+change.corrected)+'件';
    }
   }
+  if(window.__movie30PendingSave!==previousSave&&await window.__movie30PendingSave===false){
+   setLbStatus('Letterboxdの結果を画面に反映しましたが、端末に保存できませんでした。','bad');
+   return false;
+  }
+  return result;
  })();
  try{return await inProgress;}finally{inProgress=null;}
 };

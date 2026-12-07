@@ -27,6 +27,32 @@ const {launch,origin,ready,snapshot,assert}=require('./harness.cjs');
    assert.deepEqual(await snapshot(page),before);
    results.push(result);await page.close();
   }
+  const page=await browser.newPage({viewport:{width:390,height:932},isMobile:true,hasTouch:true});
+  await page.route('**/tmdb-metadata.json?*',route=>route.fulfill({
+   json:{schema:1,films:{'fixture-0012':{posterPath:'/fixture-cover.jpg'}},updatedAt:'2026-01-01'}
+  }));
+  const image='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30"><rect width="20" height="30" fill="red"/></svg>';
+  await page.route('https://image.tmdb.org/**/fixture-cover.jpg',route=>route.fulfill({contentType:'image/svg+xml',body:image}));
+  await page.route('https://www.sonymusic.co.jp/**/img_music_dvd_14.jpg',route=>route.fulfill({contentType:'image/svg+xml',body:image}));
+  await page.goto(origin);await ready(page);
+  await page.evaluate(()=>{
+   state.customFilms.push({...filmById('fixture-0012'),id:'custom-1791664055006-96rv',title:'Utada Hikaru: Wild Life',year:2011});
+   state.letterboxdMeta['custom-1791664055006-96rv']={};
+   render();
+  });
+  const before=await snapshot(page),search=page.locator('#searchRank');
+  const entry=title=>page.locator('#page-rank .movie92-entry').filter({hasText:title}).first();
+  const loaded=()=>page.waitForFunction(()=>document.querySelector('#page-rank .movie92-entry img')?.naturalWidth>0);
+  await search.click();await search.fill('Fixture Film 12');await loaded();
+  assert.match(await entry('Fixture Film 12').locator('img').getAttribute('src'),/fixture-cover\.jpg$/);
+  await search.fill('Wild Life');await loaded();
+  const wild=entry('Utada Hikaru: Wild Life');
+  assert.match(await wild.locator('img').getAttribute('src'),/sony.*img_music_dvd_14\.jpg$/);
+  await wild.tap();
+  await page.waitForFunction(()=>document.querySelector('#movie30PosterDetail84 img')?.naturalWidth>0);
+  assert.match(await page.locator('#movie30PosterDetail84 img').getAttribute('src'),/img_music_dvd_14\.jpg$/);
+  assert.deepEqual(await snapshot(page),before);
+  await page.close();
   console.log('MOBILE_SEARCH_POSTER_PASS',results);
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

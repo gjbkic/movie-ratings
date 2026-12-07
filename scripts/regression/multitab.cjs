@@ -32,6 +32,32 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('MULTITAB: repeated IndexedDB-only saves retain proof that the old localStorage copy is superseded',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  assert.equal(await a.evaluate(async()=>{
+   state.letterboxdMeta['fixture-0012'].note='Last full save';
+   if(!await save())return false;
+   const local=localStorage.getItem(STORAGE_KEY);
+   const originalSet=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(key===STORAGE_KEY)throw new DOMException('Fixture quota','QuotaExceededError');
+    return originalSet.call(this,key,value);
+   };
+   for(const note of ['First IndexedDB save','Second IndexedDB save']){
+    state.letterboxdMeta['fixture-0012'].note=note;
+    if(!await save())return false;
+   }
+   return movie30ArchiveConflictEntries([{source:'old local copy',json:local}]);
+  }),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'Second IndexedDB save');
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+  assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0012'].note='After reopening';return save();}),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,'After reopening');
+ }finally{await context.close()}
+});
 test('MULTITAB: a timestamp-only rewrite permits the next genuine edit',async()=>{
  const {context,a}=await pair();try{
   const result=await a.evaluate(async()=>{

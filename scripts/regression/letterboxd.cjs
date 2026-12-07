@@ -26,10 +26,25 @@ const {launch,origin,ready,snapshot,reload,assert}=require('./harness.cjs');
   });
   assert.deepEqual(noChange,{ok:true,saves:0,renders:0,same:true});
   console.log('PASS an unchanged RSS response does not save or redraw the catalog');
+  feed=rss.replaceAll('Fixture Film 12','Synthetic New Diary Film').replaceAll('synthetic-film','synthetic-new-diary-film');
+  await page.locator('#topLbSyncV73').click();
+  await page.waitForFunction(()=>!document.getElementById('topLbSyncV73').disabled);
+  const fresh=await snapshot(page);
+  const added=fresh.customFilms.find(f=>f.title==='Synthetic New Diary Film');
+  assert(added,'The visible LB sync button must import a new RSS item');
+  assert.match(await page.locator('#lbStatus').textContent(),/同期完了.*新規 1本/);
+  await reload(page);
+  assert((await snapshot(page)).customFilms.some(f=>f.id===added.id),'The result of manual LB sync must survive reload');
+  await page.evaluate(()=>{window.__movie30TabConflict=true;});
+  const requestCount=requests;
+  assert.equal(await page.evaluate(()=>syncLetterboxd(false)),false);
+  assert.equal(requests,requestCount);
+  assert.match(await page.locator('#lbStatus').textContent(),/保存を再開してから/);
+  await page.evaluate(()=>{window.__movie30TabConflict=false;});
   // CSV uses a separate entry point; identical input is idempotent for membership/ranks.
   const csv='Name,Year,Rating,Letterboxd URI\nFixture Film 12,2012,1,https://letterboxd.com/film/synthetic-film/';
   for(let i=0;i<2;i++)await page.evaluate(csv=>importLetterboxdCsv(csv),csv);
-  await page.evaluate(()=>window.__movie30PendingSave);await reload(page);const imported=await snapshot(page);assert.equal(imported.customFilms.length,after.customFilms.length);assert.deepEqual(imported.exactScores,after.exactScores);assert.deepEqual(imported.rankOrder,after.rankOrder);assert.equal(imported.letterboxdMeta['fixture-0012'].note,before.letterboxdMeta['fixture-0012'].note);assert.deepEqual(imported.letterboxdMeta['fixture-0010'].seasonScoresV1,{1:91,2:0});
+  await page.evaluate(()=>window.__movie30PendingSave);await reload(page);const imported=await snapshot(page);assert.equal(imported.customFilms.length,fresh.customFilms.length);assert.deepEqual(imported.exactScores,after.exactScores);assert.deepEqual(imported.rankOrder,after.rankOrder);assert.equal(imported.letterboxdMeta['fixture-0012'].note,before.letterboxdMeta['fixture-0012'].note);assert.deepEqual(imported.letterboxdMeta['fixture-0010'].seasonScoresV1,{1:91,2:0});
   console.log('PASS repeated mocked Letterboxd CSV: membership, scores, ranks and independent season scores retained');await context.close();
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
