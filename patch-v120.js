@@ -1432,6 +1432,7 @@ const rrStarOptions=[
  ['5','★5'],['4.5','★4.5'],['4','★4'],['3.5','★3.5'],['3','★3'],['2.5','★2.5']
 ];
 const rrStarRanges={below:[0,3.5],upper:[4,5],2.5:[2.5,2.5],3:[3,3],3.5:[3.5,3.5],4:[4,4],4.5:[4.5,4.5],5:[5,5]};
+const rrStarBoundaries=[4,4.5,5];
 function rrStarSelect(r,id){
  const value=r.starJudgments?.[id];
  return '<select class="rr-star-select" data-rr-star="'+encodeURIComponent(id)+'" aria-label="'+
@@ -1458,11 +1459,17 @@ function rrStarConflicts(r,m){
  }
  return conflicts;
 }
-function rrStarBoundaryTriad(r,m){
- const cutoff=m.ids.filter(id=>Number(filmStar(filmById(id)))>=4).length;
- if(!cutoff||cutoff>=m.ids.length)return [];
+function rrStarBoundaryTriad(r,m,threshold){
+ if(m.ids.length<3)return [];
+ const existing=m.ids.filter(id=>Number(filmStar(filmById(id)))>=threshold).length;
+ const cutoff=Math.max(1,Math.min(existing,m.ids.length-1));
  const bounds=rrRankWidths(m),pos=new Map(m.order.map((id,i)=>[id,i+1]));
- const unfinished=m.order.filter(id=>!r.starJudgments?.[id]);
+ const unfinished=m.order.filter(id=>{
+  const value=r.starJudgments?.[id];
+  if(!Object.hasOwn(rrStarRanges,value))return true;
+  const [low,high]=rrStarRanges[value];
+  return low<threshold&&threshold<=high;
+ });
  const crosses=id=>bounds[id]&&bounds[id].best<=cutoff&&bounds[id].worst>cutoff;
  const wide=id=>crosses(id)&&bounds[id].worst-bounds[id].best>=25;
  const priority=id=>wide(id)?0:crosses(id)?1:2;
@@ -2131,7 +2138,8 @@ function rrRender(){
    '</div>':
    activeCycle&&!rrCycleUndoToTriad?rrCycleReviewHtml(r,m,activeCycle):
    '<div class="rr-fast-stage">'+
-    '<div class="rr-star-controls"><button id="rrStarBoundary" type="button">★4の境目を比較</button>'+
+    '<div class="rr-star-controls">'+rrStarBoundaries.map(threshold=>'<button'+(threshold===4?' id="rrStarBoundary"':'')+
+      ' data-rr-star-boundary="'+threshold+'" type="button">★'+threshold+'の境目を比較</button>').join('')+
     (starConflicts.length?'<button id="rrStarConflicts" type="button">星判定の食い違い '+starConflicts.length+'組</button>':'')+'</div>'+
     '<p class="rr-muted" id="rrStarBoundaryStatus" role="status"></p>'+
     (pending.length?'<button id="rrOpenPending" class="rr-pending-banner">要確認の過去判断 '+pending.length+'組 · 1組ずつ確認</button>':'')+
@@ -2170,13 +2178,14 @@ function rrRender(){
  bind('#rrOpenProgress',()=>{rrLogTab='progress';rrLogOpen=true;rrRender()});
  bind('#rrOpenPending',()=>{rrLogTab='conflicts';rrLogOpen=true;rrRender()});
  bind('#rrStarConflicts',()=>{rrLogTab='conflicts';rrLogOpen=true;rrRender()});
- bind('#rrStarBoundary',()=>{
+ root.querySelectorAll('[data-rr-star-boundary]').forEach(button=>button.onclick=()=>{
+  const threshold=Number(button.dataset.rrStarBoundary);
   const status=root.querySelector('#rrStarBoundaryStatus');
   if(rrPicks.length){status.textContent='この比較を終えると、境目の作品に切り替えられます。';return;}
-  const ids=rrStarBoundaryTriad(r,m);
-  if(ids.length!==3){status.textContent='境目の比較候補はありません。';return;}
+  const ids=rrStarBoundaryTriad(r,m,threshold);
+  if(ids.length!==3){status.textContent='★'+threshold+'の境目で未判定の候補はありません。';return;}
   rrReviewPairs=null;rrHeldReviewFlow=false;rrSetTriad(ids);rrRender();
-  root.querySelector('#rrStarBoundaryStatus').textContent='現行の★4以上の本数を目安に、境目で未判定の作品を優先しています。';
+  root.querySelector('#rrStarBoundaryStatus').textContent='★'+threshold+'の境目で未判定の作品を優先しています。';
  });
  root.querySelectorAll('[data-rr-star]').forEach(select=>select.onchange=()=>{
   const id=decodeURIComponent(select.dataset.rrStar);

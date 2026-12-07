@@ -13,6 +13,24 @@ let browser;
  let acceptDialogs=true,dialogs=0;page.on('dialog',async d=>{dialogs++;if(acceptDialogs)await d.accept();else await d.dismiss()});
  await page.goto(origin);await ready(page);
  await page.locator('[data-page="rerank"]').click();
+ const model=await page.evaluate(()=>{
+  const {ids}=window.__movie30RerankV120.model();
+  return {onlyUpper:ids.at(-1),events:state.rerankV2.events.length};
+ });
+ await page.evaluate(id=>{
+  const {ids}=window.__movie30RerankV120.model();
+  state.rerankV2.starJudgments=Object.fromEntries(ids.map(work=>[work,work===id?'upper':'below']));
+ },model.onlyUpper);
+ await page.locator('#rrStarBoundary').click();
+ assert.match(await page.locator('#rrStarBoundaryStatus').textContent(),/候補はありません/);
+ for(const boundary of [4.5,5]){
+  await page.locator('[data-rr-star-boundary="'+boundary+'"]').click();
+  assert.equal(await page.locator('[data-rr-star="'+encodeURIComponent(model.onlyUpper)+'"]').inputValue(),'upper');
+  assert.match(await page.locator('#rrStarBoundaryStatus').textContent(),new RegExp('★'+boundary+'の境目'));
+  assert.equal(await page.locator('[data-rr-pick]').count(),3);
+ }
+ assert.equal(await page.evaluate(()=>state.rerankV2.events.length),model.events);
+ await page.evaluate(()=>{delete state.rerankV2.starJudgments;});
  await page.locator('#rrStarBoundary').click();
  assert.match(await page.locator('#rrStarBoundaryStatus').textContent(),/境目で未判定/);
  const count=()=>page.evaluate(()=>state.rerankV2.events.length);
