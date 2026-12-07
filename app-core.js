@@ -149,6 +149,7 @@ function movie30ConflictNotice(entries,durable){
  const button=document.createElement('button');button.textContent='競合した両候補をJSON保存';
  button.onclick=()=>movie30DownloadConflictBackup();el.append(button);
  const recover=document.createElement('button');recover.textContent='退避候補を比較して復帰';recover.onclick=()=>movie30RecoveryUi().catch(e=>alert(e.message));el.append(recover);
+ el.append(movie30KeepDisplayedControl());
 }
 async function movie30ShowArchivedConflicts(){
  let record;
@@ -172,7 +173,7 @@ async function movie30ShowArchivedConflicts(){
     const allAgree=contents.size===1&&contents.has(current);
     const oldCopy=allAgree?null:await movie30ProvenPreviousLocalCopy(current);
     const known=allAgree||oldCopy&&contents.size===2&&contents.has(oldCopy)&&contents.has(current);
-    if((known||await movie30PreviouslyResolvedCopies(contents,current))&&
+    if((known||await movie30PreviouslyResolvedCopies(contents,current,candidates,oldCopy))&&
        await movie30CloseConflictArchive())return;
    }
   }
@@ -180,7 +181,7 @@ async function movie30ShowArchivedConflicts(){
   const draft=movie30UnsavedJson();
   if(movie30BackupCoversConflict({type:'movie30-conflict-backup',candidates:record.entries},
      [{json:draft}]))movie30ArchivedDraft=movie30PayloadWithoutPosterChecks(draft);
-  setSaveStatus('保存停止 · 退避候補を比較して復帰してください');
+  setSaveStatus('保存停止 · 未解決の退避記録があります');
   movie30ConflictNotice(record.entries,true);
  }
 }
@@ -216,7 +217,16 @@ async function movie30AcceptResolvedSave(disk){
  const resolved=await movie30ResolvedCandidate(disk,marker);
  if(!resolved)return false;
  const archive=await movie30ReadConflictArchive();
- if(archive?.active!==false||movie30PayloadWithoutPosterChecks(state)!==draft)return false;
+ if(archive?.active!==false){
+  const candidates=[disk.db,disk.local,...movie30ActiveConflictEntries(archive||{}).map(e=>e.json)]
+   .filter(Boolean).map(json=>movie30Candidate(json,'recovery receipt'));
+  if(!archive?.entries?.length||candidates.some(c=>!c))return false;
+  const current=movie30PayloadWithoutPosterChecks(resolved.state);
+  const contents=new Set(candidates.map(c=>movie30PayloadWithoutPosterChecks(c.state)));
+  if(!await movie30PreviouslyResolvedCopies(contents,current,candidates,null,disk)||
+     !await movie30CloseConflictArchive())return false;
+ }
+ if(movie30PayloadWithoutPosterChecks(state)!==draft)return false;
  state=normalizeState(resolved.state);movie30LastSavedJson=resolved.json;movie30DiskBase=disk;
  movie30SaveGeneration++;
  movie30ActiveResolution=movie30ResolutionId(marker);
@@ -242,14 +252,25 @@ async function movie30ResolvedCandidate(disk,marker){
  return resolved;
 }
 function movie30ResolutionId(marker){return marker.stamp+':'+marker.checksum}
-async function movie30PreviouslyResolvedCopies(contents,current){
+async function movie30PreviouslyResolvedCopies(contents,current,candidates,oldCopy,disk=movie30DiskBase){
  const marker=await movie30Record('multitab-resolution');
- if(!marker?.alternatives?.length||!crypto.subtle)return false;
- const resolved=await movie30ResolvedCandidate(movie30DiskBase,marker);
+ if(!marker||!crypto.subtle)return false;
+ const resolved=await movie30ResolvedCandidate(disk,marker);
  if(!resolved||movie30PayloadWithoutPosterChecks(resolved.state)!==current)return false;
- const known=new Set(marker.alternatives);
+ const known=new Set(marker.alternatives||[]);
+ if(marker.accepted)known.add(marker.accepted);
+ const proven=new Set([current,oldCopy]);
+ // Releases before the accepted fingerprint can still recognize the exact
+ // snapshot selected in recovery when an older tab archives it again.
+ for(const candidate of candidates){
+  if(marker.accepted||candidate.stamp!==marker.stamp)continue;
+  const {storageIntegrity,...payload}=candidate.state;
+  if((storageIntegrity?.checksum||movie30Checksum(JSON.stringify(payload)))===marker.checksum){
+   proven.add(movie30PayloadWithoutPosterChecks(candidate.state));
+  }
+ }
  for(const content of contents){
-  if(content!==current&&!known.has(await movie30ConflictContentHash(content)))return false;
+  if(!proven.has(content)&&!known.has(await movie30ConflictContentHash(content)))return false;
  }
  return true;
 }
@@ -367,13 +388,16 @@ async function movie30RestoreStorageLocked(){
  if(movie30Candidates.length){
   const committed=await movie30Record('multitab-commit');
   const marker=committed?.resolution&&await movie30Record('multitab-resolution');
-  const confirmed=marker&&movie30ResolutionId(marker)===committed.resolution&&
-   committed.json===snap?.json&&committed.local===movie30DiskBase?.local&&
-   movie30Candidate(committed.json,'IndexedDB（復帰後の保存）');
-  // The last commit and receipt share one IndexedDB transaction. After an
-  // explicit recovery they supersede the old copies regardless of their clocks.
-  const selected=confirmed?.state.storageIntegrity?confirmed:movie30ChooseCandidate(movie30Candidates);
-  if(selected===confirmed)movie30ActiveResolution=committed.resolution;
+  const activeCommit=snap?.json&&committed?.json===snap.json&&committed.local===movie30DiskBase?.local;
+  const confirmed=activeCommit?movie30Candidate(committed.json,'IndexedDB（復帰後の保存）'):null;
+  const confirmedRecovery=confirmed?.state.storageIntegrity&&marker&&movie30ResolutionId(marker)===committed.resolution;
+  // A verified ordinary save makes the IndexedDB previous slot a backup.
+  // Keep the existing checks for other legacy copies and conflicting recovery data.
+  const hasVerifiedCurrent=confirmed?.state.storageIntegrity&&
+   (movie30DiskBase.local===snap.json||movie30ReceiptHasPreviousLocal(committed,movie30DiskBase));
+  const candidates=hasVerifiedCurrent?movie30Candidates.filter(c=>c.source!=='indexedDB previous'):movie30Candidates;
+  const selected=confirmedRecovery?confirmed:movie30ChooseCandidate(candidates);
+  if(confirmedRecovery)movie30ActiveResolution=committed.resolution;
   state=normalizeState(deepCopy(selected.state));
   window.__movie30RestoredFrom=selected.source;
   // A newer partial record can still contain a valid addition or review.
@@ -381,6 +405,7 @@ async function movie30RestoreStorageLocked(){
   for(const entry of [...movie30StartupArchive].sort((a,b)=>{
    try{return Number(JSON.parse(a.json).updatedAt||0)-Number(JSON.parse(b.json).updatedAt||0)}catch(_){return 0}
   })){
+   if(entry.auxiliary)continue;
    try{const partial=JSON.parse(entry.json);
      if(!partial||typeof partial!=='object'||Array.isArray(partial)||Number(partial.updatedAt||0)<=Number(state.updatedAt||0)||movie30ValidState(partial))continue;
      // Incomplete legacy records cannot pass the full-state gate. Check their
