@@ -32,6 +32,45 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('MULTITAB: retry a stopped tab on a verified closed archive without discarding its newer draft',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  const prepared=await a.evaluate(async()=>{
+   const old=JSON.parse(localStorage.getItem(STORAGE_KEY));delete old.storageIntegrity;
+   old.updatedAt=1;
+   localStorage.setItem(STORAGE_KEY,JSON.stringify(old));
+   const original=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(key===STORAGE_KEY)throw new DOMException('Fixture quota','QuotaExceededError');
+    return original.call(this,key,value);
+   };
+   state.letterboxdMeta['fixture-0012'].note='Verified recovery base';
+   const disk=await movie30ReadDisk();
+   await movie30Conflict(disk,'Fixture recovery');
+   const current=movie30UnsavedJson(),plan=await movie30RecoveryPlan(current,current);
+   if(!await movie30ResolveConflict(plan,{}))throw Error('Could not set up recovery');
+   state.letterboxdMeta['fixture-0013'].note='Another saved edit after recovery';
+   if(!await save())throw Error('Could not save recovery descendant');
+   const closed=(await movie30ReadConflictArchive()).active===false;
+   window.__movie30TabConflict=window.__movie30SaveFailed=true;
+   movie30StorageWarning(true,false);
+   state.letterboxdMeta['fixture-0012'].crew84={directors:['Synthetic director'],source:'tmdb-github'};
+   state.letterboxdMeta['fixture-0012'].note='New draft, not yet archived';
+   return {closed,rank:state.rankOrder['80']};
+  });
+  assert.equal(prepared.closed,true);
+  await a.locator('#movie30-save-retry').click();
+  assert.equal(await a.evaluate(()=>window.__movie30PendingSave),true);
+  assert.equal(await a.evaluate(()=>window.__movie30TabConflict),false);
+  assert.equal(await a.evaluate(async()=>(await movie30ReadConflictArchive()).active),false);
+  await a.reload();await ready(a);
+  const reopened=await snapshot(a);
+  assert.equal(reopened.letterboxdMeta['fixture-0012'].note,'New draft, not yet archived');
+  assert.equal(reopened.letterboxdMeta['fixture-0013'].note,'Another saved edit after recovery');
+  assert.deepEqual(reopened.rankOrder['80'],prepared.rank);
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+ }finally{await context.close()}
+});
 test('MULTITAB: the user-shareable diagnostic describes a stop without exposing or changing data',async()=>{
  const {context,a,b}=await pair();try{
   await b.close();
