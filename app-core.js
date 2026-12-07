@@ -238,6 +238,25 @@ async function movie30AcceptResolvedSave(disk){
  render();setSaveStatus('保存再開 · 復帰済みのデータを反映しました');
  return true;
 }
+async function movie30ResumeClosedConflict(disk){
+ const draft=movie30PayloadWithoutPosterChecks(state);
+ if(!movie30LastSavedJson||draft===movie30ArchivedDraft)return false;
+ const marker=await movie30Record('multitab-resolution');
+ if(!marker)return false;
+ const resolved=await movie30ResolvedCandidate(disk,marker);
+ if(!resolved||movie30Payload(normalizeState(resolved.state))!==movie30Payload(movie30LastSavedJson))return false;
+ const archive=await movie30ReadConflictArchive();
+ if(archive?.active!==false)return false;
+ if(marker.alternatives?.length&&draft!==movie30PayloadWithoutPosterChecks(resolved.state)&&
+    (!crypto.subtle||marker.alternatives.includes(await movie30ConflictContentHash(draft))))return false;
+ // Only the tab's local stop remains. Its committed base still matches disk,
+ // so leave all newer edits in memory and send them through the ordinary save.
+ movie30ActiveResolution=movie30ResolutionId(marker);
+ movie30DiskBase=disk;
+ movie30ArchivedDraft='';window.__movie30TabConflict=false;
+ document.getElementById('movie30-tab-conflict')?.remove();
+ return true;
+}
 async function movie30ResolvedCandidate(disk,marker){
  const candidates=[disk.db,disk.local].filter(Boolean).map(json=>movie30Candidate(json,'resolved peer'));
  if(candidates.some(c=>!c))return null;
@@ -488,13 +507,14 @@ async function movie30RestoreMissingRanks(){
 }
 
 function save(touch=true,historyAction=null){
+ if(window.__movie30BulkBoot||window.__movie30RecoveryBlocked)return;
  if(window.__movie30TabConflict)return window.__movie30PendingSave=movie30WithLock(async()=>{
   const disk=await movie30ReadDisk();
+  if(!window.__movie30TabConflict||await movie30ResumeClosedConflict(disk))return 'resume-save';
   if(await movie30AcceptResolvedSave(disk))return true;
   if(!touch&&movie30ArchivedDraft===movie30PayloadWithoutPosterChecks(state))return false;
   return movie30Conflict(disk,'停止後の編集があります');
- });
- if(window.__movie30BulkBoot||window.__movie30RecoveryBlocked)return;
+ }).then(result=>result==='resume-save'?save(touch,historyAction):result);
  // Refuse destructive partial rank saves, regardless of the caller/UI path.
  try{
   const prior=JSON.parse(movie30LastSavedJson||'null');

@@ -516,6 +516,7 @@ async function loadCloud(refresh=true){
   // Restoring IDB replaces state; apply automatic metadata only after that completes.
   await window.__movie30StorageReady;
   if(window.__movie30RecoveryBlocked)throw Error('保存データの復元が完了していません');
+  if(window.__movie30TabConflict)throw Error('保存再開後にメタデータを再読み込みできます');
   const result=applyCatalog(data);
   status.textContent='反映済み：監督・製作者 '+result.directors+'作品／ポスター '+result.posters+'作品（照合 '+result.recognized+'作品）。データ更新：'+String(data.updatedAt||'').slice(0,10)+'。';
  }catch(e){
