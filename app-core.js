@@ -140,7 +140,7 @@ function movie30DownloadConflictBackup(extra=[]){
  const url=URL.createObjectURL(new Blob([JSON.stringify({type:'movie30-conflict-backup',candidates:unique},null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='films-tab-conflict-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function movie30ConflictNotice(entries,durable){
+function movie30ConflictNotice(entries,durable,reason='退避記録の表示'){
  movie30ConflictEntries=[...movie30ConflictEntries,...entries].filter((e,i,all)=>all.findIndex(x=>x.json===e.json)===i);
  let el=document.getElementById('movie30-tab-conflict');
  if(!el){el=document.createElement('div');el.id='movie30-tab-conflict';el.setAttribute('role','alert');el.style.cssText='position:sticky;top:0;z-index:501;padding:12px;background:#502b17;color:white;max-height:75vh;max-height:75dvh;overflow:auto;overscroll-behavior:contain';document.body.prepend(el)}
@@ -149,7 +149,7 @@ function movie30ConflictNotice(entries,durable){
  const button=document.createElement('button');button.textContent='競合した両候補をJSON保存';
  button.onclick=()=>movie30DownloadConflictBackup();el.append(button);
  const recover=document.createElement('button');recover.textContent='退避候補を比較して復帰';recover.onclick=()=>movie30RecoveryUi().catch(e=>alert(e.message));el.append(recover);
- el.append(movie30KeepDisplayedControl());
+ el.append(movie30KeepDisplayedControl(),movie30ConflictDiagnosticControl(reason,durable));
 }
 async function movie30ShowArchivedConflicts(){
  let record;
@@ -182,7 +182,7 @@ async function movie30ShowArchivedConflicts(){
   if(movie30BackupCoversConflict({type:'movie30-conflict-backup',candidates:record.entries},
      [{json:draft}]))movie30ArchivedDraft=movie30PayloadWithoutPosterChecks(draft);
   setSaveStatus('保存停止 · 未解決の退避記録があります');
-  movie30ConflictNotice(record.entries,true);
+  movie30ConflictNotice(record.entries,true,'起動時に有効な退避候補あり');
  }
 }
 async function movie30ProvenPreviousLocalCopy(current){
@@ -205,7 +205,7 @@ async function movie30Conflict(disk,reason){
  const entries=[{source:'local-tab',json:movie30UnsavedJson()},{source:'localStorage',json:disk?.local},{source:'indexedDB',json:disk?.db}].filter(x=>x.json);
  const durable=await movie30ArchiveConflictEntries(entries);
  if(durable)movie30ArchivedDraft=movie30PayloadWithoutPosterChecks(entries[0].json);
- setSaveStatus('保存停止 · '+reason+' · 両候補を確認してください');movie30ConflictNotice(entries,durable);return false;
+ setSaveStatus('保存停止 · '+reason+' · 両候補を確認してください');movie30ConflictNotice(entries,durable,reason);return false;
 }
 async function movie30AcceptResolvedSave(disk){
  const draft=movie30PayloadWithoutPosterChecks(state);

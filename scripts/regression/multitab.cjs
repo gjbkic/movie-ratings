@@ -32,6 +32,27 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('MULTITAB: the user-shareable diagnostic describes a stop without exposing or changing data',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  await a.evaluate(async()=>{
+   state.letterboxdMeta['fixture-0012'].note='Synthetic private note';
+   localStorage.setItem('movie30_github_sync_token_v1','synthetic-private-token');
+   await movie30Conflict(await movie30ReadDisk(),'Synthetic diagnostic stop');
+  });
+  const before=await a.evaluate(async()=>({state:JSON.stringify(state),disk:await movie30ReadDisk(),archive:await movie30ReadConflictArchive()}));
+  await a.getByText('診断コードを表示',{exact:true}).click();
+  const box=a.getByRole('textbox',{name:'保存停止の診断コード'});
+  await box.waitFor();
+  const text=await box.inputValue(),report=JSON.parse(text);
+  assert.equal(report.reason,'Synthetic diagnostic stop');
+  assert.equal(report.durable,true);
+  assert(report.archive.active>0);
+  assert(report.archive.candidates.some(c=>c.changed?.includes('letterboxdMeta')));
+  assert.doesNotMatch(text,/Synthetic private note|synthetic-private-token|fixture-0012|架空作品/);
+  assert.deepEqual(await a.evaluate(async()=>({state:JSON.stringify(state),disk:await movie30ReadDisk(),archive:await movie30ReadConflictArchive()})),before);
+ }finally{await context.close()}
+});
 test('MULTITAB: the verified current commit takes precedence over Undo history and the previous snapshot',async()=>{
  const {context,a,b}=await pair();try{
   await b.close();
