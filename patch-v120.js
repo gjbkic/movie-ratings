@@ -1427,19 +1427,23 @@ function rrChooseTriad(r,mode=r.mode){
  }
  return [ids[0],ids[Math.floor(n/2)],ids[n-1]];
 }
-function rrFilmCard(id,idx,m){
+function rrFilmCard(id,m){
  const f=filmById(id);if(!f)return '';
  const path=rrPosterMeta(f)?.path;
  const size=rrPosterSize();
  const src=rrPosterUrl(path,size);
  const photo='<img class="movie30-poster84" data-poster-id="'+esc(id)+
     '" data-poster-size="'+size+'" alt="" decoding="async" loading="eager" fetchpriority="high"'+(src?' src="'+esc(src)+'"':'')+'>';
- return '<button type="button" class="rr-fast-card" data-rr-pick="'+encodeURIComponent(id)+'" aria-label="'+
+ const index=m.order.indexOf(id);
+ const ranking=index>=0&&index<m.seenCount?'仮 '+(index+1)+'位':'順位未判定';
+ return '<div class="rr-fast-film"><button type="button" class="rr-fast-card" data-rr-pick="'+encodeURIComponent(id)+'" aria-label="'+
    esc(displayTitle(f))+'を選ぶ" aria-pressed="false">'+
    '<span class="rr-fast-poster"><span class="rr-placeholder">POSTER</span>'+photo+
    '<span class="rr-fast-badge">選ぶ</span></span>'+
    '<span class="rr-fast-title">'+rrTitleHtml(id,true)+'</span>'+
-   '<span class="rr-fast-year">'+(f.year||'')+'</span></button>';
+   '<span class="rr-fast-year">'+(f.year||'')+'</span></button>'+
+   '<details class="rr-fast-rank"><summary aria-label="'+esc(displayTitle(f))+'の現在の順位">順位を見る</summary>'+
+   '<div class="rr-fast-rank-value">'+ranking+'</div></details></div>';
 }
 function rrGroups(){
   if(rrOrder.length!==3)return [];
@@ -2083,7 +2087,7 @@ function rrRender(){
   rrScopeLabel(rrTriad)})())+'</div>'+
     '<div class="rr-fast-instruction" id="rrPickInstruction">好きな順にポスターをタップ</div>'+
     '<div class="rr-fast-sub" id="rrPickSub">1位 → 2位の2タップで次へ</div>'+
-    '<div class="rr-fast-grid">'+rrTriad.map((id,i)=>rrFilmCard(id,i,m)).join('')+'</div>'+
+    '<div class="rr-fast-grid">'+rrTriad.map(id=>rrFilmCard(id,m)).join('')+'</div>'+
     '<div class="rr-fast-caption">作品名で詳細。ポスターをタップで順位を選択（長押しでも詳細）。</div>'+
    '</div>'+
    '<div class="rr-fast-bottom">'+
@@ -2323,6 +2327,10 @@ body.rr-immersive-on #page-rerank{position:fixed!important;inset:0!important;dis
 .rr-fast-instruction{text-align:center;font-weight:850;font-size:clamp(19px,5.1vw,29px);line-height:1.25;margin-top:3px}
 .rr-fast-sub{text-align:center;color:#a7bbd5;font-size:12px;margin-top:-4px}
 .rr-fast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:7px;margin:7px 0;width:100%}
+.rr-fast-film{min-width:0;width:100%;max-width:280px;justify-self:center}
+.rr-fast-rank{margin-top:4px;color:#b8cbe3;font-size:12px;text-align:center}
+.rr-fast-rank summary{min-height:44px;align-content:center;cursor:pointer;touch-action:manipulation}
+.rr-fast-rank-value{padding:4px 2px 8px;color:#f5f8ff;font-weight:700}
 .rr-fast-card{display:flex;flex-direction:column;text-align:left;min-width:0;width:100%;padding:0 0 11px;overflow:hidden;background:#142034;border:2px solid #3a4e69;color:#f5f8ff;border-radius:12px;cursor:pointer;appearance:none;-webkit-appearance:none;touch-action:manipulation;transition:transform .09s,border-color .09s,background .09s}
 .rr-fast-card:active{transform:scale(.974)}
 .rr-fast-card.rr-picked-first{border-color:#f7d16a;background:#293049;box-shadow:0 0 0 2px rgba(247,209,106,.25)}
