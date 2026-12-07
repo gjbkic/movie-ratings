@@ -7,12 +7,13 @@ test('startup save checks show pending status and only escalate a persistent err
    const page=await browser.newPage();
    await page.route('**/app-boot.js?*',route=>route.fulfill({
     contentType:'text/javascript',
-    body:`if(${mode==='blocked'})window.__movie30RecoveryBlocked=true;
+    body:`window.__movie30StorageReady.then(()=>{if(${mode==='blocked'})window.__movie30RecoveryBlocked=true;
      setSaveStatus('保存失敗 · fixture startup check');
-     movie30StorageWarning(true,false);`
+     movie30StorageWarning(true,false);});`
    }));
    await page.goto(origin);
    const warning=page.locator('#movie30-storage-warning'),retry=page.locator('#movie30-save-retry');
+   await warning.waitFor();
    if(mode!=='blocked'){
     assert.equal(await warning.getAttribute('role'),'status');
     assert.equal(await warning.textContent(),'保存状態を確認中…');
