@@ -32,6 +32,35 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('MULTITAB: the verified current commit takes precedence over Undo history and the previous snapshot',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  const saved=await a.evaluate(async()=>{
+   const previous=JSON.parse(movie30UnsavedJson());
+   state.letterboxdMeta['fixture-0012'].note='Latest persisted review';
+   if(!await save())throw Error('Could not persist the latest review');
+   const current=(await movie30ReadDisk()).db;
+   previous.updatedAt=state.updatedAt+60000;
+   movie30SealState(previous);
+   const db=await openMovie30Db();
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction('snapshots','readwrite');
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+    tx.objectStore('snapshots').put({id:'previous',json:JSON.stringify(previous),updatedAt:previous.updatedAt});
+   });
+   return JSON.parse(current).letterboxdMeta['fixture-0012'].note;
+  });
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0012'].note,saved);
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+  assert.deepEqual(await a.evaluate(async()=>{
+   const archive=await movie30ReadConflictArchive();
+   const key='movie30_change_history_v66';
+   const history=(await movie30ReadDbRecord(key))?.records||JSON.parse(localStorage.getItem(key)||'[]');
+   return {archived:!!archive?.entries?.length,undo:history.some(h=>h.c?.some(d=>d.f==='letterboxdMeta'&&d.k==='fixture-0012'))};
+  }),{archived:false,undo:true});
+ }finally{await context.close()}
+});
 test('MULTITAB: repeated IndexedDB-only saves retain proof that the old localStorage copy is superseded',async()=>{
  const {context,a,b}=await pair();try{
   await b.close();
@@ -224,6 +253,50 @@ for(const dirty of [false,true])test('MULTITAB: another recovery '+(dirty?'still
   assert.equal(await b.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='After recovery';return save()}),true);
   await b.reload();await ready(b);
   assert.equal((await snapshot(b)).letterboxdMeta['fixture-0013'].note,'After recovery');
+ }finally{await context.close()}
+});
+for(const mode of ['legacy-sealed','legacy-unsealed','current'])test('MULTITAB: a completed recovery stays closed after its chosen snapshot is archived again ('+mode+')',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  await a.evaluate(async()=>{
+   state.letterboxdMeta['fixture-0012'].note='Previously archived draft';
+   await movie30Conflict(await movie30ReadDisk(),'Fixture conflict');
+   state.letterboxdMeta['fixture-0012'].note='Chosen in recovery';
+  });
+  a.once('dialog',dialog=>dialog.accept());
+  const resume=a.getByRole('button',{name:'現在表示中のデータで保存を再開'});
+  if(!await resume.isVisible())await a.getByRole('button',{name:'退避候補を比較して復帰'}).click();
+  await resume.click();
+  await a.locator('#movie30-tab-conflict').waitFor({state:'detached'});
+  const chosen=await a.evaluate(async mode=>{
+   const chosen=(await movie30ReadDisk()).db,marker=await movie30Record('multitab-resolution');
+   if(mode!=='current'){delete marker.accepted;await movie30CloseConflictArchive(marker);}
+   state.letterboxdMeta['fixture-0013'].note='Edit after recovery';
+   if(!await save())throw Error('Save after recovery failed');
+   const old=JSON.parse(chosen);
+   if(mode!=='legacy-sealed')delete old.storageIntegrity;
+   await movie30ArchiveConflictEntries([{source:'local-tab',json:JSON.stringify(old)}]);
+   return chosen;
+  },mode);
+  await a.reload();await ready(a);
+  assert.equal(await a.locator('#movie30-tab-conflict').count(),0);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0013'].note,'Edit after recovery');
+  assert((await a.evaluate(()=>movie30ReadConflictArchive())).entries.length>0);
+  assert.equal(await a.evaluate(()=>{
+   state.letterboxdMeta['fixture-0014'].note='Edit after reopening';
+   return save();
+  }),true);
+  await a.reload();await ready(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0014'].note,'Edit after reopening');
+  await a.evaluate(async chosen=>{
+   const distinct=JSON.parse(chosen);
+   delete distinct.storageIntegrity;
+   distinct.letterboxdMeta['fixture-0014'].note='A genuine unsaved edit';
+   await movie30ArchiveConflictEntries([{source:'local-tab',json:JSON.stringify(distinct)}]);
+  },chosen);
+  await a.reload();await ready(a);
+  await conflict(a);
+  assert.equal((await snapshot(a)).letterboxdMeta['fixture-0014'].note,'Edit after reopening');
  }finally{await context.close()}
 });
 test('MULTITAB: keep the displayed state and retain the older backup without reactivating it',async()=>{

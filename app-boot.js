@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261207b-sync-posters';
+    if (build) build.textContent = 'app build 20261207c-save-recovery';
 
     try {
       // All saved candidates have been read and raw local records archived.
