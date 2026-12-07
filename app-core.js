@@ -389,14 +389,15 @@ async function movie30RestoreStorageLocked(){
   const committed=await movie30Record('multitab-commit');
   const marker=committed?.resolution&&await movie30Record('multitab-resolution');
   const activeCommit=snap?.json&&committed?.json===snap.json&&committed.local===movie30DiskBase?.local;
-  const confirmed=activeCommit&&(movie30DiskBase.local===snap.json||
-   movie30ReceiptHasPreviousLocal(committed,movie30DiskBase)||
-   (marker&&movie30ResolutionId(marker)===committed.resolution))&&
-   movie30Candidate(committed.json,'IndexedDB（確認済みの保存）');
-  // The active snapshot and its receipt share one transaction. Keep previous
-  // snapshots as backups when the receipt proves which current copy was saved.
-  const selected=confirmed?.state.storageIntegrity?confirmed:movie30ChooseCandidate(movie30Candidates);
-  if(selected===confirmed)movie30ActiveResolution=committed.resolution||null;
+  const confirmed=activeCommit?movie30Candidate(committed.json,'IndexedDB（復帰後の保存）'):null;
+  const confirmedRecovery=confirmed?.state.storageIntegrity&&marker&&movie30ResolutionId(marker)===committed.resolution;
+  // A verified ordinary save makes the IndexedDB previous slot a backup.
+  // Keep the existing checks for other legacy copies and conflicting recovery data.
+  const hasVerifiedCurrent=confirmed?.state.storageIntegrity&&
+   (movie30DiskBase.local===snap.json||movie30ReceiptHasPreviousLocal(committed,movie30DiskBase));
+  const candidates=hasVerifiedCurrent?movie30Candidates.filter(c=>c.source!=='indexedDB previous'):movie30Candidates;
+  const selected=confirmedRecovery?confirmed:movie30ChooseCandidate(candidates);
+  if(confirmedRecovery)movie30ActiveResolution=committed.resolution;
   state=normalizeState(deepCopy(selected.state));
   window.__movie30RestoredFrom=selected.source;
   // A newer partial record can still contain a valid addition or review.
