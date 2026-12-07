@@ -2,7 +2,7 @@
 const {launch,ready,origin,assert}=require('./harness.cjs');
 (async()=>{
  const browser=await launch();try{
-  for(const mode of ['all-stalled','direct-stalled','put-stalled','different-trigger','old-unrated']){
+  for(const mode of ['all-stalled','direct-stalled','put-stalled','different-trigger','old-unrated','cached-only']){
    const page=await browser.newPage();await page.goto(origin);await ready(page);await page.waitForTimeout(1600);
    const result=await page.evaluate(async mode=>{
     const originalFetch=window.fetch,read=window.Movie30LbTransport.read;
@@ -16,7 +16,11 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
     const content=text=>new Response(JSON.stringify({content:btoa(text),sha:'synthetic'}),{status:200});
     const stalled=signal=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('synthetic abort','AbortError')),{once:true}));
     document.getElementById('lbUsername').value='gjbkic';
-    if(['put-stalled','different-trigger'].includes(mode))localStorage.setItem('movie30_gpt_sync_token_v1','synthetic-not-a-credential');
+    if(mode==='put-stalled')localStorage.setItem('movie30_gpt_sync_token_v1','synthetic-not-a-credential');
+    if(mode==='different-trigger'){
+     localStorage.setItem('movie30_github_sync_token_v1','synthetic-current-setting');
+     localStorage.setItem('movie30_gpt_sync_token_v1','synthetic-obsolete-setting');
+    }
     if(mode==='old-unrated'){
      parseLbRss=()=>[{title:'Fictional old unrated title',year:'1998',watchedDate:'2000-01-01'}];
      enrichFromTmdb=async record=>{enrichments++;return record;};
@@ -24,6 +28,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
     window.fetch=async(url,opt={})=>{
      url=String(url);
      if(url.startsWith('https://api.github.com/')){
+      if(mode==='different-trigger'&&opt.headers.Authorization!=='Bearer synthetic-current-setting')throw Error('Used stale credentials');
       const name=new URL(url).pathname.split('/').pop();calls.push((opt.method||'GET')+' '+name);
       if(name==='letterboxd-sync-trigger.txt'){
        if(opt.method==='PUT'){
@@ -39,6 +44,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
      }
      if(/letterboxd\.com|allorigins|corsproxy|codetabs/.test(url)){
       calls.push('rss-attempt');
+      if(mode==='cached-only')return new Response('unavailable',{status:503});
       if(mode==='all-stalled'||(mode==='direct-stalled'&&url.startsWith('https://letterboxd.com/')))return stalled(opt.signal);
       return new Response(rss,{status:200});
      }
@@ -53,6 +59,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
    if(mode==='all-stalled'){assert.equal(result.ok,false);assert.deepEqual(result.deadlines,[5000,5000,5000,5000]);assert.equal(result.calls.length,4);assert.match(result.status,/同期できませんでした/)}
    if(mode==='direct-stalled'){assert.equal(result.ok,true);assert.deepEqual(result.deadlines,[5000,5000]);assert.equal(result.calls.length,2)}
    if(mode==='old-unrated'){assert.equal(result.ok,true);assert.equal(result.enrichments,0);assert.match(result.status,/古い未評価 1件は保留/)}
+   if(mode==='cached-only'){assert.equal(result.ok,true);assert.match(result.status,/最新版は取得できませんでした.*保存済みRSS/)}
    if(mode==='put-stalled'){assert.equal(result.ok,true);assert.equal(result.calls.filter(x=>x==='PUT letterboxd-sync-trigger.txt').length,1);assert.equal(result.calls.filter(x=>x==='rss-attempt').length,1)}
    if(mode==='different-trigger'){assert.equal(result.ok,true);assert.equal(result.polls,2);assert.equal(result.calls.filter(x=>x==='GET letterboxd-gjbkic.xml').length,1);assert.equal(result.calls.includes('rss-attempt'),false)}
    console.log('LB_SYNC_DEADLINE_PASS '+mode);await page.close();
