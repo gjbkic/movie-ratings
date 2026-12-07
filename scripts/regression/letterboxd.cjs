@@ -5,6 +5,7 @@ const {launch,origin,ready,snapshot,reload,assert}=require('./harness.cjs');
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage();
   const rss='<?xml version="1.0"?><rss xmlns:letterboxd="https://letterboxd.com"><channel><item><title>Fixture Film 12</title><letterboxd:filmTitle>Fixture Film 12</letterboxd:filmTitle><letterboxd:filmYear>2012</letterboxd:filmYear><letterboxd:memberRating>1</letterboxd:memberRating><letterboxd:watchedDate>2026-01-02</letterboxd:watchedDate><link>https://letterboxd.com/fixture-user/film/synthetic-film/</link><description>synthetic imported review</description></item></channel></rss>';
   let requests=0,feed=rss;await page.route('https://letterboxd.com/**',r=>{requests++;return r.fulfill({contentType:'application/xml',body:feed})});
+  await page.route('https://r.jina.ai/**',r=>r.fulfill({contentType:'text/plain',body:feed}));
   await page.goto(origin);await ready(page);const before=await snapshot(page);
   for(let i=0;i<2;i++)assert.equal(await page.evaluate(()=>syncLetterboxd(false)),true);
   assert(requests>=2,'Must exercise the mocked RSS network path');await page.evaluate(()=>window.__movie30PendingSave);
