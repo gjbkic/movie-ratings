@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updatedAt": "2026-11-30T01:18:19.857217+00:00",
+  "updatedAt": "2026-12-07T01:10:40.891582+00:00",
   "catalogSize": 731,
-  "matchedCount": 866,
+  "matchedCount": 867,
   "newCount": 0,
   "unmatchedCount": 41,
   "films": {
@@ -134053,6 +134053,104 @@
       "castCheckedAt": "2026-11-30T01:18:19.857172+00:00",
       "castResolverVersion": 2,
       "tmdbId": 1678,
+      "type": "movie"
+    },
+    "custom-1796227234119-pi78": {
+      "cast": [
+        {
+          "id": 47,
+          "name": "ビョーク",
+          "originalName": "Björk",
+          "role": "Selma Jezkova"
+        },
+        {
+          "id": 50,
+          "name": "カトリーヌ・ドヌーヴ",
+          "originalName": "Catherine Deneuve",
+          "role": "Kathy"
+        },
+        {
+          "id": 52,
+          "name": "デヴィッド・モース",
+          "originalName": "David Morse",
+          "role": "Bill Houston"
+        },
+        {
+          "id": 53,
+          "name": "ピーター・ストーメア",
+          "originalName": "Peter Stormare",
+          "role": "Jeff"
+        },
+        {
+          "id": 6748,
+          "name": "Joel Grey",
+          "originalName": "Joel Grey",
+          "role": "Oldrich Novy"
+        },
+        {
+          "id": 2617,
+          "name": "Cara Seymour",
+          "originalName": "Cara Seymour",
+          "role": "Linda Houston"
+        },
+        {
+          "id": 6749,
+          "name": "Vladica Kostic",
+          "originalName": "Vladica Kostic",
+          "role": "Gene Jezkova"
+        },
+        {
+          "id": 1642,
+          "name": "ジャン＝マルク・バール",
+          "originalName": "Jean-Marc Barr",
+          "role": "Norman"
+        },
+        {
+          "id": 6750,
+          "name": "Vincent Paterson",
+          "originalName": "Vincent Paterson",
+          "role": "Samuel"
+        },
+        {
+          "id": 6751,
+          "name": "シオバン・ファロン・ホーガン",
+          "originalName": "Siobhan Fallon Hogan",
+          "role": "Brenda"
+        },
+        {
+          "id": 6752,
+          "name": "ジェリコ・イヴァネク",
+          "originalName": "Željko Ivanek",
+          "role": "District Attorney"
+        },
+        {
+          "id": 1646,
+          "name": "ウド・キア",
+          "originalName": "Udo Kier",
+          "role": "Dr. Porkorny"
+        },
+        {
+          "id": 6121,
+          "name": "Jens Albinus",
+          "originalName": "Jens Albinus",
+          "role": "Morty"
+        },
+        {
+          "id": 6753,
+          "name": "Reathel Bean",
+          "originalName": "Reathel Bean",
+          "role": "Judge"
+        },
+        {
+          "id": 6754,
+          "name": "Mette Berggreen",
+          "originalName": "Mette Berggreen",
+          "role": "Receptionist"
+        }
+      ],
+      "castCheckedAt": "2026-12-07T01:10:40.891532+00:00",
+      "castResolverVersion": 2,
+      "tmdbId": 16,
       "type": "movie"
     }
   },
