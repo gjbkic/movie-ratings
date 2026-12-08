@@ -1996,13 +1996,16 @@ function rrPreviewHtml(r,m){
    const f=filmById(id),c=m.stats.counts.get(id)||0,never=c===0;
    if(!rrRankMatches(f,genres,never))return '';
    shown++;const addDivider=never&&!divider;if(never)divider=true;
+   const star=r.starJudgments?.[id];
+   const starLabel=star&&rrStarOptions.find(([key])=>key===star)?.[1];
    // Keep global positions even when the visible list is filtered.
    return (addDivider?
       '<div class="rr-rank-divider">未比較の作品 '+(m.ids.length-m.seenCount)+'本（順位未判定・下位という意味ではありません）</div>':'')+
      '<div class="rr-rank-row'+(never?' rr-rank-unseen':'')+'"><b>'+
        (never?'—':(i+1))+'</b>'+
        '<button type="button" class="rr-rank-title-button" data-rr-rank-detail="'+encodeURIComponent(id)+'">'+
-       esc(displayTitle(f))+'<small>'+(never?'未比較・順位未判定':
+       esc(displayTitle(f))+' <span class="rr-rank-star'+(starLabel?'':' rr-rank-star-unset')+'">'+
+       (starLabel||'星未判定')+'</span><small>'+(never?'未比較・順位未判定':
          c+' ペア判断 · 暫定順位')+'</small></button>'+
        '<button type="button" class="rr-rank-edit-button" data-rr-rank-edit="'+encodeURIComponent(id)+'">比較・修正</button></div>';
  }).join('');
@@ -2479,6 +2482,8 @@ body.rr-immersive-on #page-rerank{position:fixed!important;inset:0!important;dis
 .rr-rank-scroll{overflow:visible;max-height:none;margin-top:12px;border-top:1px solid #394351}
 .rr-rank-row{display:grid;grid-template-columns:32px minmax(0,1fr) 65px;gap:9px;padding:10px 3px;border-bottom:1px solid #283a4d;align-items:center;font-size:12px}
 .rr-rank-row b{color:#a6beeb}.rr-rank-row small{color:#8b9ab0;text-align:right;font-size:10px}
+.rr-rank-star{display:inline-block;color:#ffe2a3;background:#30291c;border:1px solid #665233;border-radius:5px;padding:1px 5px;font-size:11px;white-space:nowrap}
+.rr-rank-star-unset{color:#aabbd0;background:transparent;border-color:transparent}
 .rr-tie-backdrop{position:fixed;z-index:11010;inset:0;background:rgba(2,6,13,.76);display:flex;align-items:center;justify-content:center;padding:15px}
 .rr-tie-dialog{background:#17263d;border:1px solid #53729d;border-radius:15px;width:min(100%,560px);max-height:84dvh;overflow-y:auto;padding:14px}
 .rr-tie-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:12px;font-size:15px}
