@@ -77,9 +77,14 @@ async function movie30ArchivePlainConflictEntries(entries){
   };
  }catch(_){movie30ConflictArchiveError='端末の退避領域に保存できませんでした';resolve(false)}});
 }
-async function movie30ReadConflictArchive(){
- const raw=await movie30ReadDbRecord('multitab-conflicts');
- const packed=await movie30ReadDbRecord(MOVIE30_CONFLICT_PACKED_KEY);
+async function movie30ReadConflictArchive({summaryIfClosed=false}={}){
+ const [raw,packed]=await Promise.all([
+  movie30ReadDbRecord('multitab-conflicts'),movie30ReadDbRecord(MOVIE30_CONFLICT_PACKED_KEY)
+ ]);
+ if(summaryIfClosed&&(raw?.entries?.length||packed?.entries?.length)&&
+    !movie30ActiveConflictEntries(raw||{}).length&&!movie30ActiveConflictEntries(packed||{}).length){
+  return {id:'multitab-conflicts',entries:[],active:false};
+ }
  if(!packed?.entries?.length)return raw;
  const entries=await Promise.all(packed.entries.map(async ({source,data})=>{
   const json=await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).text();

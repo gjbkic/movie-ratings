@@ -32,6 +32,55 @@ test('MULTITAB: large equivalent snapshots do not crowd out distinct comparison 
  }finally{await context.close()}
 });
 function payload(s){const x=structuredClone(s);delete x.updatedAt;delete x.storageIntegrity;return x;}
+test('MULTITAB: startup and save reuse verified data without unpacking 34 closed backups',async()=>{
+ const {context,a,b}=await pair();try{
+  await b.close();
+  await a.evaluate(async()=>{
+   state.letterboxdMeta['fixture-0012'].note='Verified startup content';
+   if(!await save())throw Error('Could not prepare committed snapshot');
+   const json=movie30UnsavedJson();
+   const data=await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+   const db=await openMovie30Db();
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction('snapshots','readwrite');
+    tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+    tx.objectStore('snapshots').put({id:MOVIE30_CONFLICT_PACKED_KEY,active:false,
+     entries:Array.from({length:34},(_,i)=>({source:'archived-'+i,data,chars:json.length}))});
+   });
+  });
+  await a.addInitScript(()=>{
+   window.backupReads=0;window.startupWrites=0;
+   window.DecompressionStream=new Proxy(DecompressionStream,{construct(target,args){
+    if(new Error().stack.includes('app-conflict-recovery.js'))window.backupReads++;
+    return Reflect.construct(target,args);
+   }});
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(value,...args){
+    if(value?.id==='current')window.startupWrites++;
+    return put.call(this,value,...args);
+   };
+  });
+  await a.reload();await ready(a);
+  assert.deepEqual(await a.evaluate(()=>({
+   reads:window.backupReads,writes:window.startupWrites,note:state.letterboxdMeta['fixture-0012'].note,
+   stopped:!!window.__movie30TabConflict
+  })),{reads:0,writes:0,note:'Verified startup content',stopped:false});
+  assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Edit after startup';return save();}),true);
+  let requests=0;
+  await a.route('https://letterboxd.com/**',route=>{
+   requests++;
+   return route.fulfill({contentType:'application/xml',body:'<rss><channel></channel></rss>'});
+  });
+  assert.equal(await a.evaluate(()=>syncLetterboxd(false)),true);
+  assert.equal(requests,1,'Closed backups must not delay or block manual sync');
+  assert.equal(await a.evaluate(()=>window.backupReads),0);
+  const restored=await a.evaluate(async()=>{
+   const archive=await movie30ReadConflictArchive();
+   return {active:archive.active,entries:archive.entries.length,reads:window.backupReads};
+  });
+  assert.deepEqual(restored,{active:false,entries:34,reads:34});
+ }finally{await context.close()}
+});
 test('MULTITAB: retry a stopped tab on a verified closed archive without discarding its newer draft',async()=>{
  const {context,a,b}=await pair();try{
   await b.close();
