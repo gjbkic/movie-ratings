@@ -29,13 +29,11 @@ function rrBindDetails(root){
 
 // Uses the same image service as the film detail panel, including its cache.
 const rrPosterAPI=()=>window.__movie30PosterBridge84||null;
-const rrPosterMeta=f=>rrPosterAPI()?.meta?.(f)||null;
-const rrPosterUrl=(path,size)=>rrPosterAPI()?.url?.(path,size)||'';
+const rrPosterSource=(f,size)=>f&&rrPosterAPI()?.source(f,size)||'';
 const rrPosterQueue=f=>rrPosterAPI()?.queue?.(f);
 let rrWarmToken=0;const rrPreloadedImages=new Map(),rrPrefetching=new Set();
 function rrPosterSize(){return typeof window!=='undefined'&&window.innerWidth>760?'w342':'w185'}
-function rrPreloadSource(path){
- const url=rrPosterUrl(path,rrPosterSize());
+function rrPreloadSource(url){
  if(!url||typeof Image!=='function'||rrPreloadedImages.has(url))return;
  const img=new Image();img.decoding='async';img.src=url;
  rrPreloadedImages.set(url,img);
@@ -43,12 +41,12 @@ function rrPreloadSource(path){
 }
 function rrPreloadFilm(f){
  if(!f||rrPrefetching.has(f.id))return;
- const path=rrPosterMeta(f)?.path;
- if(path){rrPreloadSource(path);return}
+ const src=rrPosterSource(f,rrPosterSize());
+ if(src){rrPreloadSource(src);return}
  const api=rrPosterAPI();
- if(!api?.load||!api?.hasCredential?.())return;
+ if(!api?.loadShared||!api?.hasCredential?.())return;
  rrPrefetching.add(f.id);
- Promise.resolve().then(()=>api.load(f)).then(found=>{if(found)rrPreloadSource(found)}).catch(()=>{}).finally(()=>rrPrefetching.delete(f.id));
+ api.loadShared(f,rrPosterSize()).then(rrPreloadSource).catch(()=>{}).finally(()=>rrPrefetching.delete(f.id));
 }
 function rrWarmNext(r){
  const token=++rrWarmToken;
@@ -1480,9 +1478,8 @@ function rrStarBoundaryTriad(r,m,threshold){
 }
 function rrFilmCard(id,m,r){
  const f=filmById(id);if(!f)return '';
- const path=rrPosterMeta(f)?.path;
  const size=rrPosterSize();
- const src=rrPosterUrl(path,size);
+ const src=rrPosterSource(f,size);
  const photo='<img class="movie30-poster84" data-poster-id="'+esc(id)+
     '" data-poster-size="'+size+'" alt="" decoding="async" loading="eager" fetchpriority="high"'+(src?' src="'+esc(src)+'"':'')+'>';
  const index=m.order.indexOf(id);
@@ -1789,8 +1786,7 @@ function rrRankWorkRow(other,focus,rank,note,relation=''){
 function rrRankWorkbenchHtml(r,m,id){
  if(!m.ids.includes(id))return '';
  const film=filmById(id),pos=m.order.indexOf(id),rank=pos<m.seenCount?pos+1:null,
-  name=displayTitle(film||{title:id}),path=rrPosterMeta(film)?.path,
-  poster=rrPosterUrl(path,'w185'),direct=rrLatestDirectFor(r,m,id);
+  name=displayTitle(film||{title:id}),poster=rrPosterSource(film,'w185'),direct=rrLatestDirectFor(r,m,id);
  const detail=entries=>entries.length?entries.map(x=>rrRankWorkRow(
   x.id,id,x.rank,'比較#'+(x.eventIndex+1)+(x.held?' · 循環で保留中':' · 最新の直接判断'),
   x.relation==='above'?'up':x.relation==='below'?'down':'')).join(''):
@@ -2353,7 +2349,7 @@ function rrRender(){
    rrPosterQueue(f);
    // Display cached posters even when the remote credential has been removed.
    const img=root.querySelector('[data-rr-pick="'+encodeURIComponent(id)+'"] img.movie30-poster84');
-   const url=rrPosterUrl(rrPosterMeta(f)?.path,rrPosterSize());
+   const url=rrPosterSource(f,rrPosterSize());
    if(img&&url&&img.getAttribute('src')!==url)img.src=url;
   }
   rrWarmNext(r);

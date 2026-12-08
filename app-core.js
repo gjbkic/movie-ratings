@@ -9452,6 +9452,17 @@ const posterMeta84=f=>{
   return p;
 };
 const posterUrl84=(path,size='w185')=>posterValid84(path)?POSTER_CDN84+size+path:'';
+let posterCatalog84={};
+function posterPath84(f){
+  const stored=posterMeta84(f)?.path;
+  if(posterValid84(stored))return stored;
+  const row=posterCatalog84[f.id],tmdbId=Number(titleInfo(f).tmdbId||f.tmdbId);
+  if(!posterValid84(row?.posterPath)||(tmdbId&&row.tmdbId&&tmdbId!==Number(row.tmdbId)))return '';
+  if(posterPinnedMovie84(f)||[titleInfo(f).title,titleInfo(f).englishTitle].map(normPoster84)
+    .some(title=>title==='パーフェクトブルー講座'||title==='perfectbluelectureseries'))return '';
+  return row.posterPath;
+}
+const posterSource84=(f,size='w185')=>window.__movie30OfficialCover?.(f.id)||posterUrl84(posterPath84(f),size);
 function normPoster84(t){return String(t||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');}
 const posterTasks84=[],queuedPoster84=new Map();let fetchingPoster84=0,savePosterTimer84=0;
 const posterLookup84=new Map();
@@ -9595,25 +9606,25 @@ async function loadPoster84(f,force=false){
 }
 function setPosterSources84(id,path){
   if(!posterValid84(path))return;
-  document.querySelectorAll('.movie30-poster84[data-poster-id]').forEach(img=>{
-    if(img.dataset.posterId!==id)return;
-    const url=posterUrl84(path,img.dataset.posterSize||'w185');
+  document.querySelectorAll('.movie30-poster84[data-poster-id="'+CSS.escape(id)+'"]').forEach(img=>{
+    const url=window.__movie30OfficialCover?.(id)||posterUrl84(path,img.dataset.posterSize||'w185');
     if(url&&img.getAttribute('src')!==url)img.src=url;
     img.classList.add('movie30-poster-loaded84');
     img.parentElement?.classList.add('movie30-has-poster84');
   });
 }
 function clearPosterSources84(id){
-  document.querySelectorAll('.movie30-poster84[data-poster-id]').forEach(img=>{
-    if(img.dataset.posterId!==id)return;
+  document.querySelectorAll('.movie30-poster84[data-poster-id="'+CSS.escape(id)+'"]').forEach(img=>{
     img.removeAttribute('src');
     img.classList.remove('movie30-poster-loaded84');
     img.parentElement?.classList.remove('movie30-has-poster84');
   });
 }
-function queuePoster84(f,force=false){
+function queuePoster84(f,force=false,priority=false){
   if(!f||!getTmdbCredential())return;
   const p=posterMeta84(f);
+  if(!force&&(window.__movie30OfficialCover?.(f.id)||
+     (!posterValid84(p?.path)&&posterPath84(f))))return;
   if(!force&&posterValid84(p?.path)){
     setPosterSources84(f.id,p.path);
     // Old posters were not checked against the original title when fetched
@@ -9622,11 +9633,17 @@ function queuePoster84(f,force=false){
     force=true;
   }
   if(!force&&posterCheckedRecently84(f,p))return;
-  if(queuedPoster84.has(f.id))return queuedPoster84.get(f.id);
+  if(queuedPoster84.has(f.id)){
+    if(priority){
+      const index=posterTasks84.findIndex(item=>item.id===f.id);
+      if(index>0)posterTasks84.unshift(...posterTasks84.splice(index,1));
+    }
+    return queuedPoster84.get(f.id);
+  }
   let resolve;
   const pending=new Promise(done=>{resolve=done;});
   queuedPoster84.set(f.id,pending);
-  posterTasks84.push({id:f.id,force,resolve});runPosterQueue84();
+  posterTasks84[priority?'unshift':'push']({id:f.id,force,resolve});runPosterQueue84();
   return pending;
 }
 function runPosterQueue84(){
@@ -9635,9 +9652,12 @@ function runPosterQueue84(){
     const f=filmById(item.id);
     if(!f){queuedPoster84.delete(item.id);item.resolve(null);continue;}
     fetchingPoster84++;
+    const identity=posterIdentity84(f);
     Promise.resolve().then(()=>loadPoster84(f,item.force)).then(path=>{
+      const current=filmById(item.id);
+      if(!current||posterIdentity84(current)!==identity)return null;
       if(path)setPosterSources84(item.id,path);
-      else clearPosterSources84(item.id);
+      else if(!posterSource84(current))clearPosterSources84(item.id);
       if(selectedId===item.id)drawPosterDetail84(item.id);
       return path;
     }).catch(e=>{
@@ -9650,9 +9670,11 @@ function runPosterQueue84(){
   }
 }
 function observePoster84(img,f){
-  const p=posterMeta84(f);
-  if(posterValid84(p?.path)){
-    img.src=posterUrl84(p.path,img.dataset.posterSize||'w185');img.classList.add('movie30-poster-loaded84');
+  const src=posterSource84(f,img.dataset.posterSize||'w185');
+  if(src){
+    if(img.getAttribute('src')!==src)img.src=src;
+    img.classList.add('movie30-poster-loaded84');
+    img.parentElement?.classList.add('movie30-has-poster84');
     return;
   }
   if(!getTmdbCredential())return;
@@ -9660,6 +9682,7 @@ function observePoster84(img,f){
     posterIntersection84=new IntersectionObserver(changes=>{
       for(const e of changes)if(e.isIntersecting){
         posterIntersection84.unobserve(e.target);
+        if(!e.target.isConnected)continue;
         const film=filmById(e.target.dataset.posterId);
         if(film)queuePoster84(film);
       }
@@ -9675,7 +9698,6 @@ function putPoster84(el,id,mode){
   img.dataset.posterSize=mode==='detail'?'w342':'w185';
   img.alt=displayTitle(f)+' のポスター';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
   el.classList.add(mode==='rank'?'movie30-rank-poster84':'movie30-watch-poster84');
-  if(posterValid84(posterMeta84(f)?.path))el.classList.add('movie30-has-poster84');
   if(mode==='rank')el.dataset.title84=displayTitle(f);
   el.appendChild(img);
   observePoster84(img,f);
@@ -9787,26 +9809,31 @@ if(posterSheet84){
 function drawPosterDetail84(id){
   if(!posterDetail84)return;
   const f=filmById(id);if(!f)return;
-  const m=posterMeta84(f),official=window.__movie30OfficialCover?.(id),url=official||posterUrl84(m?.path,'w185');
+  const official=window.__movie30OfficialCover?.(id),url=posterSource84(f);
   const hasCredential=!!getTmdbCredential();
   if(!posterDetail84.querySelector('img')){
-    posterDetail84.innerHTML='<img class="movie30-poster84" data-poster-size="w185" alt="ポスター" decoding="async">'
+    posterDetail84.innerHTML='<img class="movie30-poster84" data-poster-size="w185" alt="ポスター" decoding="async" referrerpolicy="no-referrer">'
       +'<div><button type="button" id="posterReload84">TMDbからポスター取得・更新</button>'
       +'<small id="posterStatus84"></small><small>画像提供：The Movie Database (TMDb)</small></div>';
   }
-  const img=posterDetail84.querySelector('img'),encoded=encodeURIComponent(id);
-  if(img.dataset.posterId!==encoded){
+  let img=posterDetail84.querySelector('img');
+  if(img.dataset.posterId!==id){
     posterIntersection84?.unobserve(img);
-    img.dataset.posterId=encoded;
+    // A reused image can retain its previous decoded frame during a source change.
+    const replacement=img.cloneNode(false);
+    for(const attr of ['src','srcset','role','tabindex','aria-label'])replacement.removeAttribute(attr);
+    replacement.classList.remove('movie30-poster-loaded84');
+    replacement.dataset.posterId=id;
+    img.replaceWith(replacement);img=replacement;
   }
   if(url){
     posterIntersection84?.unobserve(img);
     if(img.getAttribute('src')!==url)img.src=url;
     img.classList.add('movie30-poster-loaded84');
   }else{
-    img.removeAttribute('src');
+    if(img.hasAttribute('src'))img.removeAttribute('src');
     img.classList.remove('movie30-poster-loaded84');
-    observePoster84(img,f);
+    queuePoster84(f,false,true);
   }
   const status=posterDetail84.querySelector('#posterStatus84');
   const message=official?'公式ジャケットを表示中':url?'ポスター取得済み':hasCredential?'未取得：画面に表示されると自動取得します':'TMDb APIキーを設定すると取得できます';
@@ -9814,7 +9841,7 @@ function drawPosterDetail84(id){
   const btn=posterDetail84.querySelector('#posterReload84');
   if(btn)btn.onclick=()=>{
     status.textContent=getTmdbCredential()?'更新中…':'TMDb APIキーが必要です';
-    if(getTmdbCredential())queuePoster84(f,true);
+    if(getTmdbCredential())queuePoster84(f,true,true);
   };
 }
 
@@ -9924,10 +9951,17 @@ updateRankPosterMode84();
 window.__movie30PosterBridge84={
   meta:posterMeta84,
   url:posterUrl84,
+  source:posterSource84,
+  setCatalog:films=>{
+    posterCatalog84=films;
+    if(selectedId&&document.getElementById('sheetBg')?.classList.contains('open'))drawPosterDetail84(selectedId);
+  },
   queue:queuePoster84,
-  loadShared:async f=>{
-    const path=posterMeta84(f)?.path;
-    return posterValid84(path)?path:await queuePoster84(f)||null;
+  loadShared:async (f,size='w185')=>{
+    const source=posterSource84(f,size);
+    if(source)return source;
+    const path=await queuePoster84(f);
+    return posterSource84(f,size)||posterUrl84(path,size);
   },
   load:loadPoster84,
   hasCredential:()=>!!getTmdbCredential()
