@@ -520,13 +520,14 @@ function rrQuantile(sorted,q){
  if(!sorted.length)return 0;
  return sorted[Math.min(sorted.length-1,Math.floor((sorted.length-1)*q))];
 }
+const rrTargetPairs=8,rrTargetOpponents=5;
 function rrProgress(r,m){
  const n=m.ids.length,net=rrNetwork(m),counts=m.stats.counts;
  const compared=m.ids.filter(id=>(counts.get(id)||0)>0).length;
- const depth=m.ids.filter(id=>(counts.get(id)||0)>=8&&(net.degree.get(id)||0)>=5).length;
+ const depth=m.ids.filter(id=>(counts.get(id)||0)>=rrTargetPairs&&(net.degree.get(id)||0)>=rrTargetOpponents).length;
  const confident=m.ids.filter(id=>(counts.get(id)||0)>0&&(m.uncertainty?.get(id)||10)<.58).length;
- const underCount=m.ids.reduce((sum,id)=>sum+Math.max(0,8-(counts.get(id)||0)),0);
- const underDegree=m.ids.reduce((sum,id)=>sum+Math.max(0,5-(net.degree.get(id)||0)),0);
+ const underCount=m.ids.reduce((sum,id)=>sum+Math.max(0,rrTargetPairs-(counts.get(id)||0)),0);
+ const underDegree=m.ids.reduce((sum,id)=>sum+Math.max(0,rrTargetOpponents-(net.degree.get(id)||0)),0);
  const needed=Math.max(Math.ceil((n-compared)/2),Math.ceil(underCount/6),
   Math.ceil(underDegree/6),Math.ceil((net.components.length-1)/2));
  const judged=r.events.filter(e=>Array.isArray(e.groups)&&e.groups.length>0).length;
@@ -1258,6 +1259,46 @@ function rrIndirectAuditTriad(r,m,used){
  }
  return null;
 }
+function rrRecentWatch(id,now){
+ const f=filmById(id),m=state.letterboxdMeta?.[id]||{};
+ const timestamp=value=>{
+  const t=typeof value==='number'?value:Date.parse(value||'');
+  return Number.isFinite(t)&&t>0&&t<=now+86400000?t:0;
+ };
+ const watched=[m.reportedWatchedDate,m.lastWatchedDate,m.watchedDate,f?.watchedDate,
+  ...(Array.isArray(m.watchHistory)?m.watchHistory.map(entry=>entry?.date):[])];
+ const latest=Math.max(0,...watched.map(timestamp));
+ return latest||Math.max(timestamp(m.addedDate),timestamp(f?.added?Number(f._seq):0));
+}
+function rrRecentTriad(m,net,used,counter){
+ const now=Date.now(),since=now-30*86400000,{order,stats}=m;
+ const focus=order.filter(id=>
+  (stats.counts.get(id)||0)<rrTargetPairs||(net.degree.get(id)||0)<Math.min(rrTargetOpponents,order.length-1))
+  .map(id=>({id,at:rrRecentWatch(id,now)})).filter(x=>x.at>=since)
+  .sort((a,b)=>b.at-a.at||(stats.counts.get(a.id)||0)-(stats.counts.get(b.id)||0));
+ if(!focus.length)return null;
+ const positions=new Map(order.map((id,i)=>[id,i]));
+ for(const {id} of focus){
+  const rank=stats.counts.get(id)?positions.get(id):Math.floor(m.seenCount/2);
+  const pair=other=>stats.pairs.get(rrPairKey(id,other))?.n||0;
+  const connected=other=>stats.counts.get(other)>0;
+  const compare=(a,b)=>pair(a)-pair(b)||Number(connected(b))-Number(connected(a))||
+   Math.abs(positions.get(a)-rank)-Math.abs(positions.get(b)-rank);
+  const partners=order.filter(other=>other!==id).sort(compare).slice(0,18);
+  for(const first of partners){
+   const others=partners.filter(other=>other!==first).sort((a,b)=>pair(a)-pair(b)||
+    Number(connected(b))-Number(connected(a))||
+    Number((positions.get(a)<rank)===(positions.get(first)<rank))-
+    Number((positions.get(b)<rank)===(positions.get(first)<rank))||compare(a,b));
+   const second=others.find(other=>!used.has(rrTriadSig([id,first,other])));
+   if(second){
+    const trio=[id,first,second],offset=counter%trio.length;
+    return trio.slice(offset).concat(trio.slice(0,offset));
+   }
+  }
+ }
+ return null;
+}
 function rrChooseTriad(r,mode=r.mode){
  const m=rrModel(r),ids=m.order,n=ids.length;if(n<3)return ids;
  const stats=m.stats,net=rrNetwork(m);
@@ -1267,6 +1308,11 @@ function rrChooseTriad(r,mode=r.mode){
  const pair=(a,b)=>stats.pairs.get(rrPairKey(a,b))?.n||0;
  const seen=ids.filter(id=>count(id)>0),unseen=ids.filter(id=>count(id)===0);
  const counter=r.events.length+r.skips.length;
+ // Keep one slot in four for the existing checks and older works.
+ if(mode==='local'&&counter%4!==3){
+  const recent=rrRecentTriad(m,net,used,counter);
+  if(recent)return recent;
+ }
  // Finish targeted comparisons along a large rise or fall before
  // returning to genre/top-150/global coverage selection.
  if(mode!=='conflict'){

@@ -209,6 +209,35 @@ let browser;
  await page.locator('.rr-optional').filter({has:page.locator('[data-rr-cycle]')}).locator('summary').click();
  await page.locator('[data-rr-cycle]').first().click();
  assert(await page.locator('#rrCycleCommit').isVisible(),'Historical cycle recheck uses the arrow editor');
- assert.deepEqual(errors,[]);console.log('PASS title taps, keyboard details, poster judgments, history, title/year search, combined filters, global ranks and data preservation, pair corrections, legacy records, idempotence, reversal confirmation, cycle arrows, ties, explicit commit, Undo, flat navigation, progress export and history batches');
+ assert.deepEqual(errors,[]);
+ const recentContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await isolate(recentContext,{seed});
+ await recentContext.addInitScript(seed=>localStorage.setItem('movie30_data_v1',JSON.stringify(seed)),seed);
+ const recent=await recentContext.newPage();recent.on('dialog',dialog=>dialog.accept());
+ await recent.goto(origin);await ready(recent);
+ const latest='fixture-0012',nextRecent='fixture-0013';
+ await recent.evaluate(([latest,nextRecent])=>{
+  state.letterboxdMeta[latest].watchHistory=[{date:new Date().toISOString().slice(0,10)}];
+  state.letterboxdMeta[nextRecent].reportedWatchedDate=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  delete state.rerankV2;
+ },[latest,nextRecent]);
+ await recent.locator('[data-page="rerank"]').click();
+ const progress=()=>recent.evaluate(id=>{
+  const {stats,order}=window.__movie30RerankV120.model();
+  const shown=[...document.querySelectorAll('[data-rr-pick]')].map(el=>decodeURIComponent(el.dataset.rrPick));
+  return {shown,count:stats.counts.get(id)||0,order,
+   opponents:[...stats.pairs.values()].filter(pair=>pair.a===id||pair.b===id).length};
+ },latest);
+ for(let round=0;round<5;round++){
+  const {shown,order}=await progress();
+  if(round!==3)assert(shown.includes(latest),'The same recent title stays prioritized while under-compared');
+  const preferred=round===3?shown.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b)):
+   [latest,...shown.filter(id=>id!==latest).sort((a,b)=>order.indexOf(a)-order.indexOf(b))];
+  for(const id of preferred.slice(0,2))await recent.locator('[data-rr-pick="'+encodeURIComponent(id)+'"] .rr-fast-poster').click();
+ }
+ const depth=await progress();
+ assert(depth.count>=8&&depth.opponents>=5,'The recent title accumulates enough judgments and varied opponents');
+ assert(depth.shown.includes(nextRecent),'After reaching the target, the next recent title gets priority');
+ console.log('PASS new ranking navigation, preserved data, and repeated comparisons for recent titles until sufficiently tested');
  await browser.close();
 })().catch(async e=>{console.error(e);await browser?.close();process.exitCode=1});
