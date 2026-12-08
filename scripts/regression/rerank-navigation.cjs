@@ -210,34 +210,37 @@ let browser;
  await page.locator('[data-rr-cycle]').first().click();
  assert(await page.locator('#rrCycleCommit').isVisible(),'Historical cycle recheck uses the arrow editor');
  assert.deepEqual(errors,[]);
- const recentContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- await isolate(recentContext,{seed});
- await recentContext.addInitScript(seed=>localStorage.setItem('movie30_data_v1',JSON.stringify(seed)),seed);
- const recent=await recentContext.newPage();recent.on('dialog',dialog=>dialog.accept());
- await recent.goto(origin);await ready(recent);
- const latest='fixture-0012',nextRecent='fixture-0013';
- await recent.evaluate(([latest,nextRecent])=>{
-  state.letterboxdMeta[latest].watchHistory=[{date:new Date().toISOString().slice(0,10)}];
-  state.letterboxdMeta[nextRecent].reportedWatchedDate=new Date(Date.now()-86400000).toISOString().slice(0,10);
-  delete state.rerankV2;
- },[latest,nextRecent]);
- await recent.locator('[data-page="rerank"]').click();
- const progress=()=>recent.evaluate(id=>{
+ const coverageContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ await isolate(coverageContext,{seed});
+ const coverage=await coverageContext.newPage();coverage.on('dialog',dialog=>dialog.accept());
+ await coverage.goto(origin);await ready(coverage);
+ const older='fixture-0012',recent='fixture-0013';
+ await coverage.evaluate(([older,recent])=>{
+  const anchors=window.__movie30RerankV120.model().ids.filter(id=>id!==older&&id!==recent);
+  state.letterboxdMeta[older].watchHistory=[{date:'2001-01-01'}];
+  state.letterboxdMeta[recent].watchHistory=[{date:new Date().toISOString().slice(0,10)}];
+  state.rerankV2.events=[
+   {id:'anchor-seed',ids:anchors,groups:anchors.map(id=>[id])},
+   {id:'recent-seed',ids:[anchors[0],recent,anchors[1]],groups:[[anchors[0]],[recent],[anchors[1]]]}
+  ];
+ },[older,recent]);
+ await coverage.locator('[data-page="rerank"]').click();
+ const progress=()=>coverage.evaluate(()=>{
   const {stats,order}=window.__movie30RerankV120.model();
   const shown=[...document.querySelectorAll('[data-rr-pick]')].map(el=>decodeURIComponent(el.dataset.rrPick));
-  return {shown,count:stats.counts.get(id)||0,order,
-   opponents:[...stats.pairs.values()].filter(pair=>pair.a===id||pair.b===id).length};
- },latest);
- for(let round=0;round<5;round++){
-  const {shown,order}=await progress();
-  if(round!==3)assert(shown.includes(latest),'The same recent title stays prioritized while under-compared');
-  const preferred=round===3?shown.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b)):
-   [latest,...shown.filter(id=>id!==latest).sort((a,b)=>order.indexOf(a)-order.indexOf(b))];
-  for(const id of preferred.slice(0,2))await recent.locator('[data-rr-pick="'+encodeURIComponent(id)+'"] .rr-fast-poster').click();
+  return {shown,order,counts:Object.fromEntries(stats.counts),round:state.rerankV2.events.length};
+ });
+ for(let step=0;step<4;step++){
+  const {shown,order,counts,round}=await progress();
+  assert.equal(shown.length,3);
+  const focus=shown[(3-round%3)%3];
+  assert.equal(counts[focus],Math.min(...Object.values(counts)),'The focus is a least-compared title');
+  if(step===0)assert.equal(focus,older,'An older untested title precedes a more-compared recent title');
+  const preferred=shown.slice().sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  for(const id of preferred.slice(0,2))await coverage.locator('[data-rr-pick="'+encodeURIComponent(id)+'"] .rr-fast-poster').click();
  }
  const depth=await progress();
- assert(depth.count>=8&&depth.opponents>=5,'The recent title accumulates enough judgments and varied opponents');
- assert(depth.shown.includes(nextRecent),'After reaching the target, the next recent title gets priority');
- console.log('PASS new ranking navigation, preserved data, and repeated comparisons for recent titles until sufficiently tested');
+ assert(depth.counts[older]>2&&depth.counts[recent]>2,'Both titles receive more comparisons across rounds');
+ console.log('PASS new ranking navigation, data preservation, and coverage priority independent of viewing dates');
  await browser.close();
 })().catch(async e=>{console.error(e);await browser?.close();process.exitCode=1});
