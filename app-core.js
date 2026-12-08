@@ -153,7 +153,7 @@ function movie30ConflictNotice(entries,durable,reason='退避記録の表示'){
 }
 async function movie30ShowArchivedConflicts(){
  let record;
- try{record=await movie30ReadConflictArchive()}
+ try{record=await movie30ReadConflictArchive({summaryIfClosed:true})}
  catch(error){
   window.__movie30RecoveryBlocked=true;
   setSaveStatus('退避候補を読み取れません · 元のデータを保護して保存を停止');
@@ -216,7 +216,7 @@ async function movie30AcceptResolvedSave(disk){
  if(!marker)return false;
  const resolved=await movie30ResolvedCandidate(disk,marker);
  if(!resolved)return false;
- const archive=await movie30ReadConflictArchive();
+ const archive=await movie30ReadConflictArchive({summaryIfClosed:true});
  if(archive?.active!==false){
   const candidates=[disk.db,disk.local,...movie30ActiveConflictEntries(archive||{}).map(e=>e.json)]
    .filter(Boolean).map(json=>movie30Candidate(json,'recovery receipt'));
@@ -245,7 +245,7 @@ async function movie30ResumeClosedConflict(disk){
  if(!marker)return false;
  const resolved=await movie30ResolvedCandidate(disk,marker);
  if(!resolved||movie30Payload(normalizeState(resolved.state))!==movie30Payload(movie30LastSavedJson))return false;
- const archive=await movie30ReadConflictArchive();
+ const archive=await movie30ReadConflictArchive({summaryIfClosed:true});
  if(archive?.active!==false)return false;
  if(marker.alternatives?.length&&draft!==movie30PayloadWithoutPosterChecks(resolved.state)&&
     (!crypto.subtle||marker.alternatives.includes(await movie30ConflictContentHash(draft))))return false;
@@ -368,7 +368,6 @@ async function movie30ArchiveStartup(){
  return new Promise(resolve=>{try{
   const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
   for(const entry of movie30StartupArchive){
-   let hash=2166136261;for(let i=0;i<entry.json.length;i++){hash^=entry.json.charCodeAt(i);hash=Math.imul(hash,16777619)}
    const id='migration-ad:'+entry.id,r=store.get(id);
    r.onsuccess=()=>{if(!r.result)store.put({...entry,id});};
   }
@@ -386,6 +385,16 @@ async function movie30RestoreStorage(){
  // Unsupported coordination must not prevent reading existing data.
  if(!navigator.locks?.request){const result=await restore();await movie30WithLock(()=>{});return result}
  return movie30WithLock(restore);
+}
+let movie30VerifiedStartupJson=null;
+function movie30PersistStartup(){
+ if(movie30VerifiedStartupJson&&(JSON.stringify(state)===movie30VerifiedStartupJson||
+    movie30Payload(state)===movie30Payload(movie30VerifiedStartupJson))){
+  setSaveStatus('自動保存済み · IndexedDB');
+  movie30StorageWarning(false,false);
+  return movie30ReceivePeer();
+ }
+ return save(false);
 }
 async function movie30RestoreStorageLocked(){
  const snap=await movie30ReadSnapshot();
@@ -417,6 +426,7 @@ async function movie30RestoreStorageLocked(){
   const candidates=hasVerifiedCurrent?movie30Candidates.filter(c=>c.source!=='indexedDB previous'):movie30Candidates;
   const selected=confirmedRecovery?confirmed:movie30ChooseCandidate(candidates);
   if(confirmedRecovery)movie30ActiveResolution=committed.resolution;
+  if((confirmedRecovery||hasVerifiedCurrent)&&selected.json===confirmed.json)movie30VerifiedStartupJson=confirmed.json;
   state=normalizeState(deepCopy(selected.state));
   window.__movie30RestoredFrom=selected.source;
   // A newer partial record can still contain a valid addition or review.
@@ -6432,7 +6442,12 @@ const oldSave=save;save=function(...a){const r=oldSave(...a);shadow=snap();retur
 let undoPending=false;
 async function historyUndoArchives(){
  const db=await openMovie30Db();if(!db)return [];
- return new Promise(resolve=>{try{const tx=db.transaction('snapshots','readonly'),r=tx.objectStore('snapshots').getAll();r.onsuccess=()=>resolve((r.result||[]).filter(x=>String(x.id).startsWith('history-undo-')&&x.status!=='complete'));r.onerror=tx.onabort=()=>resolve([])}catch(_){resolve([])}});
+ return new Promise(resolve=>{try{
+  const tx=db.transaction('snapshots','readonly');
+  const r=tx.objectStore('snapshots').getAll(IDBKeyRange.bound('history-undo-','history-undo-\uffff'));
+  r.onsuccess=()=>resolve((r.result||[]).filter(x=>x.status!=='complete'));
+  r.onerror=tx.onabort=()=>resolve([]);
+ }catch(_){resolve([])}});
 }
 async function historyUndoNotice(){
  const rows=await historyUndoArchives();if(!rows.length)return;
