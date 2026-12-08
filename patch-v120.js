@@ -1259,26 +1259,15 @@ function rrIndirectAuditTriad(r,m,used){
  }
  return null;
 }
-function rrRecentWatch(id,now){
- const f=filmById(id),m=state.letterboxdMeta?.[id]||{};
- const timestamp=value=>{
-  const t=typeof value==='number'?value:Date.parse(value||'');
-  return Number.isFinite(t)&&t>0&&t<=now+86400000?t:0;
- };
- const watched=[m.reportedWatchedDate,m.lastWatchedDate,m.watchedDate,f?.watchedDate,
-  ...(Array.isArray(m.watchHistory)?m.watchHistory.map(entry=>entry?.date):[])];
- const latest=Math.max(0,...watched.map(timestamp));
- return latest||Math.max(timestamp(m.addedDate),timestamp(f?.added?Number(f._seq):0));
-}
-function rrRecentTriad(m,net,used,counter){
- const now=Date.now(),since=now-30*86400000,{order,stats}=m;
+function rrUnderComparedTriad(m,net,used,counter){
+ const {order,stats}=m;
+ const count=id=>stats.counts.get(id)||0,opponents=id=>net.degree.get(id)||0;
  const focus=order.filter(id=>
-  (stats.counts.get(id)||0)<rrTargetPairs||(net.degree.get(id)||0)<Math.min(rrTargetOpponents,order.length-1))
-  .map(id=>({id,at:rrRecentWatch(id,now)})).filter(x=>x.at>=since)
-  .sort((a,b)=>b.at-a.at||(stats.counts.get(a.id)||0)-(stats.counts.get(b.id)||0));
+  count(id)<rrTargetPairs||opponents(id)<Math.min(rrTargetOpponents,order.length-1))
+  .sort((a,b)=>count(a)-count(b)||opponents(a)-opponents(b)||m.basePos.get(a)-m.basePos.get(b));
  if(!focus.length)return null;
  const positions=new Map(order.map((id,i)=>[id,i]));
- for(const {id} of focus){
+ for(const id of focus){
   const rank=stats.counts.get(id)?positions.get(id):Math.floor(m.seenCount/2);
   const pair=other=>stats.pairs.get(rrPairKey(id,other))?.n||0;
   const connected=other=>stats.counts.get(other)>0;
@@ -1308,10 +1297,9 @@ function rrChooseTriad(r,mode=r.mode){
  const pair=(a,b)=>stats.pairs.get(rrPairKey(a,b))?.n||0;
  const seen=ids.filter(id=>count(id)>0),unseen=ids.filter(id=>count(id)===0);
  const counter=r.events.length+r.skips.length;
- // Keep one slot in four for the existing checks and older works.
- if(mode==='local'&&counter%4!==3){
-  const recent=rrRecentTriad(m,net,used,counter);
-  if(recent)return recent;
+ if(mode==='local'){
+  const coverage=rrUnderComparedTriad(m,net,used,counter);
+  if(coverage)return coverage;
  }
  // Finish targeted comparisons along a large rise or fall before
  // returning to genre/top-150/global coverage selection.
