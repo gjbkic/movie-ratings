@@ -66,6 +66,13 @@ test('MULTITAB: startup and save reuse verified data without unpacking 34 closed
    stopped:!!window.__movie30TabConflict
   })),{reads:0,writes:0,note:'Verified startup content',stopped:false});
   assert.equal(await a.evaluate(()=>{state.letterboxdMeta['fixture-0013'].note='Edit after startup';return save();}),true);
+  let requests=0;
+  await a.route('https://letterboxd.com/**',route=>{
+   requests++;
+   return route.fulfill({contentType:'application/xml',body:'<rss><channel></channel></rss>'});
+  });
+  assert.equal(await a.evaluate(()=>syncLetterboxd(false)),true);
+  assert.equal(requests,1,'Closed backups must not delay or block manual sync');
   assert.equal(await a.evaluate(()=>window.backupReads),0);
   const restored=await a.evaluate(async()=>{
    const archive=await movie30ReadConflictArchive();
