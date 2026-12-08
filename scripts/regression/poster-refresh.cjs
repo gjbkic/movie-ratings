@@ -1,6 +1,41 @@
 'use strict';
 const {launch,ready,origin,snapshot,assert}=require('./harness.cjs');
+const {readFileSync}=require('node:fs');
+const {runInNewContext}=require('node:vm');
+const {join}=require('node:path');
+async function verifyWorker(){
+ let release,n=0,stored=null;
+ const barrier=new Promise(resolve=>{release=resolve;});
+ const handlers={};
+ const cache={
+  match:async()=>stored?.clone(),
+  put:async(_request,response)=>{await barrier;stored=response;},
+  keys:async()=>[]
+ };
+ runInNewContext(readFileSync(join(__dirname,'../../sw.js'),'utf8'),{
+  self:{registration:{scope:'https://example.test/'},addEventListener:(event,handler)=>{handlers[event]=handler;}},
+  URL,caches:{open:async()=>cache,match:cache.match},fetch:async()=>{n++;return new Response('fixture image');}
+ });
+ const go=()=>{
+  const event={request:new Request('https://image.tmdb.org/t/p/w185/synthetic.jpg'),
+   waitUntil(p){this.write=p;},respondWith(p){this.response=p;}};
+  handlers.fetch(event);return event;
+ };
+ const a=go(),b=go();
+ const reading=Promise.all([a.response,b.response]).then(rows=>Promise.all(rows.map(r=>r.text())));
+ let guard;
+ try{
+  const timeout=new Promise((_,reject)=>{guard=setTimeout(()=>reject(Error('Poster response waited for cache write')),1000);});
+  assert.deepEqual(await Promise.race([reading,timeout]),['fixture image','fixture image']);
+  assert.equal(n,1,'Concurrent views fetch the same URL only once');
+  assert.equal(stored,null);
+ }finally{clearTimeout(guard);release();}
+ await Promise.all([a.write,b.write]);
+ assert.equal(await (await go().response).text(),'fixture image');
+ assert.equal(n,1,'Subsequent views reuse the stored image');
+}
 (async()=>{
+ await verifyWorker();
  const browser=await launch();try{
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await page.goto(origin);await ready(page);await page.waitForTimeout(1600);
@@ -49,6 +84,18 @@ const {launch,ready,origin,snapshot,assert}=require('./harness.cjs');
   assert.match(await page.locator('#movie30PosterDetail84 img').getAttribute('src'),/synthetic-other\.jpg$/);
   assert.equal(await page.locator('#movie30PosterDetail84 img').getAttribute('role'),'button');
   assert.equal(await page.locator('#movie30PosterDetail84 img').getAttribute('aria-label'),'ポスターを大きく表示');
+  await page.evaluate(()=>{
+   window.previousPoster=document.querySelector('#movie30PosterDetail84 img');
+   openSheet('fixture-0014');
+   window.__movie30SearchPosters90.openViewer('fixture-0001',window.previousPoster);
+  });
+  await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(()=>{
+   const img=document.querySelector('#movie30PosterDetail84 img');
+   img.click();
+   return {replaced:img!==window.previousPoster,src:img.getAttribute('src'),
+    focusable:img.hasAttribute('tabindex'),viewer:!document.getElementById('movie30CoverLightbox90').hidden};
+  }),{replaced:true,src:null,focusable:false,viewer:false});
   const miss=await page.evaluate(async()=>{
    const film=filmById('fixture-0013');
    film.year=1995;

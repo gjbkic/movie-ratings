@@ -482,7 +482,8 @@ function applyCatalog(data){
     m.poster84.tmdbId=r.tmdbId||null;
    }
   }
-  if(validPath(r.posterPath)){
+  const explicitId=Number(titleInfo(f).tmdbId||f.tmdbId);
+  if(validPath(r.posterPath)&&(!explicitId||!r.tmdbId||explicitId===Number(r.tmdbId))){
    posters++;
    m.poster84=m.poster84||{};
    m.poster84.tmdbId=Number(r.tmdbId)||m.poster84.tmdbId;
@@ -500,14 +501,7 @@ function applyCatalog(data){
   save(false);
   try{render()}catch(err){console.warn('Movie metadata render failed',err)}
  }
- // Update already-mounted poster images, including missing Wildlife thumbnails.
- for(const img of document.querySelectorAll('img.movie30-poster84[data-poster-id]')){
-  const r=catalog[img.dataset.posterId];
-  if(!r||!validPath(r.posterPath))continue;
-  img.src='https://image.tmdb.org/t/p/'+(img.dataset.posterSize||'w185')+r.posterPath;
-  img.classList.add('movie30-poster-loaded84');
-  img.parentElement?.classList.add('movie30-has-poster84');
- }
+ window.__movie30SearchPosters90?.refresh();
  return {recognized,directors,posters};
 }
 let fetching=false;
@@ -517,6 +511,8 @@ async function loadCloud(refresh=true){
  status.textContent='GitHubのメタデータを確認中…';
  try{
   const data=await window.__movie30LoadCatalog({refresh});
+  window.__movie30PosterBridge84?.setCatalog(data.films);
+  window.__movie30SearchPosters90?.refresh();
   // Restoring IDB replaces state; apply automatic metadata only after that completes.
   await window.__movie30StorageReady;
   if(window.__movie30RecoveryBlocked)throw Error('保存データの復元が完了していません');
@@ -540,36 +536,12 @@ const marker=document.getElementById('movie30BuildV29');if(marker)marker.textCon
 const filmId='custom-1791664055006-96rv';
 const cover='https://www.sonymusic.co.jp/Music/Info/utadahikaru/en/music/img/dvd/img_music_dvd_14.jpg';
 window.__movie30OfficialCover=id=>id===filmId?cover:'';
-let pending=false;
-function refresh(){
-  for(const img of document.querySelectorAll('img.movie30-poster84[data-poster-id]')){
-    if(decodeURIComponent(img.dataset.posterId||'')!==filmId)continue;
-    if(img.getAttribute('src')!==cover)img.src=cover;
-    img.classList.add('movie30-poster-loaded84');
-    img.closest('.rank-card,.watch83-item')?.classList.add('movie30-has-poster84');
-  }
-}
-function queue(){
- if(pending)return;
- pending=true;
- requestAnimationFrame(()=>{pending=false;refresh();});
-}
-const oldRank=renderRank;
-renderRank=function(...args){const value=oldRank.apply(this,args);queue();return value;};
-const oldSheet=openSheet;
-openSheet=function(...args){const value=oldSheet.apply(this,args);queue();return value;};
-for(const id of ['rankRoot','watchList83','movie30PosterDetail84']){
- const el=document.getElementById(id);if(!el)continue;
- new MutationObserver(queue).observe(el,{childList:true,subtree:true});
-}
-queue();
 const legacyHelp=document.querySelector('#directorTool84 .tip');
 if(legacyHelp)legacyHelp.textContent='監督・ポスター情報はGitHub Actionsで取得し、アプリに配信します。スマホにTMDbキーを設定する必要はありません。';
 const btn=document.getElementById('batchDirector84');
 if(btn){btn.textContent='GitHubの監督データを読み込む';btn.onclick=()=>window.__movie30CloudCredits88?.reload();}
 const retry=document.getElementById('retryDirector84');
 if(retry){retry.textContent='残りを取得する（GitHub Actions）';retry.onclick=()=>window.open('https://github.com/gjbkic/movie-ratings/actions/workflows/update-tmdb.yml','_blank','noopener');}
-window.__movie30WildLife89={refresh,source:'official-artist-cover'};
 })();
 
 /* Consolidated from patch-v90.js; original order retained. */
@@ -590,6 +562,7 @@ css.textContent=[
 '#movie30PosterDetail84 img.movie30-poster84{cursor:zoom-in;touch-action:manipulation}',
 '#movie30PosterDetail84 img.movie30-poster84:focus-visible{outline:3px solid #d1e5ff}',
 '#movie30PosterDetail84 .movie90-expand-note{display:block;margin:4px 0;font-size:11px;color:#aebbd0}',
+'#movie30PosterDetail84 .movie90-expand-note[hidden]{display:none}',
 '.movie90-viewer{position:fixed;inset:0;z-index:25000;background:rgba(1,3,7,.975);display:flex;flex-direction:column;color:#fff;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);box-sizing:border-box}',
 '.movie90-viewer[hidden]{display:none!important}',
 '.movie90-viewer-toolbar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 4px;min-height:45px;flex:0 0 auto}',
@@ -603,10 +576,9 @@ css.textContent=[
 ].join('\n');
 document.head.appendChild(css);
 
-function posterFor(id,size='w342',catalogPath){
+function posterFor(id,size='w185'){
  const film=filmById(id),bridge=window.__movie30PosterBridge84;
- return window.__movie30OfficialCover?.(id)||
-  (film&&bridge?.url(bridge.meta(film)?.path,size))||bridge?.url(catalogPath,size)||'';
+ return film&&bridge?.source(film,size)||'';
 }
 window.__movie30DisplayPoster=posterFor;
 const roots=['rankRoot','classifyRoot','watchList83'];
@@ -660,13 +632,21 @@ function refreshPosters(){
 function refreshDetailPoster(){
  const detail=document.getElementById('movie30PosterDetail84');
  const img=detail?.querySelector('img.movie30-poster84[data-poster-id]');
- if(img&&selectedId){
+ if(img&&selectedId&&img.dataset.posterId===selectedId){
   const src=posterFor(selectedId,img.dataset.posterSize||'w185');
-  if(src&&img.getAttribute('src')!==src)img.src=src;
+  const note=detail.querySelector('.movie90-expand-note');
+  if(!src){
+   if(img.hasAttribute('src'))img.removeAttribute('src');
+   img.removeAttribute('tabindex');img.removeAttribute('role');img.removeAttribute('aria-label');
+   if(note)note.hidden=true;
+   return;
+  }
+  if(img.getAttribute('src')!==src)img.src=src;
   if(!img.hasAttribute('tabindex'))img.tabIndex=0;
   if(img.getAttribute('role')!=='button')img.setAttribute('role','button');
   if(img.getAttribute('aria-label')!=='ポスターを大きく表示')img.setAttribute('aria-label','ポスターを大きく表示');
-  if(!detail.querySelector('.movie90-expand-note')){
+  if(note)note.hidden=false;
+  else{
    const note=document.createElement('small');note.className='movie90-expand-note';
    note.textContent='ポスターをタップして拡大表示';
    detail.appendChild(note);
@@ -709,17 +689,21 @@ const stage=document.createElement('div');stage.className='movie90-viewer-stage'
 const large=document.createElement('img');large.alt='';stage.appendChild(large);
 const hint=document.createElement('div');hint.className='movie90-viewer-hint';hint.textContent='画像をタップすると拡大・縮小できます';
 overlay.append(bar,stage,hint);document.body.appendChild(overlay);
-let previousFocus=null,previousOverflow='';
+let previousFocus=null,previousOverflow='',viewerTicket=0;
 function closeViewer(){
+ viewerTicket++;
  if(overlay.hidden)return;overlay.hidden=true;
  stage.classList.remove('is-zoomed');large.removeAttribute('src');
  document.body.style.overflow=previousOverflow;
  previousFocus?.focus?.({preventScroll:true});previousFocus=null;
 }
 function openViewer(id,thumbnail){
- const film=filmById(id);if(!film)return;
+ const film=filmById(id);if(!film||(thumbnail&&!thumbnail.isConnected))return;
+ const fromDetails=thumbnail?.closest('#movie30PosterDetail84');
+ if(fromDetails&&(selectedId!==id||thumbnail.dataset.posterId!==id||
+   thumbnail.getAttribute('src')!==posterFor(id,'w185')))return;
  let url=posterFor(id,'original');
- if(!url){
+ if(!url&&!fromDetails){
   url=thumbnail?.getAttribute('src')||'';
   if(url.includes('image.tmdb.org/t/p/'))url=url.replace(/\/t\/p\/(?:w\d+|original)\//,'/t/p/original/');
  }
@@ -728,8 +712,20 @@ function openViewer(id,thumbnail){
  previousOverflow=document.body.style.overflow;
  document.body.style.overflow='hidden';
  title.textContent=displayTitle(film);
+ overlay.dataset.posterId=id;
  large.alt=displayTitle(film)+' のポスター';
- large.src=url;
+ large.referrerPolicy='no-referrer';
+ const first=thumbnail?.getAttribute('src')||posterFor(id,'w185')||url;
+ const ticket=++viewerTicket;
+ large.style.visibility='hidden';
+ large.onload=()=>{if(ticket===viewerTicket&&large.currentSrc===large.src)large.style.visibility='';};
+ large.src=first;
+ if(large.complete&&large.naturalWidth&&large.currentSrc===large.src)large.style.visibility='';
+ if(first!==url){
+  const high=new Image();high.referrerPolicy=large.referrerPolicy;
+  high.onload=()=>{if(ticket===viewerTicket&&!overlay.hidden)large.src=url;};
+  high.src=url;
+ }
  stage.classList.remove('is-zoomed');
  overlay.hidden=false;
  close.focus({preventScroll:true});
@@ -748,15 +744,16 @@ document.addEventListener('click',e=>{
  const img=e.target.closest?.('#movie30PosterDetail84 img.movie30-poster84');
  if(!img)return;
  e.preventDefault();e.stopPropagation();
- openViewer(decodeURIComponent(img.dataset.posterId||selectedId||''),img);
+ openViewer(img.dataset.posterId,img);
 },true);
 document.addEventListener('keydown',e=>{
  if(!['Enter',' '].includes(e.key))return;
  const img=e.target.closest?.('#movie30PosterDetail84 img.movie30-poster84');
- if(!img)return;e.preventDefault();openViewer(decodeURIComponent(img.dataset.posterId||selectedId||''),img);
+ if(!img||img.getAttribute('role')!=='button')return;e.preventDefault();openViewer(img.dataset.posterId,img);
 });
 const openDetailBefore90=openSheet;
 openSheet=function(...args){
+ if(!overlay.hidden&&overlay.dataset.posterId!==args[0])closeViewer();
  const result=openDetailBefore90.apply(this,args);
  const id=args[0];
  if(id==='custom-1790185844116-j1vu'){
@@ -968,7 +965,7 @@ document.head.appendChild(style);
 const inputs=[];
 const remoteCache=new Map();
 function poster(f){
- return window.__movie30DisplayPoster(f.id,'w92',catalog[f.id]?.posterPath);
+ return window.__movie30DisplayPoster(f.id);
 }
 function localData(q){
  const target=norm(q),movieItems=[],people=new Map();
@@ -1083,8 +1080,8 @@ function addEntry(box,item){
  };
  showImage(item.image);
  if(!item.image&&item.kind==='movie'&&window.__movie30PosterBridge84?.hasCredential()){
-  window.__movie30PosterBridge84.loadShared(item.f).then(path=>{
-   if(b.isConnected)showImage(window.__movie30PosterBridge84.url(path,'w92'));
+  window.__movie30PosterBridge84.loadShared(item.f).then(src=>{
+   if(b.isConnected)showImage(src);
   }).catch(()=>{});
  }
  const span=document.createElement('span');span.className='movie92-entry-text';

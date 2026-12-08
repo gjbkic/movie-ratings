@@ -2,7 +2,7 @@
    User rankings stay in the existing localStorage/IndexedDB; this worker
    never reads, migrates, or changes rating data. */
 'use strict';
-const APP_CACHE='movie30-offline-shell-20261207h-upper-boundaries';
+const APP_CACHE='movie30-offline-shell-20261208a-shared-posters';
 const POSTER_CACHE='movie30-offline-posters-v1';
 const SHELL_ASSETS=[
   "",
@@ -10,7 +10,7 @@ const SHELL_ASSETS=[
   "manifest.webmanifest?v=20261112",
   "app-icon.svg",
   "review-assignment-repair-20261125.json",
-  "app-conflict-recovery.js?v=20261207h-upper-boundaries",
+  "app-conflict-recovery.js?v=20261208a-shared-posters",
   "app-catalog.js?v=20261016catalog",
   "app-film-queries.js?v=20261017queries",
   "app-rank-queries.js?v=20261019detailrank",
@@ -19,14 +19,14 @@ const SHELL_ASSETS=[
   "app-rank-view.js?v=20261019baseview",
   "app-score-policy.js?v=20261020preview",
   "app-score-entry-gate.js?v=20261020restore",
-  "app-core.js?v=20261207h-upper-boundaries",
-  "app-save-retry.js?v=20261207h-upper-boundaries",
+  "app-core.js?v=20261208a-shared-posters",
+  "app-save-retry.js?v=20261208a-shared-posters",
   "app-remote-add.js?v=20261014c",
   "app-render-lifecycle.js?v=20261018lifecycle",
-  "app-enhancements.js?v=20261207h-upper-boundaries",
+  "app-enhancements.js?v=20261208a-shared-posters",
   "app-cast-resolver.js?v=20261016catalog",
   "app-cast.js?v=20261026keyboard",
-  "app-people.js?v=20261016catalog",
+  "app-people.js?v=20261208a-shared-posters",
   "app-seasons.js?v=20261018hooks",
   "app-search-stability.js?v=20261014d",
   "app-unrated-panels.js?v=20261018lifecycle",
@@ -35,12 +35,12 @@ const SHELL_ASSETS=[
   "app-viewing-reconcile-20261019.js?v=1",
   "app-last-attack-merge-20261022.js?v=20261022a",
   "app-crayon-duplicate-repair.js?v=20261031b",
-  "patch-v120.js?v=20261207h-upper-boundaries",
+  "patch-v120.js?v=20261208a-shared-posters",
   "app-studio-metadata.js?v=20261125-review38",
   "app-classification-metadata.js?v=20261202a-integration",
   "app-review-assignment-repair.js?v=20261125review38",
-  "app-boot.js?v=20261207h-upper-boundaries",
-  "offline-register.js?v=20261207h-upper-boundaries"
+  "app-boot.js?v=20261208a-shared-posters",
+  "offline-register.js?v=20261208a-shared-posters"
 ];
 const BASE=self.registration.scope;
 const START_URL=new URL('./',BASE).href;
@@ -134,20 +134,29 @@ async function savePoster(request,response){
    }
  }catch(_){/* Safari may reject storage when device quota is low. */}
 }
-async function posterAsset(request){
- const cache=await caches.open(POSTER_CACHE);
- const saved=await cache.match(request,{ignoreVary:true});
- if(saved)return saved;
- const response=await fetch(request);
- await savePoster(request,response);
- return response;
+const posterInFlight=new Map();
+function posterAsset(event){
+ const request=event.request;
+ const lookup=(async()=>{
+   const cached=await caches.match(request,{cacheName:POSTER_CACHE,ignoreVary:true}).catch(()=>undefined);
+   if(cached)return {response:cached};
+   const existing=posterInFlight.get(request.url);
+   if(existing)return existing;
+   const response=fetch(request);
+   const write=response.then(value=>savePoster(request,value)).catch(()=>{}).finally(()=>posterInFlight.delete(request.url));
+   const task={response,write};
+   posterInFlight.set(request.url,task);
+   return task;
+ })();
+ event.waitUntil(lookup.then(task=>task.write).catch(()=>{}));
+ return lookup.then(task=>task.response).then(response=>response.clone());
 }
 self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET')return;
  const u=new URL(req.url);
  if(isPoster(u)){
-   event.respondWith(posterAsset(req));
+   event.respondWith(posterAsset(event));
    return;
  }
  if(!isApp(u))return;

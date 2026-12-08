@@ -51,7 +51,7 @@
       // Exact credit IDs are authoritative for movies/series; episodes retain their own credits.
       if (!roles.length && (!w || isEpisode(f))) return [];
       return [{key: 'local:' + f.id, remoteKey: key, f, type: kindOf(f), title: displayTitle(f),
-        year: String(f.year || ''), poster: state.letterboxdMeta?.[f.id]?.poster84?.path || catalog[f.id]?.posterPath || w?.poster || '',
+        year: String(f.year || ''), poster: w?.poster || '',
         roles: roles.length ? roles : w.roles, popularity: w?.popularity || 0}];
     });
   }
@@ -311,8 +311,8 @@
       const badge = seen ? '<span class="movie-person-badge seen">✓ 視聴済み</span>' : '<span class="movie-person-badge">'+(films.length?'未視聴':'未登録')+'</span>';
       const sc = scored.length ? Math.max(...scored.map(f => effectiveScore(f))) : null;
       const b = document.createElement('button'); b.type='button'; b.className='movie-person-work'; b.dataset.key=w.key;
-      const poster = image(w.poster);
-      b.innerHTML='<div class="movie-person-art">'+(poster?'<img loading="lazy" src="'+poster+'" alt="">':'ポスターなし')+'<div class="movie-person-badges">'+badge+(sc!=null?'<span class="movie-person-badge">'+sc+'点</span>':'')+(films.length&&!w.f?'<span class="movie-person-badge">登録済み</span>':'')+'</div></div><strong>'+esc(w.title)+'</strong><small>'+esc([w.year,w.type==='tv'?'ドラマ':'映画',...w.roles].filter(Boolean).join(' · '))+'</small>';
+      const poster = (films[0]&&window.__movie30PosterBridge84?.source(films[0]))||image(w.poster);
+      b.innerHTML='<div class="movie-person-art">'+(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="">':'ポスターなし')+'<div class="movie-person-badges">'+badge+(sc!=null?'<span class="movie-person-badge">'+sc+'点</span>':'')+(films.length&&!w.f?'<span class="movie-person-badge">登録済み</span>':'')+'</div></div><strong>'+esc(w.title)+'</strong><small>'+esc([w.year,w.type==='tv'?'ドラマ':'映画',...w.roles].filter(Boolean).join(' · '))+'</small>';
       b.querySelector('img')?.addEventListener('error',e=>{e.target.before('ポスターなし');e.target.remove();},{once:true});
       b.setAttribute('aria-label',[w.title,seen?'視聴済み':films.length?'未視聴':'未登録',sc!=null?sc+'点':''].filter(Boolean).join(' · '));
       b.onclick=()=>{
