@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261209a-fast-save-resume';
+    if (build) build.textContent = 'app build 20261209b-recent-comparisons';
 
     try {
       // All saved candidates have been read and raw local records archived.
