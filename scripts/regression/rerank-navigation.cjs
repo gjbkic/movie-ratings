@@ -246,5 +246,38 @@ let browser;
  const depth=await progress();
  assert(depth.counts[older]>2&&depth.counts[recent]>2,'Both titles receive more comparisons across rounds');
  console.log('PASS new ranking navigation, data preservation, and coverage priority independent of viewing dates');
+ for(const withLoss of [false,true]){
+  const bracketContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await isolate(bracketContext,{seed});
+  const bracketPage=await bracketContext.newPage();
+  await bracketPage.goto(origin);await ready(bracketPage);
+  const {winner,floor}=await bracketPage.evaluate(([focus,withLoss])=>{
+   const anchors=window.__movie30RerankV120.model().ids.filter(id=>id!==focus);
+   const winner=withLoss?anchors[Math.floor(anchors.length/5)]:null;
+   const beaten=anchors.slice(-2);
+   const groups=winner?[[winner],[focus],beaten]:[[focus],beaten];
+   state.rerankV2.events=[
+    {id:'ordered-anchors',ids:anchors,groups:anchors.map(id=>[id])},
+    {id:'focus-bracket',ids:groups.flat(),groups}
+   ];
+   return {winner,floor:beaten[0]};
+  },[older,withLoss]);
+  await bracketPage.locator('[data-page="rerank"]').click();
+  const {shown,order}=await bracketPage.evaluate(()=>({
+   shown:[...document.querySelectorAll('[data-rr-pick]')].map(el=>decodeURIComponent(el.dataset.rrPick)),
+   order:window.__movie30RerankV120.model().order
+  }));
+  assert.equal(shown.length,3);
+  assert(shown.includes(older),'The low-coverage title remains the focus of the comparisons');
+  const opponents=shown.filter(id=>id!==older).map(id=>order.indexOf(id));
+  assert(opponents.every(i=>i>=0&&i<order.indexOf(floor)),'The next opponents are above already beaten titles');
+  if(winner){
+   assert(opponents.every(i=>i>order.indexOf(winner)),'A known loss bounds the next opponents from above');
+  }else{
+   assert(opponents.every(i=>i<order.indexOf(older)),'An unbeaten title is tested against two higher opponents');
+  }
+  await bracketContext.close();
+ }
+ console.log('PASS rising titles test stronger opponents, then narrow between a known loss and win');
  await browser.close();
 })().catch(async e=>{console.error(e);await browser?.close();process.exitCode=1});

@@ -1259,6 +1259,28 @@ function rrIndirectAuditTriad(r,m,used){
  }
  return null;
 }
+function rrComparisonBracket(m,id,rank){
+ const reach=m.replay?.reach,index=m.replay?.reachIndex;
+ if(!reach||!index)return null;
+ const above=(a,b)=>{
+  const i=index.get(a),j=index.get(b);
+  return !!(reach[i][j>>>5]&(1<<(j&31)));
+ };
+ const seen=m.order.slice(0,m.seenCount),beaten=seen.filter(other=>above(id,other));
+ if(beaten.length<2)return null;
+ const lastWinner=seen.filter(other=>above(other,id)).at(-1);
+ const start=lastWinner?seen.indexOf(lastWinner)+1:0;
+ const end=seen.indexOf(beaten[0])-1;
+ if(start>end)return null;
+ if(lastWinner){
+  const mid=(start+end)/2;
+  return {start,end,first:mid,second:mid};
+ }
+ // When nothing has beaten this title yet, test upward from its provisional
+ // position. Use two strengths so a loss can bound the next set of comparisons.
+ const ceiling=Math.min(end,rank),step=Math.max(1,Math.ceil((ceiling+1)/6));
+ return {start,end,rising:true,first:Math.max(0,ceiling-step),second:Math.max(0,ceiling-2*step)};
+}
 function rrUnderComparedTriad(m,net,used,counter){
  const {order,stats}=m;
  const count=id=>stats.counts.get(id)||0,opponents=id=>net.degree.get(id)||0;
@@ -1271,9 +1293,27 @@ function rrUnderComparedTriad(m,net,used,counter){
   const rank=stats.counts.get(id)?positions.get(id):Math.floor(m.seenCount/2);
   const pair=other=>stats.pairs.get(rrPairKey(id,other))?.n||0;
   const connected=other=>stats.counts.get(other)>0;
+  const bracket=rrComparisonBracket(m,id,rank);
+  if(bracket){
+   const between=order.slice(bracket.start,bracket.end+1).filter(other=>other!==id&&!pair(other));
+   const near=target=>(a,b)=>{
+    const pa=positions.get(a),pb=positions.get(b);
+    return (bracket.rising?Number(pa>=rank)-Number(pb>=rank):0)||Math.abs(pa-target)-Math.abs(pb-target);
+   };
+   const firstChoices=between.slice().sort(near(bracket.first));
+   const secondChoices=between.slice().sort(near(bracket.second));
+   for(const first of firstChoices){
+    const second=secondChoices.find(other=>other!==first&&!used.has(rrTriadSig([id,first,other])));
+    if(second){
+     const trio=[id,first,second],offset=counter%trio.length;
+     return trio.slice(offset).concat(trio.slice(0,offset));
+    }
+   }
+  }
   const compare=(a,b)=>pair(a)-pair(b)||Number(connected(b))-Number(connected(a))||
    Math.abs(positions.get(a)-rank)-Math.abs(positions.get(b)-rank);
-  const partners=order.filter(other=>other!==id).sort(compare).slice(0,18);
+  const inBracket=other=>bracket&&positions.get(other)>=bracket.start&&positions.get(other)<=bracket.end&&!pair(other);
+  const partners=order.filter(other=>other!==id).sort((a,b)=>Number(!!inBracket(b))-Number(!!inBracket(a))||compare(a,b)).slice(0,18);
   for(const first of partners){
    const others=partners.filter(other=>other!==first).sort((a,b)=>pair(a)-pair(b)||
     Number(connected(b))-Number(connected(a))||
