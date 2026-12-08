@@ -388,8 +388,8 @@ async function movie30RestoreStorage(){
 }
 let movie30VerifiedStartupJson=null;
 function movie30PersistStartup(){
- if(movie30VerifiedStartupJson&&(JSON.stringify(state)===movie30VerifiedStartupJson||
-    movie30Payload(state)===movie30Payload(movie30VerifiedStartupJson))){
+ const verified=movie30VerifiedStartupJson;movie30VerifiedStartupJson=null;
+ if(verified&&(JSON.stringify(state)===verified||movie30Payload(state)===movie30Payload(verified))){
   setSaveStatus('自動保存済み · IndexedDB');
   movie30StorageWarning(false,false);
   return movie30ReceivePeer();
