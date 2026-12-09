@@ -2717,7 +2717,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     autoInput.onchange=()=>{setSyncSettings({auto:autoInput.checked}); if(autoInput.checked)scheduleSync(200);};
     panel.querySelector('#gptSyncNow').onclick=()=>syncToGithub(true);
     panel.querySelector('#gptSyncClear').onclick=()=>{
-      try{localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(LAST_KEY)}catch(_){}
+      try{localStorage.removeItem(TOKEN_KEY);localStorage.removeItem(LAST_KEY);localStorage.removeItem('movie30_github_verified_blob_v1')}catch(_){}
       tokenInput.value=''; setSyncUi('トークンを削除しました。');
     };
   }
@@ -3441,7 +3441,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       if(!wantedAuto)return;
       const now=fpV29(); let prev=''; try{prev=localStorage.getItem(FP_KEY)||''}catch(_){}
       if(now===prev&&!window.__movie30CloudNeedsVerification?.())return;
-      document.getElementById('gptSyncNow')?.click();
+      if(window.__movie30SyncGithub)window.__movie30SyncGithub(false);else document.getElementById('gptSyncNow')?.click();
     },3500);
   }
   const saveBeforeV29=save;
@@ -6134,12 +6134,12 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       letterboxdReportedWatchedDate:m.reportedWatchedDate||null
     };
   }
-  function liveState(){
-    return {exactScores:state.exactScores||{},rankOrder:state.rankOrder||{},customFilms:state.customFilms||[],starOverrides:state.starOverrides||{},
-      titleOverrides:state.titleOverrides||{},categoryOverrides:state.categoryOverrides||{},mediaTypeOverrides:state.mediaTypeOverrides||{},
-      genreOverrides:state.genreOverrides||{},originOverrides:state.originOverrides||{},formatOverrides:state.formatOverrides||{},
-      runtimeOverrides:state.runtimeOverrides||{},letterboxdMeta:state.letterboxdMeta||{},
-      ...(state.rerankV2!=null?{rerankV2:state.rerankV2}:{})};
+  function liveState(source=state){
+    return {exactScores:source.exactScores||{},rankOrder:source.rankOrder||{},customFilms:source.customFilms||[],starOverrides:source.starOverrides||{},
+      titleOverrides:source.titleOverrides||{},categoryOverrides:source.categoryOverrides||{},mediaTypeOverrides:source.mediaTypeOverrides||{},
+      genreOverrides:source.genreOverrides||{},originOverrides:source.originOverrides||{},formatOverrides:source.formatOverrides||{},
+      runtimeOverrides:source.runtimeOverrides||{},letterboxdMeta:source.letterboxdMeta||{},
+      ...(source.rerankV2!=null?{rerankV2:source.rerankV2}:{})};
   }
   function livePayload(){
     const scored=new Map(),unrated=[];
@@ -6162,11 +6162,45 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     const {rerankV2,...legacy}=source;
     return canonical(legacy);
   }
+  // Persist the exact GitHub blob revision that was actually acknowledged.
+  // The old short fingerprint is only a scheduler hint, not a revision lease.
+  const CLOUD_RECEIPT_KEY='movie30_github_verified_blob_v1';
   let cloudBusy=false,cloudBase=null,cloudSha=null,cloudAttempt=null,cloudConflict=false,cloudFollowup=0;
+  let cloudRetry=0,cloudRetryManual=false,cloudOverride=null;
+  const autoCloud=()=>{try{return localStorage.getItem('movie30_github_stable_auto_v1')!=='0'}catch(_){return false}};
+  function readCloudReceipt(){
+    try{const x=JSON.parse(localStorage.getItem(CLOUD_RECEIPT_KEY)||'null');return x?.repo===REPO&&/^[0-9a-f]{40}$/.test(x.sha)&&Number.isSafeInteger(x.sourceUpdatedAt)?x:null}catch(_){return null}
+  }
+  function rememberCloudReceipt(sha,sourceUpdatedAt){
+    if(!/^[0-9a-f]{40}$/.test(sha)||!Number.isSafeInteger(sourceUpdatedAt))return;
+    try{localStorage.setItem(CLOUD_RECEIPT_KEY,JSON.stringify({repo:REPO,sha,sourceUpdatedAt}))}catch(_){}
+  }
+  function knownCloudRevision(sha,remoteState,remoteStamp,localStamp,receipt,previous){
+    if(cloudSha)return sha===cloudSha;
+    if(remoteState===cloudBase)return true;
+    if(!Number.isSafeInteger(remoteStamp)||localStamp<remoteStamp)return false;
+    if(receipt?.sha===sha&&receipt.sourceUpdatedAt===remoteStamp)return true;
+    return previous===remoteState;
+  }
+  function queueCloudSync(manual=false,delay=1200){
+    if(!manual&&!autoCloud())return;
+    cloudRetryManual=cloudRetryManual||manual;
+    if(cloudRetry)return;
+    cloudRetry=setTimeout(()=>{cloudRetry=0;const requested=cloudRetryManual;cloudRetryManual=false;
+      if(requested||autoCloud())syncMetaCloud(requested)},delay);
+  }
+  function queueDirtyCloud(){
+    if(!autoCloud()||cloudConflict)return;
+    let token='',data='',meta='';try{token=localStorage.getItem(TOKEN_KEY)||'';data=localStorage.getItem('movie30_github_synced_fingerprint_v1')||'';meta=localStorage.getItem(META_FP_KEY)||''}catch(_){}
+    if(token&&(window.__movie30CloudNeedsVerification()||window.__movie30GithubDataFingerprintV29(state)!==data||metaFp()!==meta))queueCloudSync(false);
+  }
+  window.__movie30ScheduleCloudSync=queueDirtyCloud;
+  window.addEventListener('online',queueDirtyCloud);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')queueDirtyCloud()});
   window.__movie30CloudNeedsVerification=()=>!cloudSha||!!cloudAttempt;
   window.__movie30StorageReady?.then(ok=>{if(ok&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())});
   window.__movie30CloudAdoptStartupState=()=>{if(!cloudBusy&&!cloudSha&&!cloudAttempt&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())};
-  function protectCloud(remote,reason){
+  function protectCloud(remote,reason,comparison=null){
     cloudConflict=true;
     status('GitHub同期を停止しました：'+reason+'。手元の編集は保持しています。両方のJSONを保存して比較してください。','bad');
     let box=document.getElementById('gptSyncCandidates');
@@ -6177,17 +6211,47 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       ['現在の端末JSONを保存','movie30_local_conflict.json',()=>JSON.stringify(exportPackage(),null,2)],
       ['GitHub側JSONを保存','movie30_remote_conflict.json',()=>remote]
     ]){const b=document.createElement('button');b.className='btn';b.textContent=label;b.disabled=content===null||(!remote&&name.includes('remote'));b.onclick=()=>download(name,content(),'application/json');box.append(b)}
+    if(!comparison)return;
+    const {sha,remotePayload,localPayload,sentState}=comparison;
+    const localRows=new Map([...localPayload.ranked,...localPayload.unrated].map(f=>[f.id,f]));
+    const remoteRows=[...(remotePayload.ranked||[]),...(remotePayload.unrated||[])];
+    const missing=remoteRows.filter(f=>!localRows.has(f.id));
+    const changed=remoteRows.filter(f=>localRows.has(f.id)&&f.score!==localRows.get(f.id).score);
+    const added=[...localRows.values()].filter(f=>!remoteRows.some(r=>r.id===f.id));
+    const fields=[...new Set([...Object.keys(remotePayload.state),...Object.keys(localPayload.state)])].filter(k=>canonical(remotePayload.state[k])!==canonical(localPayload.state[k]));
+    const details=document.createElement('details'),summary=document.createElement('summary'),diff=document.createElement('pre');
+    summary.textContent='同期差分：追加 '+added.length+'件・点数変更 '+changed.length+'件・GitHub側のみ '+missing.length+'件';
+    diff.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto';
+    diff.textContent=['GitHub → 端末',...changed.map(f=>f.title+': '+(f.score??'未採点')+' → '+(localRows.get(f.id).score??'未採点')),
+      ...added.map(f=>'追加: '+f.title+' ('+(f.score??'未採点')+')'),...missing.map(f=>'GitHub側のみ: '+f.title),
+      '差分のある項目: '+fields.join(', ')].join('\n');
+    details.append(summary,diff);box.append(details);
+    // Never implicitly choose a side. A revision-pinned manual publication is
+    // available only when no remote catalog entries would disappear.
+    if(missing.length){const p=document.createElement('p');p.textContent='GitHub側にだけ存在する作品があります。端末版で上書きせず、先に両方のデータを比較・統合してください。';box.append(p);return}
+    const publish=document.createElement('button');publish.className='btn';publish.textContent='差分を確認して端末版を同期';
+    publish.onclick=()=>{
+      if(canonicalLiveState(liveState())!==sentState){status('端末の内容が変わりました。再度比較してください。','bad');syncMetaCloud(true);return}
+      if(!confirm('現在の端末版を正として公開しますか？ 点数・順位・新ランキング・感想などのGitHub側の差分は置き換わります。元のGitHub版は変更履歴に残ります。先に両方のJSONを保存し、差分を確認してください。'))return;
+      cloudOverride={sha,state:sentState};cloudConflict=false;syncMetaCloud(true);
+    };
+    box.append(publish);
   }
   function legacySyncAllowed(source){
     if(window.__movie30BalancedScorePreview===true)return false;
     return window.Movie30ScoreEntryGate?.assess({app:'movie30-live',schema:2,state:source},{route:'sync',runtime:'legacy-v23'}).status==='accept';
   }
   async function syncMetaCloud(manual=false){
-    if(window.__movie30BulkBoot||window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||cloudConflict||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites))return;
-    if(cloudBusy)return;
+    if(window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict){if(manual)status('端末の保存が停止中です。保存エラー・競合を解決してから同期してください。','bad');return}
+    if(cloudConflict&&!manual)return;
+    if(window.__movie30BulkBoot||cloudBusy||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites)){
+      if(manual)status('端末の保存・先行同期が完了した後に再試行します。');
+      queueCloudSync(manual);return;
+    }
+    cloudConflict=false;
     if(!legacySyncAllowed(state)){status('点数帯の形式を確認できないためGitHub同期を停止しました。手元のデータは保持しています。','bad');return}
     let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(_){}token=token.trim();
-    if(!token){if(manual)status('トークンが未設定です。','bad');return}cloudBusy=true;if(manual)status('GitHubへ同期中…');
+    if(!token){if(manual)status('トークンが未設定です。','bad');return}cloudBusy=true;const approved=cloudOverride;cloudOverride=null;if(manual)status('GitHubへ同期中…');
     try{
       // Later edits must not be acknowledged by this request.
       const payload=JSON.parse(JSON.stringify(livePayload()));
@@ -6217,13 +6281,19 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       }
       // A lost PUT response is acknowledged only when the exact sent state is present.
       if(cloudAttempt&&remoteState===cloudAttempt.state){cloudBase=remoteState;cloudSha=sha;cloudAttempt=null}
-      if(remoteState!==sentState&&((cloudSha&&sha!==cloudSha)||(!cloudSha&&remoteState!==cloudBase))){
-        protectCloud(remoteText,'別端末の変更、または編集元を確認できない差分があります');return;
+      let previous=null;
+      if(!cloudSha){
+        const candidate=movie30Candidates.find(c=>c.source==='indexedDB previous'&&canonicalLiveState(liveState(c.state))===remoteState);
+        if(candidate)previous=remoteState;
+      }
+      const explicit=approved?.sha===sha&&approved.state===sentState;
+      if(remoteState!==sentState&&!explicit&&!knownCloudRevision(sha,remoteState,Number(remote.sourceUpdatedAt),Number(payload.sourceUpdatedAt),readCloudReceipt(),previous)){
+        protectCloud(remoteText,'別端末の変更、または編集元を確認できない差分があります',{sha,remotePayload:remote,localPayload:payload,sentState});return;
       }
       if(!cloudSha){cloudSha=sha;cloudBase=remoteState}
       if(window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites)||
          sentDataFp!==window.__movie30GithubDataFingerprintV29(state)||sentMetaFp!==metaFp()){
-        status('保存状態が変わったため同期を中止しました。保存完了後に再試行してください。','bad');return;
+        status('保存状態が変わりました。保存完了後に再確認します。');queueCloudSync(manual);return;
       }
       if(remoteState!==sentState){
         if(payload.state.rerankV2!=null){
@@ -6239,6 +6309,8 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         if(!result.content?.sha)throw new Error('書き込み結果の版を確認できません。次回は内容を再確認します。');
         cloudSha=result.content.sha;cloudBase=sentState;cloudAttempt=null;
       }else{cloudSha=sha;cloudBase=sentState}
+      rememberCloudReceipt(cloudSha,Number(remoteState===sentState?remote.sourceUpdatedAt:payload.sourceUpdatedAt));
+      document.getElementById('gptSyncCandidates')?.remove();
       if(!legacySyncAllowed(state)){status('送信中に点数帯の形式が変わりました。現在の編集は未同期です。','bad');return}
       try{
         localStorage.setItem('movie30_github_sync_last_v1',JSON.stringify({sourceUpdatedAt:payload.sourceUpdatedAt,at:Date.now()}));
