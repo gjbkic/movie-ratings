@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841962328,
-  "sourceUpdatedIso": "2026-12-09T18:46:02.328Z",
+  "sourceUpdatedAt": 1796842015910,
+  "sourceUpdatedIso": "2026-12-09T18:46:55.910Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:46:29.327Z",
+    "exportedAt": "2026-12-09T18:47:08.484Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -97954,6 +97954,116 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842001959-f714e",
+          "at": 1796842001959,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1791863527797-qm90",
+          "ids": [
+            "lb-549-iEBG",
+            "custom-1791863527797-qm90"
+          ],
+          "displayIds": [
+            "custom-1791863527797-qm90",
+            "lb-549-iEBG"
+          ],
+          "groups": [
+            [
+              "lb-549-iEBG"
+            ],
+            [
+              "custom-1791863527797-qm90"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791863527797-qm90\u0000lb-549-iEBG"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 12,
+            "median": 0,
+            "p90": 0,
+            "max": 6,
+            "inversions": 25
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1791863527797-qm90",
+              "before": 49,
+              "after": 55,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-549-iEBG",
+              "before": 44,
+              "after": 43,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842015849-jdgye",
+          "at": 1796842015849,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1791863527797-qm90",
+          "ids": [
+            "lb-488-294O",
+            "custom-1791863527797-qm90"
+          ],
+          "displayIds": [
+            "custom-1791863527797-qm90",
+            "lb-488-294O"
+          ],
+          "groups": [
+            [
+              "lb-488-294O"
+            ],
+            [
+              "custom-1791863527797-qm90"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791863527797-qm90\u0000lb-488-294O"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 11,
+            "median": 0,
+            "p90": 0,
+            "max": 10,
+            "inversions": 10
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1791863527797-qm90",
+              "before": 55,
+              "after": 56,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-488-294O",
+              "before": 56,
+              "after": 46,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -98043,21 +98153,21 @@
       "components": 1,
       "drift": {
         "window": 40,
-        "median": 3,
+        "median": 2,
         "p90": 10
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1585,
+      "judged": 1587,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
         "n": 455,
         "exact": 7,
         "within10": 71,
-        "within25": 244,
+        "within25": 245,
         "within50": 367,
-        "comparable": 96329,
+        "comparable": 96332,
         "totalPairs": 103285,
         "top50": 39,
         "top150": 140,
@@ -98233,33 +98343,21 @@
         "best": 34,
         "worst": 50
       },
-      "lb-9-1skk": {
-        "best": 29,
-        "worst": 56
-      },
       "lb-549-iEBG": {
         "best": 40,
         "worst": 51
+      },
+      "lb-9-1skk": {
+        "best": 29,
+        "worst": 56
       },
       "lb-486-b8wK": {
         "best": 42,
         "worst": 65
       },
-      "lb-395-2bdo": {
-        "best": 42,
+      "lb-488-294O": {
+        "best": 35,
         "worst": 60
-      },
-      "lb-39-2DjO": {
-        "best": 31,
-        "worst": 67
-      },
-      "lb-262-29Du": {
-        "best": 46,
-        "worst": 68
-      },
-      "custom-1791863527797-qm90": {
-        "best": 48,
-        "worst": 69
       },
       "lb-349-2aGY": {
         "best": 31,
@@ -98285,16 +98383,28 @@
         "best": 49,
         "worst": 68
       },
-      "lb-488-294O": {
-        "best": 35,
-        "worst": 63
+      "lb-395-2bdo": {
+        "best": 42,
+        "worst": 60
+      },
+      "lb-39-2DjO": {
+        "best": 31,
+        "worst": 67
+      },
+      "lb-262-29Du": {
+        "best": 46,
+        "worst": 68
+      },
+      "custom-1791863527797-qm90": {
+        "best": 49,
+        "worst": 69
       },
       "custom-1796841284476-j05j": {
         "best": 49,
         "worst": 72
       },
       "custom-1791664055911-cuz4": {
-        "best": 50,
+        "best": 51,
         "worst": 73
       },
       "custom-1792318978542-vitq": {
@@ -98334,7 +98444,7 @@
         "worst": 68
       },
       "lb-49-27US": {
-        "best": 54,
+        "best": 55,
         "worst": 71
       },
       "lb-460-20eA": {
@@ -100505,22 +100615,9 @@
         ]
       },
       {
-        "id": "lb-9-1skk",
-        "title": "インセプション",
-        "rank": 43,
-        "genres": [
-          "SF",
-          "アクション",
-          "クライム",
-          "大作",
-          "娯楽",
-          "特殊構造"
-        ]
-      },
-      {
         "id": "lb-549-iEBG",
         "title": "ジョジョ・ラビット",
-        "rank": 44,
+        "rank": 43,
         "genres": [
           "戦争",
           "歴史",
@@ -100530,6 +100627,19 @@
           "comfort",
           "心理・内面",
           "コメディ"
+        ]
+      },
+      {
+        "id": "lb-9-1skk",
+        "title": "インセプション",
+        "rank": 44,
+        "genres": [
+          "SF",
+          "アクション",
+          "クライム",
+          "大作",
+          "娯楽",
+          "特殊構造"
         ]
       },
       {
@@ -100549,9 +100659,112 @@
         ]
       },
       {
+        "id": "lb-488-294O",
+        "title": "遊星からの物体X",
+        "rank": 46,
+        "genres": [
+          "SF",
+          "スリラー",
+          "ホラー",
+          "ミステリー",
+          "サスペンス",
+          "アクション",
+          "雰囲気・美学"
+        ]
+      },
+      {
+        "id": "lb-349-2aGY",
+        "title": "ターミネーター2",
+        "rank": 47,
+        "genres": [
+          "アクション",
+          "SF",
+          "切ない",
+          "哲学・思想",
+          "娯楽",
+          "ドラマ",
+          "スリラー",
+          "サスペンス",
+          "時間"
+        ]
+      },
+      {
+        "id": "lb-559-abBm",
+        "title": "海街diary",
+        "rank": 48,
+        "genres": [
+          "社会問題・生活",
+          "青春・若者",
+          "ドラマ",
+          "雰囲気・美学"
+        ]
+      },
+      {
+        "id": "lb-330-4JQS",
+        "title": "風立ちぬ",
+        "rank": 49,
+        "genres": [
+          "戦争",
+          "歴史",
+          "ファンタジー",
+          "切ない",
+          "恋愛",
+          "社会問題・生活",
+          "comfort",
+          "雰囲気・美学"
+        ]
+      },
+      {
+        "id": "lb-382-20TI",
+        "title": "ソナチネ",
+        "rank": 50,
+        "genres": [
+          "サスペンス",
+          "クライム",
+          "アクション",
+          "社会問題・生活",
+          "心理・内面",
+          "バイオレンス",
+          "雰囲気・美学"
+        ]
+      },
+      {
+        "id": "custom-1791915849111-yhiu",
+        "title": "リーガル・ハイ",
+        "rank": 51,
+        "genres": [
+          "TV本編",
+          "サスペンス",
+          "コメディ",
+          "ドラマ",
+          "恋愛",
+          "娯楽",
+          "comfort"
+        ]
+      },
+      {
+        "id": "lb-558-1pDe",
+        "title": "愛のむきだし",
+        "rank": 52,
+        "genres": [
+          "恋愛",
+          "コメディ",
+          "ドラマ",
+          "青春・若者",
+          "アクション",
+          "社会問題・生活",
+          "大作",
+          "世界観",
+          "サスペンス",
+          "クライム",
+          "心理・内面",
+          "雰囲気・美学"
+        ]
+      },
+      {
         "id": "lb-395-2bdo",
         "title": "アメリカン・ヒストリーX",
-        "rank": 46,
+        "rank": 53,
         "genres": [
           "ドラマ",
           "クライム",
@@ -100565,7 +100778,7 @@
       {
         "id": "lb-39-2DjO",
         "title": "マッドマックス 怒りのデス・ロード",
-        "rank": 47,
+        "rank": 54,
         "genres": [
           "アクション",
           "アドベンチャー",
@@ -100578,7 +100791,7 @@
       {
         "id": "lb-262-29Du",
         "title": "ガタカ",
-        "rank": 48,
+        "rank": 55,
         "genres": [
           "SF",
           "ドラマ",
@@ -100596,112 +100809,9 @@
       {
         "id": "custom-1791863527797-qm90",
         "title": "BOHEMIAN SUMMER ～宇多田ヒカル Circuit Live 2000",
-        "rank": 49,
-        "genres": [
-          "ミュージカル"
-        ]
-      },
-      {
-        "id": "lb-349-2aGY",
-        "title": "ターミネーター2",
-        "rank": 50,
-        "genres": [
-          "アクション",
-          "SF",
-          "切ない",
-          "哲学・思想",
-          "娯楽",
-          "ドラマ",
-          "スリラー",
-          "サスペンス",
-          "時間"
-        ]
-      },
-      {
-        "id": "lb-559-abBm",
-        "title": "海街diary",
-        "rank": 51,
-        "genres": [
-          "社会問題・生活",
-          "青春・若者",
-          "ドラマ",
-          "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "lb-330-4JQS",
-        "title": "風立ちぬ",
-        "rank": 52,
-        "genres": [
-          "戦争",
-          "歴史",
-          "ファンタジー",
-          "切ない",
-          "恋愛",
-          "社会問題・生活",
-          "comfort",
-          "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "lb-382-20TI",
-        "title": "ソナチネ",
-        "rank": 53,
-        "genres": [
-          "サスペンス",
-          "クライム",
-          "アクション",
-          "社会問題・生活",
-          "心理・内面",
-          "バイオレンス",
-          "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "custom-1791915849111-yhiu",
-        "title": "リーガル・ハイ",
-        "rank": 54,
-        "genres": [
-          "TV本編",
-          "サスペンス",
-          "コメディ",
-          "ドラマ",
-          "恋愛",
-          "娯楽",
-          "comfort"
-        ]
-      },
-      {
-        "id": "lb-558-1pDe",
-        "title": "愛のむきだし",
-        "rank": 55,
-        "genres": [
-          "恋愛",
-          "コメディ",
-          "ドラマ",
-          "青春・若者",
-          "アクション",
-          "社会問題・生活",
-          "大作",
-          "世界観",
-          "サスペンス",
-          "クライム",
-          "心理・内面",
-          "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "lb-488-294O",
-        "title": "遊星からの物体X",
         "rank": 56,
         "genres": [
-          "SF",
-          "スリラー",
-          "ホラー",
-          "ミステリー",
-          "サスペンス",
-          "アクション",
-          "雰囲気・美学"
+          "ミュージカル"
         ]
       },
       {
@@ -293156,6 +293266,116 @@
               "id": "custom-1791863527797-qm90",
               "before": 58,
               "after": 49,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842001959-f714e",
+          "at": 1796842001959,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1791863527797-qm90",
+          "ids": [
+            "lb-549-iEBG",
+            "custom-1791863527797-qm90"
+          ],
+          "displayIds": [
+            "custom-1791863527797-qm90",
+            "lb-549-iEBG"
+          ],
+          "groups": [
+            [
+              "lb-549-iEBG"
+            ],
+            [
+              "custom-1791863527797-qm90"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791863527797-qm90\u0000lb-549-iEBG"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 12,
+            "median": 0,
+            "p90": 0,
+            "max": 6,
+            "inversions": 25
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1791863527797-qm90",
+              "before": 49,
+              "after": 55,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-549-iEBG",
+              "before": 44,
+              "after": 43,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842015849-jdgye",
+          "at": 1796842015849,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1791863527797-qm90",
+          "ids": [
+            "lb-488-294O",
+            "custom-1791863527797-qm90"
+          ],
+          "displayIds": [
+            "custom-1791863527797-qm90",
+            "lb-488-294O"
+          ],
+          "groups": [
+            [
+              "lb-488-294O"
+            ],
+            [
+              "custom-1791863527797-qm90"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791863527797-qm90\u0000lb-488-294O"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 11,
+            "median": 0,
+            "p90": 0,
+            "max": 10,
+            "inversions": 10
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1791863527797-qm90",
+              "before": 55,
+              "after": 56,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-488-294O",
+              "before": 56,
+              "after": 46,
               "beforeCount": 455,
               "afterCount": 455
             }
