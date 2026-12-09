@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796842015910,
-  "sourceUpdatedIso": "2026-12-09T18:46:55.910Z",
+  "sourceUpdatedAt": 1796842101120,
+  "sourceUpdatedIso": "2026-12-09T18:48:21.120Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:47:08.484Z",
+    "exportedAt": "2026-12-09T18:48:25.733Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -98142,7 +98142,12 @@
         "custom-1791915849111-yhiu": "upper",
         "lb-526-4JQI": "4",
         "lb-489-7T2k": "4",
-        "added-anchor-578": "4"
+        "added-anchor-578": "4",
+        "custom-1793128928232-q3ss": "2.5",
+        "lb-74-70G": "2.5",
+        "lb-42-1xFW": "2.5",
+        "custom-1792417268319-bu7k": "2.5",
+        "lb-124-103U": "2.5"
       }
     },
     "summary": {
@@ -293459,7 +293464,12 @@
         "custom-1791915849111-yhiu": "upper",
         "lb-526-4JQI": "4",
         "lb-489-7T2k": "4",
-        "added-anchor-578": "4"
+        "added-anchor-578": "4",
+        "custom-1793128928232-q3ss": "2.5",
+        "lb-74-70G": "2.5",
+        "lb-42-1xFW": "2.5",
+        "custom-1792417268319-bu7k": "2.5",
+        "lb-124-103U": "2.5"
       }
     }
   }
