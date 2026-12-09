@@ -3412,6 +3412,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         const legacy=JSON.parse(localStorage.getItem(LEGACY_SETTINGS)||'null')||{};
         localStorage.setItem(LEGACY_SETTINGS,JSON.stringify({...legacy,auto:false}));
       }catch(_){}
+      if(wantedAuto)window.__movie30ScheduleCloudSync?.();
     };
   }
 
@@ -6166,7 +6167,10 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
   // The old short fingerprint is only a scheduler hint, not a revision lease.
   const CLOUD_RECEIPT_KEY='movie30_github_verified_blob_v1';
   let cloudBusy=false,cloudBase=null,cloudSha=null,cloudAttempt=null,cloudConflict=false,cloudFollowup=0;
-  let cloudRetry=0,cloudRetryManual=false,cloudOverride=null;
+  let cloudRetry=0,cloudRetryManual=false,cloudOverride=null,cloudFailures=0;
+  const cloudTimeout=()=>typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout==='function'?AbortSignal.timeout(60000):undefined;
+  function cloudHttpError(label,response){const error=new Error(`${label} (${response.status})`);error.httpStatus=response.status;return error;}
+  function transientCloudError(error){return [408,429,500,502,503,504].includes(error?.httpStatus)||['TypeError','TimeoutError','AbortError','NetworkError'].includes(error?.name);}
   const autoCloud=()=>{try{return localStorage.getItem('movie30_github_stable_auto_v1')!=='0'}catch(_){return false}};
   function readCloudReceipt(){
     try{const x=JSON.parse(localStorage.getItem(CLOUD_RECEIPT_KEY)||'null');return x?.repo===REPO&&/^[0-9a-f]{40}$/.test(x.sha)&&Number.isSafeInteger(x.sourceUpdatedAt)?x:null}catch(_){return null}
@@ -6192,7 +6196,8 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
   function queueDirtyCloud(){
     if(!autoCloud()||cloudConflict)return;
     let token='',data='',meta='';try{token=localStorage.getItem(TOKEN_KEY)||'';data=localStorage.getItem('movie30_github_synced_fingerprint_v1')||'';meta=localStorage.getItem(META_FP_KEY)||''}catch(_){}
-    if(token&&(window.__movie30CloudNeedsVerification()||window.__movie30GithubDataFingerprintV29(state)!==data||metaFp()!==meta))queueCloudSync(false);
+    if(!token){status('GitHubの点数同期にはトークンの設定が必要です。端末の保存データは保持しています。','bad');return}
+    if(window.__movie30CloudNeedsVerification()||window.__movie30GithubDataFingerprintV29(state)!==data||metaFp()!==meta)queueCloudSync(false);
   }
   window.__movie30ScheduleCloudSync=queueDirtyCloud;
   window.addEventListener('online',queueDirtyCloud);
@@ -6251,21 +6256,21 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     cloudConflict=false;
     if(!legacySyncAllowed(state)){status('点数帯の形式を確認できないためGitHub同期を停止しました。手元のデータは保持しています。','bad');return}
     let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(_){}token=token.trim();
-    if(!token){if(manual)status('トークンが未設定です。','bad');return}cloudBusy=true;const approved=cloudOverride;cloudOverride=null;if(manual)status('GitHubへ同期中…');
+    if(!token){status('トークンが未設定です。端末の保存データは保持しています。','bad');return}cloudBusy=true;const approved=cloudOverride;cloudOverride=null;if(manual)cloudFailures=0;status('GitHubへ同期中…');
     try{
       // Later edits must not be acknowledged by this request.
       const payload=JSON.parse(JSON.stringify(livePayload()));
       const sentDataFp=window.__movie30GithubDataFingerprintV29(payload.state);
       const sentMetaFp=metaFp(payload.state.letterboxdMeta);
-      const url=`https://api.github.com/repos/${REPO}/contents/${LIVE_PATH}`;let r=await fetch(url,{headers:{...headers(token),Accept:'application/vnd.github.object+json'},cache:'no-store'});
-      if(!r.ok)throw new Error(`GitHub確認に失敗 (${r.status})`);
+      const url=`https://api.github.com/repos/${REPO}/contents/${LIVE_PATH}`;let r=await fetch(url,{headers:{...headers(token),Accept:'application/vnd.github.object+json'},cache:'no-store',signal:cloudTimeout()});
+      if(!r.ok)throw cloudHttpError('GitHub確認に失敗',r);
       let entry=await r.json();let remoteText,remote;
       // Contents API omits base64 content above 1 MB. Read that exact immutable
       // blob, not a second request for the potentially changed branch head.
       if(entry.sha&&entry.encoding==='none'){
         const expected=entry.sha;
-        r=await fetch(`https://api.github.com/repos/${REPO}/git/blobs/${encodeURIComponent(expected)}`,{headers:headers(token),cache:'no-store'});
-        if(!r.ok)throw new Error(`GitHub内容確認に失敗 (${r.status})`);
+        r=await fetch(`https://api.github.com/repos/${REPO}/git/blobs/${encodeURIComponent(expected)}`,{headers:headers(token),cache:'no-store',signal:cloudTimeout()});
+        if(!r.ok)throw cloudHttpError('GitHub内容確認に失敗',r);
         entry=await r.json();if(entry.sha!==expected)throw new Error('GitHubの版が一致しません。上書きせず停止しました。');
       }
       try{
@@ -6303,12 +6308,13 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         }
         const body={message:`Sync live movie ratings + Letterboxd metadata (${Date.now()})`,content:b64(JSON.stringify({...remote,...payload},null,2)),sha};
         cloudAttempt={state:sentState};
-        r=await fetch(url,{method:'PUT',headers:{...headers(token),'Content-Type':'application/json'},body:JSON.stringify(body)});
-        if(!r.ok)throw new Error(`GitHub書き込みに失敗 (${r.status})。送信元の版を保持して停止しました。`);
+        r=await fetch(url,{method:'PUT',headers:{...headers(token),'Content-Type':'application/json'},body:JSON.stringify(body),signal:cloudTimeout()});
+        if(!r.ok)throw cloudHttpError('GitHub書き込みに失敗。送信元の版を保持しています',r);
         const result=await r.json();
         if(!result.content?.sha)throw new Error('書き込み結果の版を確認できません。次回は内容を再確認します。');
         cloudSha=result.content.sha;cloudBase=sentState;cloudAttempt=null;
       }else{cloudSha=sha;cloudBase=sentState}
+      cloudFailures=0;
       rememberCloudReceipt(cloudSha,Number(remoteState===sentState?remote.sourceUpdatedAt:payload.sourceUpdatedAt));
       document.getElementById('gptSyncCandidates')?.remove();
       if(!legacySyncAllowed(state)){status('送信中に点数帯の形式が変わりました。現在の編集は未同期です。','bad');return}
@@ -6319,10 +6325,18 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       }catch(_){}
       if(canonicalLiveState(liveState())!==sentState){
         status('送信した版は保存済みです。送信中の追加編集は未同期です。');
-        clearTimeout(cloudFollowup);cloudFollowup=setTimeout(()=>{let auto=false;try{auto=localStorage.getItem('movie30_github_stable_auto_v1')==='1'}catch(_){}if(auto)syncMetaCloud(false)},3500);
-      }else if(legacySyncAllowed(state))status('同期しました。Letterboxd追加日も保存されています。','ok');
+        clearTimeout(cloudFollowup);cloudFollowup=setTimeout(()=>{if(autoCloud())syncMetaCloud(false)},3500);
+      }else if(legacySyncAllowed(state))status('同期しました。点数・順位の同期先データ：'+new Date(Number(remoteState===sentState?remote.sourceUpdatedAt:payload.sourceUpdatedAt)).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})+' (日本時間)','ok');
       else status('送信中に点数帯の形式が変わりました。現在の編集は未同期です。','bad');
-    }catch(e){status('同期できませんでした：'+(e?.message||e),'bad')}finally{cloudBusy=false}
+    }catch(e){
+      // Never bypass the revision check or retry an explicit conflict write.
+      if(e?.httpStatus===409||e?.httpStatus===422){
+        cloudConflict=true;status('GitHub側の版が変わったか書き込みが拒否されました。手元のデータは保持しています。「今すぐ同期」で再確認してください。 ('+e.httpStatus+')','bad');
+      }else if(transientCloudError(e)&&autoCloud()&&!approved&&cloudFailures<3){
+        const delay=5000*Math.pow(2,cloudFailures++);
+        status('一時的な同期エラー：'+(e?.message||e)+'。未同期の編集を保持して再試行します ('+cloudFailures+'/3)。','bad');queueCloudSync(false,delay);
+      }else{status('未同期：'+(e?.message||e)+'。手元の編集は保持しています。「今すぐ同期」で再確認してください。','bad')}
+    }finally{cloudBusy=false}
   }
   window.__movie30SyncGithub=syncMetaCloud;
   const syncBtn=document.getElementById('gptSyncNow');if(syncBtn)syncBtn.onclick=()=>syncMetaCloud(true);
