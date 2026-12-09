@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796842266865,
-  "sourceUpdatedIso": "2026-12-09T18:51:06.865Z",
+  "sourceUpdatedAt": 1796842316389,
+  "sourceUpdatedIso": "2026-12-09T18:51:56.389Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:51:12.231Z",
+    "exportedAt": "2026-12-09T18:52:03.004Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -98119,6 +98119,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842316330-xt69e",
+          "at": 1796842316330,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1795029484389-i64e",
+          "ids": [
+            "custom-1795029484389-i64e",
+            "lb-174-29VI"
+          ],
+          "displayIds": [
+            "custom-1795029484389-i64e",
+            "lb-174-29VI"
+          ],
+          "groups": [
+            [
+              "custom-1795029484389-i64e"
+            ],
+            [
+              "lb-174-29VI"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1795029484389-i64e\u0000lb-174-29VI"
+          ],
+          "genreScope": "同系統を比較 · ドラマ",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 16,
+            "median": 0,
+            "p90": 0,
+            "max": 9,
+            "inversions": 21
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1795029484389-i64e",
+              "before": 196,
+              "after": 193,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-174-29VI",
+              "before": 190,
+              "after": 194,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -98221,7 +98276,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1588,
+      "judged": 1589,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -98230,7 +98285,7 @@
         "within10": 71,
         "within25": 245,
         "within50": 367,
-        "comparable": 96339,
+        "comparable": 96354,
         "totalPairs": 103285,
         "top50": 39,
         "top150": 140,
@@ -98892,7 +98947,7 @@
       },
       "lb-125-26Eu": {
         "best": 111,
-        "worst": 196
+        "worst": 193
       },
       "lb-14-29Nu": {
         "best": 133,
@@ -98984,7 +99039,7 @@
       },
       "lb-98-2bbs": {
         "best": 162,
-        "worst": 204
+        "worst": 201
       },
       "custom-1790971112940-kuhf": {
         "best": 157,
@@ -98994,33 +99049,29 @@
         "best": 165,
         "worst": 218
       },
-      "lb-174-29VI": {
-        "best": 174,
-        "worst": 221
-      },
-      "lb-59-780m": {
-        "best": 178,
-        "worst": 223
-      },
-      "lb-36-29FA": {
-        "best": 175,
-        "worst": 241
-      },
       "lb-361-26vC": {
         "best": 173,
         "worst": 229
       },
       "lb-91-29Js": {
         "best": 161,
-        "worst": 204
+        "worst": 201
       },
       "custom-1792067619800-hky7": {
         "best": 167,
-        "worst": 205
+        "worst": 202
       },
       "custom-1795029484389-i64e": {
         "best": 168,
-        "worst": 210
+        "worst": 207
+      },
+      "lb-174-29VI": {
+        "best": 179,
+        "worst": 221
+      },
+      "lb-59-780m": {
+        "best": 183,
+        "worst": 223
       },
       "lb-572-2a5e": {
         "best": 184,
@@ -99041,6 +99092,10 @@
       "custom-1793391233092-5ate": {
         "best": 171,
         "worst": 243
+      },
+      "lb-36-29FA": {
+        "best": 180,
+        "worst": 241
       },
       "lb-76-4vru": {
         "best": 179,
@@ -99334,14 +99389,6 @@
         "best": 274,
         "worst": 285
       },
-      "lb-120-26EO": {
-        "best": 274,
-        "worst": 292
-      },
-      "lb-52-2b5E": {
-        "best": 276,
-        "worst": 297
-      },
       "lb-575-1fK0": {
         "best": 275,
         "worst": 291
@@ -99349,6 +99396,14 @@
       "lb-13-1JzG": {
         "best": 276,
         "worst": 294
+      },
+      "lb-120-26EO": {
+        "best": 274,
+        "worst": 292
+      },
+      "lb-52-2b5E": {
+        "best": 276,
+        "worst": 297
       },
       "custom-1791802127938-6mow": {
         "best": 279,
@@ -102751,47 +102806,9 @@
         ]
       },
       {
-        "id": "lb-174-29VI",
-        "title": "レクイエム・フォー・ドリーム",
-        "rank": 190,
-        "genres": [
-          "クライム",
-          "サスペンス",
-          "社会問題・生活",
-          "心理・内面",
-          "ドラマ"
-        ]
-      },
-      {
-        "id": "lb-59-780m",
-        "title": "ナイトクローラー",
-        "rank": 191,
-        "genres": [
-          "サスペンス",
-          "クライム",
-          "社会問題・生活",
-          "胸糞",
-          "ドラマ",
-          "心理・内面",
-          "雰囲気・美学"
-        ]
-      },
-      {
-        "id": "lb-36-29FA",
-        "title": "グッドフェローズ",
-        "rank": 192,
-        "genres": [
-          "クライム",
-          "ドラマ",
-          "サスペンス",
-          "バイオレンス",
-          "大作"
-        ]
-      },
-      {
         "id": "lb-361-26vC",
         "title": "ザ・ゲーム",
-        "rank": 193,
+        "rank": 190,
         "genres": [
           "サスペンス",
           "どんでん返し",
@@ -102801,7 +102818,7 @@
       {
         "id": "lb-91-29Js",
         "title": "シックス・センス",
-        "rank": 194,
+        "rank": 191,
         "genres": [
           "スリラー",
           "どんでん返し",
@@ -102815,7 +102832,7 @@
       {
         "id": "custom-1792067619800-hky7",
         "title": "Utada Hikaru: Unplugged",
-        "rank": 195,
+        "rank": 192,
         "genres": [
           "ミュージカル"
         ]
@@ -102823,7 +102840,7 @@
       {
         "id": "custom-1795029484389-i64e",
         "title": "地獄でなぜ悪い",
-        "rank": 196,
+        "rank": 193,
         "genres": [
           "ドラマ",
           "アクション",
@@ -102836,9 +102853,35 @@
         ]
       },
       {
+        "id": "lb-174-29VI",
+        "title": "レクイエム・フォー・ドリーム",
+        "rank": 194,
+        "genres": [
+          "クライム",
+          "サスペンス",
+          "社会問題・生活",
+          "心理・内面",
+          "ドラマ"
+        ]
+      },
+      {
+        "id": "lb-59-780m",
+        "title": "ナイトクローラー",
+        "rank": 195,
+        "genres": [
+          "サスペンス",
+          "クライム",
+          "社会問題・生活",
+          "胸糞",
+          "ドラマ",
+          "心理・内面",
+          "雰囲気・美学"
+        ]
+      },
+      {
         "id": "lb-572-2a5e",
         "title": "ジョーズ",
-        "rank": 197,
+        "rank": 196,
         "genres": [
           "スリラー",
           "ホラー",
@@ -102851,7 +102894,7 @@
       {
         "id": "lb-369-2aVk",
         "title": "シン・シティ",
-        "rank": 198,
+        "rank": 197,
         "genres": [
           "アクション",
           "娯楽",
@@ -102865,7 +102908,7 @@
       {
         "id": "lb-470-2BwG",
         "title": "ヱヴァンゲリヲン新劇場版:Q",
-        "rank": 199,
+        "rank": 198,
         "genres": [
           "胸糞",
           "世界観",
@@ -102883,7 +102926,7 @@
       {
         "id": "lb-366-jWEA",
         "title": "ナイブズ・アウト",
-        "rank": 200,
+        "rank": 199,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -102896,7 +102939,7 @@
       {
         "id": "custom-1793391233092-5ate",
         "title": "天使のたまご",
-        "rank": 201,
+        "rank": 200,
         "genres": [
           "ファンタジー",
           "ミステリー",
@@ -102905,6 +102948,18 @@
           "哲学・思想",
           "雰囲気・美学",
           "世界観"
+        ]
+      },
+      {
+        "id": "lb-36-29FA",
+        "title": "グッドフェローズ",
+        "rank": 201,
+        "genres": [
+          "クライム",
+          "ドラマ",
+          "サスペンス",
+          "バイオレンス",
+          "大作"
         ]
       },
       {
@@ -103920,35 +103975,9 @@
         ]
       },
       {
-        "id": "lb-120-26EO",
-        "title": "ボーン・アイデンティティー",
-        "rank": 275,
-        "genres": [
-          "アクション",
-          "娯楽",
-          "サスペンス",
-          "ミステリー",
-          "ドラマ",
-          "クライム"
-        ]
-      },
-      {
-        "id": "lb-52-2b5E",
-        "title": "ロード・オブ・ザ・リング／二つの塔",
-        "rank": 276,
-        "genres": [
-          "ファンタジー",
-          "アドベンチャー",
-          "ドラマ",
-          "アクション",
-          "大作",
-          "娯楽"
-        ]
-      },
-      {
         "id": "lb-575-1fK0",
         "title": "千年女優",
-        "rank": 277,
+        "rank": 275,
         "genres": [
           "娯楽",
           "恋愛",
@@ -103964,7 +103993,7 @@
       {
         "id": "lb-13-1JzG",
         "title": "イングロリアス・バスターズ",
-        "rank": 278,
+        "rank": 276,
         "genres": [
           "戦争",
           "歴史",
@@ -103975,6 +104004,32 @@
           "差別・人権",
           "娯楽",
           "バイオレンス"
+        ]
+      },
+      {
+        "id": "lb-120-26EO",
+        "title": "ボーン・アイデンティティー",
+        "rank": 277,
+        "genres": [
+          "アクション",
+          "娯楽",
+          "サスペンス",
+          "ミステリー",
+          "ドラマ",
+          "クライム"
+        ]
+      },
+      {
+        "id": "lb-52-2b5E",
+        "title": "ロード・オブ・ザ・リング／二つの塔",
+        "rank": 278,
+        "genres": [
+          "ファンタジー",
+          "アドベンチャー",
+          "ドラマ",
+          "アクション",
+          "大作",
+          "娯楽"
         ]
       },
       {
@@ -293494,6 +293549,61 @@
               "id": "lb-76-4vru",
               "before": 193,
               "after": 202,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842316330-xt69e",
+          "at": 1796842316330,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1795029484389-i64e",
+          "ids": [
+            "custom-1795029484389-i64e",
+            "lb-174-29VI"
+          ],
+          "displayIds": [
+            "custom-1795029484389-i64e",
+            "lb-174-29VI"
+          ],
+          "groups": [
+            [
+              "custom-1795029484389-i64e"
+            ],
+            [
+              "lb-174-29VI"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1795029484389-i64e\u0000lb-174-29VI"
+          ],
+          "genreScope": "同系統を比較 · ドラマ",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 16,
+            "median": 0,
+            "p90": 0,
+            "max": 9,
+            "inversions": 21
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1795029484389-i64e",
+              "before": 196,
+              "after": 193,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-174-29VI",
+              "before": 190,
+              "after": 194,
               "beforeCount": 455,
               "afterCount": 455
             }
