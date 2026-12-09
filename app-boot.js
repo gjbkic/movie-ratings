@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261209e-ranking-brackets';
+    if (build) build.textContent = 'app build 20261210a-sync-receipt';
 
     try {
       // All saved candidates have been read and raw local records archived.
@@ -29,6 +29,7 @@
       document.documentElement.classList.add('movie30-ready');
       document.getElementById('movie30-startup-mask')?.remove();
       setTimeout(() => window.__movie30AutoSyncPending?.(), 1500);
+      setTimeout(() => window.__movie30ResumeGithubSync?.(), 2000);
     } catch (error) {
       console.error('Movie app startup failed', error);
       const mask = document.getElementById('movie30-startup-mask');

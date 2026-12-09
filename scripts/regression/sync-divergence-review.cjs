@@ -143,3 +143,18 @@ test('large remote files are read by immutable blob SHA, including a concurrent 
   }finally{await browser.close()}
  }
 });
+
+test('verified remote revision survives restart and pending edits can sync without overwriting a changed peer',async()=>{
+ for(const peer of [false,true]){
+  const {browser,page,server,sync,edit}=await cloudCase();try{
+   await edit('First verified edit');await sync();assert.equal(server.puts,1);
+   const receipt=await page.evaluate(()=>JSON.parse(localStorage.getItem('movie30_github_verified_revision_v1')));
+   assert.equal(receipt.sha,server.sha);assert.equal(receipt.updatedAt,server.remote.sourceUpdatedAt);
+   await edit('Pending edit before restart');
+   if(peer){server.sha='independent-peer';server.remote.state.letterboxdMeta['fixture-0012'].note='Independent peer review'}
+   await page.reload();await ready(page);await sync();
+   assert.equal(server.puts,peer?1:2);
+   assert.equal(server.remote.state.letterboxdMeta['fixture-0012'].note,peer?'Independent peer review':'Pending edit before restart');
+  }finally{await browser.close()}
+ }
+});
