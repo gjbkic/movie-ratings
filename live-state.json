@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841481807,
-  "sourceUpdatedIso": "2026-12-09T18:38:01.807Z",
+  "sourceUpdatedAt": 1796841493915,
+  "sourceUpdatedIso": "2026-12-09T18:38:13.915Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24602,7 +24602,10 @@
         "雰囲気・美学",
         "戦争",
         "歴史",
-        "心理・内面"
+        "心理・内面",
+        "哲学・思想",
+        "ドラマ",
+        "クライム"
       ],
       "origin": "その他",
       "format": "live",
@@ -24616,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:38:05.036Z",
+    "exportedAt": "2026-12-09T18:38:28.995Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -123147,7 +123150,10 @@
         "雰囲気・美学",
         "戦争",
         "歴史",
-        "心理・内面"
+        "心理・内面",
+        "哲学・思想",
+        "ドラマ",
+        "クライム"
       ]
     },
     "originOverrides": {
