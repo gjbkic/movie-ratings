@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796830737172,
-  "sourceUpdatedIso": "2026-12-09T15:38:57.172Z",
+  "sourceUpdatedAt": 1796840822275,
+  "sourceUpdatedIso": "2026-12-09T18:27:02.275Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -2801,6 +2801,36 @@
       "letterboxdReportedWatchedDate": "2026-11-20"
     },
     {
+      "id": "custom-1791036345616-3tph",
+      "title": "恐怖の報酬",
+      "originalTitle": "Le Salaire de la peur",
+      "englishTitle": "The Wages of Fear",
+      "year": 1953,
+      "score": 89,
+      "star": 4,
+      "overallRank": 97,
+      "sameScoreRank": 2,
+      "category": "Letterboxd",
+      "mediaType": "movie",
+      "genre": [
+        "ドラマ",
+        "スリラー",
+        "アドベンチャー",
+        "コメディ",
+        "サスペンス",
+        "娯楽",
+        "大作",
+        "心理・内面"
+      ],
+      "origin": "その他",
+      "format": "live",
+      "runtime": 154,
+      "exact": true,
+      "letterboxdAddedDate": "2026-10-03",
+      "letterboxdPublishedAt": "Sun, 4 Oct 2026 02:07:33 +1300",
+      "letterboxdReportedWatchedDate": "2026-10-03"
+    },
+    {
       "id": "lb-154-1Mn4",
       "title": "カリオストロの城",
       "originalTitle": "",
@@ -2808,8 +2838,8 @@
       "year": 1979,
       "score": 89,
       "star": 4,
-      "overallRank": 97,
-      "sameScoreRank": 2,
+      "overallRank": 98,
+      "sameScoreRank": 3,
       "category": "スタジオジブリ系作品",
       "mediaType": "movie",
       "genre": [
@@ -2837,8 +2867,8 @@
       "year": 1999,
       "score": 89,
       "star": 4,
-      "overallRank": 98,
-      "sameScoreRank": 3,
+      "overallRank": 99,
+      "sameScoreRank": 4,
       "category": "Letterboxd",
       "mediaType": "movie",
       "genre": [
@@ -2860,36 +2890,6 @@
       "exact": true,
       "letterboxdAddedDate": "2026-10-03",
       "letterboxdPublishedAt": "Sat, 3 Oct 2026 22:55:24 +1300",
-      "letterboxdReportedWatchedDate": "2026-10-03"
-    },
-    {
-      "id": "custom-1791036345616-3tph",
-      "title": "恐怖の報酬",
-      "originalTitle": "Le Salaire de la peur",
-      "englishTitle": "The Wages of Fear",
-      "year": 1953,
-      "score": 89,
-      "star": 4,
-      "overallRank": 99,
-      "sameScoreRank": 4,
-      "category": "Letterboxd",
-      "mediaType": "movie",
-      "genre": [
-        "ドラマ",
-        "スリラー",
-        "アドベンチャー",
-        "コメディ",
-        "サスペンス",
-        "娯楽",
-        "大作",
-        "心理・内面"
-      ],
-      "origin": "その他",
-      "format": "live",
-      "runtime": 154,
-      "exact": true,
-      "letterboxdAddedDate": "2026-10-03",
-      "letterboxdPublishedAt": "Sun, 4 Oct 2026 02:07:33 +1300",
       "letterboxdReportedWatchedDate": "2026-10-03"
     },
     {
@@ -24586,7 +24586,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T15:39:03.172Z",
+    "exportedAt": "2026-12-09T18:27:07.540Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -25044,11 +25044,7 @@
         "custom-1796740423868-kyfo",
         "custom-1796756081810-h1ap"
       ],
-      "cycleReviewQueue": [
-        {
-          "key": "rrcycle-1796617614372-at8qw|custom-1793432957369-xwe7\u0000lb-66-2aq2"
-        }
-      ],
+      "cycleReviewQueue": [],
       "cycleReviewVersion": 119,
       "events": [
         {
@@ -96595,6 +96591,74 @@
               "direction": "down"
             }
           ]
+        },
+        {
+          "id": "rrcycle-1796830751948-oe8ra",
+          "at": 1796830751948,
+          "kind": "cycle-review",
+          "mode": "conflict",
+          "ids": [
+            "lb-66-2aq2",
+            "custom-1795119763181-r9ye",
+            "custom-1793432957369-xwe7"
+          ],
+          "displayIds": [
+            "custom-1793432957369-xwe7",
+            "lb-66-2aq2",
+            "custom-1795119763181-r9ye"
+          ],
+          "groups": [
+            [
+              "lb-66-2aq2"
+            ],
+            [
+              "custom-1795119763181-r9ye"
+            ],
+            [
+              "custom-1793432957369-xwe7"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1795119763181-r9ye\u0000lb-66-2aq2",
+            "custom-1793432957369-xwe7\u0000lb-66-2aq2",
+            "custom-1793432957369-xwe7\u0000custom-1795119763181-r9ye"
+          ],
+          "cycleReviewFromKey": "rrcycle-1796617614372-at8qw|custom-1793432957369-xwe7\u0000lb-66-2aq2",
+          "genreScope": "同系統を比較 · 心理・内面",
+          "rankDelta": {
+            "version": 1,
+            "shared": 454,
+            "newCompared": 0,
+            "seenAfter": 454,
+            "changed": 11,
+            "median": 0,
+            "p90": 0,
+            "max": 10,
+            "inversions": 10
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1793432957369-xwe7",
+              "before": 146,
+              "after": 146,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "lb-66-2aq2",
+              "before": 95,
+              "after": 95,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "custom-1795119763181-r9ye",
+              "before": 98,
+              "after": 98,
+              "beforeCount": 454,
+              "afterCount": 454
+            }
+          ]
         }
       ],
       "genrePlanVersion": 113,
@@ -96662,7 +96726,8 @@
         "lb-420-CFrC": "below",
         "lb-184-2aH8": "below",
         "lb-174-29VI": "below",
-        "lb-36-29FA": "below"
+        "lb-36-29FA": "below",
+        "custom-1795119763181-r9ye": "upper"
       }
     },
     "summary": {
@@ -96678,7 +96743,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1564,
+      "judged": 1565,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -97515,6 +97580,10 @@
         "best": 176,
         "worst": 227
       },
+      "lb-266-1Iik": {
+        "best": 167,
+        "worst": 245
+      },
       "lb-2-2a9q": {
         "best": 150,
         "worst": 221
@@ -97554,10 +97623,6 @@
       "lb-181-2aB0": {
         "best": 200,
         "worst": 244
-      },
-      "lb-266-1Iik": {
-        "best": 167,
-        "worst": 245
       },
       "lb-101-ce74": {
         "best": 177,
@@ -101413,9 +101478,24 @@
         ]
       },
       {
+        "id": "lb-266-1Iik",
+        "title": "第9地区",
+        "rank": 206,
+        "genres": [
+          "SF",
+          "アクション",
+          "スリラー",
+          "世界観",
+          "戦争",
+          "comfort",
+          "娯楽",
+          "差別・人権"
+        ]
+      },
+      {
         "id": "lb-2-2a9q",
         "title": "ファイト・クラブ",
-        "rank": 206,
+        "rank": 207,
         "genres": [
           "クライム",
           "アクション",
@@ -101430,7 +101510,7 @@
       {
         "id": "lb-168-2b7U",
         "title": "スナッチ",
-        "rank": 207,
+        "rank": 208,
         "genres": [
           "クライム",
           "アクション",
@@ -101444,7 +101524,7 @@
       {
         "id": "lb-543-2Pa",
         "title": "ドラゴン・タトゥーの女",
-        "rank": 208,
+        "rank": 209,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -101456,7 +101536,7 @@
       {
         "id": "lb-102-1Y2i",
         "title": "トゥモロー・ワールド",
-        "rank": 209,
+        "rank": 210,
         "genres": [
           "SF",
           "感動",
@@ -101470,7 +101550,7 @@
       {
         "id": "lb-267-29u8",
         "title": "未知との遭遇",
-        "rank": 210,
+        "rank": 211,
         "genres": [
           "SF",
           "娯楽",
@@ -101484,7 +101564,7 @@
       {
         "id": "lb-402-2agc",
         "title": "レザボア・ドッグス",
-        "rank": 211,
+        "rank": 212,
         "genres": [
           "クライム",
           "アクション",
@@ -101495,7 +101575,7 @@
       {
         "id": "lb-37-72s",
         "title": "スター・ウォーズ エピソード4／新たなる希望",
-        "rank": 212,
+        "rank": 213,
         "genres": [
           "SF",
           "ファンタジー",
@@ -101510,7 +101590,7 @@
       {
         "id": "lb-398-2b1i",
         "title": "AKIRA",
-        "rank": 213,
+        "rank": 214,
         "genres": [
           "SF",
           "アクション",
@@ -101524,7 +101604,7 @@
       {
         "id": "lb-545-1vWw",
         "title": "瞳の奥の秘密",
-        "rank": 214,
+        "rank": 215,
         "genres": [
           "どんでん返し",
           "社会問題・生活",
@@ -101537,28 +101617,13 @@
       {
         "id": "lb-181-2aB0",
         "title": "インソムニア",
-        "rank": 215,
+        "rank": 216,
         "genres": [
           "サスペンス",
           "ミステリー",
           "ドラマ",
           "社会問題・生活",
           "心理・内面"
-        ]
-      },
-      {
-        "id": "lb-266-1Iik",
-        "title": "第9地区",
-        "rank": 216,
-        "genres": [
-          "SF",
-          "アクション",
-          "スリラー",
-          "世界観",
-          "戦争",
-          "comfort",
-          "娯楽",
-          "差別・人権"
         ]
       },
       {
@@ -106429,9 +106494,9 @@
       ],
       "89": [
         "custom-1795119763181-r9ye",
+        "custom-1791036345616-3tph",
         "lb-154-1Mn4",
         "custom-1791023391963-vdu9",
-        "custom-1791036345616-3tph",
         "lb-48-27Vw",
         "lb-6-29Pq",
         "lb-33-29Qy",
@@ -218737,11 +218802,7 @@
         "custom-1796740423868-kyfo",
         "custom-1796756081810-h1ap"
       ],
-      "cycleReviewQueue": [
-        {
-          "key": "rrcycle-1796617614372-at8qw|custom-1793432957369-xwe7\u0000lb-66-2aq2"
-        }
-      ],
+      "cycleReviewQueue": [],
       "cycleReviewVersion": 119,
       "events": [
         {
@@ -290288,6 +290349,74 @@
               "direction": "down"
             }
           ]
+        },
+        {
+          "id": "rrcycle-1796830751948-oe8ra",
+          "at": 1796830751948,
+          "kind": "cycle-review",
+          "mode": "conflict",
+          "ids": [
+            "lb-66-2aq2",
+            "custom-1795119763181-r9ye",
+            "custom-1793432957369-xwe7"
+          ],
+          "displayIds": [
+            "custom-1793432957369-xwe7",
+            "lb-66-2aq2",
+            "custom-1795119763181-r9ye"
+          ],
+          "groups": [
+            [
+              "lb-66-2aq2"
+            ],
+            [
+              "custom-1795119763181-r9ye"
+            ],
+            [
+              "custom-1793432957369-xwe7"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1795119763181-r9ye\u0000lb-66-2aq2",
+            "custom-1793432957369-xwe7\u0000lb-66-2aq2",
+            "custom-1793432957369-xwe7\u0000custom-1795119763181-r9ye"
+          ],
+          "cycleReviewFromKey": "rrcycle-1796617614372-at8qw|custom-1793432957369-xwe7\u0000lb-66-2aq2",
+          "genreScope": "同系統を比較 · 心理・内面",
+          "rankDelta": {
+            "version": 1,
+            "shared": 454,
+            "newCompared": 0,
+            "seenAfter": 454,
+            "changed": 11,
+            "median": 0,
+            "p90": 0,
+            "max": 10,
+            "inversions": 10
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1793432957369-xwe7",
+              "before": 146,
+              "after": 146,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "lb-66-2aq2",
+              "before": 95,
+              "after": 95,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "custom-1795119763181-r9ye",
+              "before": 98,
+              "after": 98,
+              "beforeCount": 454,
+              "afterCount": 454
+            }
+          ]
         }
       ],
       "genrePlanVersion": 113,
@@ -290355,7 +290484,8 @@
         "lb-420-CFrC": "below",
         "lb-184-2aH8": "below",
         "lb-174-29VI": "below",
-        "lb-36-29FA": "below"
+        "lb-36-29FA": "below",
+        "custom-1795119763181-r9ye": "upper"
       }
     }
   }
