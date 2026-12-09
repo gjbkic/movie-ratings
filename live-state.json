@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841572280,
-  "sourceUpdatedIso": "2026-12-09T18:39:32.280Z",
+  "sourceUpdatedAt": 1796841612304,
+  "sourceUpdatedIso": "2026-12-09T18:40:12.304Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:39:37.764Z",
+    "exportedAt": "2026-12-09T18:40:14.518Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -97180,6 +97180,71 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796841590877-bx7a7",
+          "at": 1796841590877,
+          "ids": [
+            "lb-471-8LnQ",
+            "lb-461-1JAY",
+            "lb-463-4Xuw"
+          ],
+          "displayIds": [
+            "lb-461-1JAY",
+            "lb-471-8LnQ",
+            "lb-463-4Xuw"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-471-8LnQ"
+            ],
+            [
+              "lb-461-1JAY"
+            ],
+            [
+              "lb-463-4Xuw"
+            ]
+          ],
+          "firstPick": "lb-471-8LnQ",
+          "genreScope": "同系統を比較 · comfort・娯楽",
+          "jumpAuditOf": "rrpair-1796840893586-x8lj3",
+          "rankDelta": {
+            "version": 1,
+            "shared": 454,
+            "newCompared": 0,
+            "seenAfter": 454,
+            "changed": 13,
+            "median": 0,
+            "p90": 0,
+            "max": 8,
+            "inversions": 13
+          },
+          "triadPositions": [
+            {
+              "id": "lb-461-1JAY",
+              "before": 108,
+              "after": 106,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "lb-471-8LnQ",
+              "before": 94,
+              "after": 93,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "lb-463-4Xuw",
+              "before": 101,
+              "after": 109,
+              "beforeCount": 454,
+              "afterCount": 454
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -97249,8 +97314,9 @@
         "lb-174-29VI": "below",
         "lb-36-29FA": "below",
         "custom-1795119763181-r9ye": "upper",
-        "lb-461-1JAY": "upper",
-        "lb-471-8LnQ": "upper"
+        "lb-461-1JAY": "4",
+        "lb-471-8LnQ": "4",
+        "custom-1796841284476-j05j": "upper"
       }
     },
     "summary": {
@@ -97262,16 +97328,16 @@
       "drift": null,
       "stage": "一巡中",
       "detail": "まず全作品に比較結果をつなぎます。",
-      "judged": 1573,
+      "judged": 1574,
       "remaining": null,
       "estimated": "全作品を比較中",
       "bounds": {
         "n": 454,
         "exact": 7,
-        "within10": 69,
-        "within25": 240,
-        "within50": 360,
-        "comparable": 95790,
+        "within10": 71,
+        "within25": 241,
+        "within50": 362,
+        "comparable": 95815,
         "totalPairs": 102831,
         "top50": 39,
         "top150": 140,
@@ -97593,15 +97659,15 @@
       },
       "custom-1791919172943-3ibi": {
         "best": 78,
-        "worst": 91
+        "worst": 89
       },
       "lb-308-kPxE": {
         "best": 73,
-        "worst": 90
+        "worst": 88
       },
       "lb-148-17uy": {
         "best": 80,
-        "worst": 92
+        "worst": 90
       },
       "custom-1794760347145-1ips": {
         "best": 78,
@@ -97609,11 +97675,11 @@
       },
       "lb-276-7UmK": {
         "best": 83,
-        "worst": 93
+        "worst": 91
       },
       "custom-1790960881562-cn74": {
         "best": 84,
-        "worst": 95
+        "worst": 92
       },
       "custom-1793799815264-djtv": {
         "best": 70,
@@ -97633,7 +97699,7 @@
       },
       "lb-489-7T2k": {
         "best": 49,
-        "worst": 95
+        "worst": 92
       },
       "lb-332-28MA": {
         "best": 86,
@@ -97641,23 +97707,23 @@
       },
       "added-anchor-579": {
         "best": 78,
-        "worst": 96
+        "worst": 93
       },
       "lb-66-2aq2": {
         "best": 90,
-        "worst": 98
-      },
-      "custom-1791915774599-jgkn": {
-        "best": 91,
-        "worst": 112
+        "worst": 95
       },
       "lb-471-8LnQ": {
         "best": 91,
-        "worst": 108
+        "worst": 104
       },
       "custom-1795119763181-r9ye": {
         "best": 94,
         "worst": 111
+      },
+      "custom-1791915774599-jgkn": {
+        "best": 91,
+        "worst": 112
       },
       "custom-1793008410429-0253": {
         "best": 91,
@@ -97679,10 +97745,6 @@
         "best": 100,
         "worst": 115
       },
-      "lb-463-4Xuw": {
-        "best": 92,
-        "worst": 144
-      },
       "lb-571-28qk": {
         "best": 91,
         "worst": 135
@@ -97703,21 +97765,25 @@
         "best": 103,
         "worst": 147
       },
-      "lb-304-27M0": {
-        "best": 93,
-        "worst": 144
-      },
       "lb-461-1JAY": {
-        "best": 83,
-        "worst": 118
+        "best": 92,
+        "worst": 117
       },
       "lb-17-1U82": {
-        "best": 88,
+        "best": 93,
         "worst": 123
       },
       "lb-321-2aNK": {
-        "best": 84,
+        "best": 93,
         "worst": 137
+      },
+      "lb-463-4Xuw": {
+        "best": 94,
+        "worst": 144
+      },
+      "lb-304-27M0": {
+        "best": 93,
+        "worst": 144
       },
       "custom-1790185844116-j1vu": {
         "best": 104,
@@ -100418,20 +100484,9 @@
         ]
       },
       {
-        "id": "custom-1791915774599-jgkn",
-        "title": "半沢直樹",
-        "rank": 93,
-        "genres": [
-          "ドラマ",
-          "TV本編",
-          "娯楽",
-          "コメディ"
-        ]
-      },
-      {
         "id": "lb-471-8LnQ",
         "title": "シン・エヴァンゲリオン劇場版:||",
-        "rank": 94,
+        "rank": 93,
         "genres": [
           "切ない",
           "哲学・思想",
@@ -100448,7 +100503,7 @@
       {
         "id": "custom-1795119763181-r9ye",
         "title": "思い出のマーニー",
-        "rank": 95,
+        "rank": 94,
         "genres": [
           "ドラマ",
           "恋愛",
@@ -100460,6 +100515,17 @@
           "心理・内面",
           "青春・若者",
           "時間"
+        ]
+      },
+      {
+        "id": "custom-1791915774599-jgkn",
+        "title": "半沢直樹",
+        "rank": 95,
+        "genres": [
+          "ドラマ",
+          "TV本編",
+          "娯楽",
+          "コメディ"
         ]
       },
       {
@@ -100522,22 +100588,9 @@
         ]
       },
       {
-        "id": "lb-463-4Xuw",
-        "title": "めいとこねこバス",
-        "rank": 101,
-        "genres": [
-          "ファンタジー",
-          "アドベンチャー",
-          "子供向け",
-          "コメディ",
-          "comfort",
-          "娯楽"
-        ]
-      },
-      {
         "id": "lb-571-28qk",
         "title": "スピード",
-        "rank": 102,
+        "rank": 101,
         "genres": [
           "アクション",
           "娯楽"
@@ -100546,7 +100599,7 @@
       {
         "id": "custom-1791919010317-zu85",
         "title": "ライアーゲーム",
-        "rank": 103,
+        "rank": 102,
         "genres": [
           "サスペンス",
           "TV本編",
@@ -100561,7 +100614,7 @@
       {
         "id": "lb-205-1UlA",
         "title": "ニュー・シネマ・パラダイス",
-        "rank": 104,
+        "rank": 103,
         "genres": [
           "ドラマ",
           "感動",
@@ -100574,7 +100627,7 @@
       {
         "id": "custom-1792519359060-7ic5",
         "title": "ブギーナイツ",
-        "rank": 105,
+        "rank": 104,
         "genres": [
           "ドラマ",
           "コメディ",
@@ -100588,7 +100641,7 @@
       {
         "id": "custom-1791966715148-h5tp",
         "title": "HUNTER×HUNTER",
-        "rank": 106,
+        "rank": 105,
         "genres": [
           "TV本編",
           "アクション",
@@ -100604,26 +100657,9 @@
         ]
       },
       {
-        "id": "lb-304-27M0",
-        "title": "バタフライ・エフェクト",
-        "rank": 107,
-        "genres": [
-          "切ない",
-          "恋愛",
-          "ファンタジー",
-          "ドラマ",
-          "青春・若者",
-          "娯楽",
-          "comfort",
-          "心理・内面",
-          "時間",
-          "特殊構造"
-        ]
-      },
-      {
         "id": "lb-461-1JAY",
         "title": "魔女の宅急便",
-        "rank": 108,
+        "rank": 106,
         "genres": [
           "恋愛",
           "ファンタジー",
@@ -100638,7 +100674,7 @@
       {
         "id": "lb-17-1U82",
         "title": "シャッターアイランド",
-        "rank": 109,
+        "rank": 107,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -100650,12 +100686,42 @@
       {
         "id": "lb-321-2aNK",
         "title": "ゴッドファーザー",
-        "rank": 110,
+        "rank": 108,
         "genres": [
           "クライム",
           "ドラマ",
           "大作",
           "バイオレンス"
+        ]
+      },
+      {
+        "id": "lb-463-4Xuw",
+        "title": "めいとこねこバス",
+        "rank": 109,
+        "genres": [
+          "ファンタジー",
+          "アドベンチャー",
+          "子供向け",
+          "コメディ",
+          "comfort",
+          "娯楽"
+        ]
+      },
+      {
+        "id": "lb-304-27M0",
+        "title": "バタフライ・エフェクト",
+        "rank": 110,
+        "genres": [
+          "切ない",
+          "恋愛",
+          "ファンタジー",
+          "ドラマ",
+          "青春・若者",
+          "娯楽",
+          "comfort",
+          "心理・内面",
+          "時間",
+          "特殊構造"
         ]
       },
       {
@@ -291597,6 +291663,71 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rr2-1796841590877-bx7a7",
+          "at": 1796841590877,
+          "ids": [
+            "lb-471-8LnQ",
+            "lb-461-1JAY",
+            "lb-463-4Xuw"
+          ],
+          "displayIds": [
+            "lb-461-1JAY",
+            "lb-471-8LnQ",
+            "lb-463-4Xuw"
+          ],
+          "mode": "local",
+          "kind": "rank",
+          "groups": [
+            [
+              "lb-471-8LnQ"
+            ],
+            [
+              "lb-461-1JAY"
+            ],
+            [
+              "lb-463-4Xuw"
+            ]
+          ],
+          "firstPick": "lb-471-8LnQ",
+          "genreScope": "同系統を比較 · comfort・娯楽",
+          "jumpAuditOf": "rrpair-1796840893586-x8lj3",
+          "rankDelta": {
+            "version": 1,
+            "shared": 454,
+            "newCompared": 0,
+            "seenAfter": 454,
+            "changed": 13,
+            "median": 0,
+            "p90": 0,
+            "max": 8,
+            "inversions": 13
+          },
+          "triadPositions": [
+            {
+              "id": "lb-461-1JAY",
+              "before": 108,
+              "after": 106,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "lb-471-8LnQ",
+              "before": 94,
+              "after": 93,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "lb-463-4Xuw",
+              "before": 101,
+              "after": 109,
+              "beforeCount": 454,
+              "afterCount": 454
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -291666,8 +291797,9 @@
         "lb-174-29VI": "below",
         "lb-36-29FA": "below",
         "custom-1795119763181-r9ye": "upper",
-        "lb-461-1JAY": "upper",
-        "lb-471-8LnQ": "upper"
+        "lb-461-1JAY": "4",
+        "lb-471-8LnQ": "4",
+        "custom-1796841284476-j05j": "upper"
       }
     }
   }
