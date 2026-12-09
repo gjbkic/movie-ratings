@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796840966417,
-  "sourceUpdatedIso": "2026-12-09T18:29:26.417Z",
+  "sourceUpdatedAt": 1796840999437,
+  "sourceUpdatedIso": "2026-12-09T18:29:59.437Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24586,7 +24586,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:29:31.838Z",
+    "exportedAt": "2026-12-09T18:30:05.045Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -96782,6 +96782,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796840999377-migwh",
+          "at": 1796840999377,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1792519359060-7ic5",
+          "ids": [
+            "custom-1792519359060-7ic5",
+            "custom-1791966715148-h5tp"
+          ],
+          "displayIds": [
+            "custom-1792519359060-7ic5",
+            "custom-1791966715148-h5tp"
+          ],
+          "groups": [
+            [
+              "custom-1792519359060-7ic5"
+            ],
+            [
+              "custom-1791966715148-h5tp"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791966715148-h5tp\u0000custom-1792519359060-7ic5"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・娯楽",
+          "rankDelta": {
+            "version": 1,
+            "shared": 454,
+            "newCompared": 0,
+            "seenAfter": 454,
+            "changed": 4,
+            "median": 0,
+            "p90": 0,
+            "max": 3,
+            "inversions": 3
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1792519359060-7ic5",
+              "before": 105,
+              "after": 102,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "custom-1791966715148-h5tp",
+              "before": 102,
+              "after": 103,
+              "beforeCount": 454,
+              "afterCount": 454
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -96857,16 +96912,16 @@
       "n": 454,
       "compared": 454,
       "depth": 454,
-      "confident": 314,
+      "confident": 315,
       "components": 1,
       "drift": {
         "window": 40,
         "median": 2,
-        "p90": 12
+        "p90": 11
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1567,
+      "judged": 1568,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -96875,7 +96930,7 @@
         "within10": 75,
         "within25": 242,
         "within50": 361,
-        "comparable": 95858,
+        "comparable": 95866,
         "totalPairs": 102831,
         "top50": 39,
         "top150": 140,
@@ -97241,7 +97296,7 @@
       },
       "lb-332-28MA": {
         "best": 90,
-        "worst": 108
+        "worst": 107
       },
       "added-anchor-579": {
         "best": 78,
@@ -97257,7 +97312,7 @@
       },
       "lb-471-8LnQ": {
         "best": 92,
-        "worst": 109
+        "worst": 108
       },
       "custom-1795119763181-r9ye": {
         "best": 94,
@@ -97287,24 +97342,24 @@
         "best": 78,
         "worst": 112
       },
+      "custom-1792519359060-7ic5": {
+        "best": 95,
+        "worst": 114
+      },
       "custom-1791966715148-h5tp": {
-        "best": 93,
+        "best": 96,
         "worst": 115
       },
       "lb-542-2b6C": {
-        "best": 100,
+        "best": 101,
         "worst": 116
       },
       "lb-115-2aWi": {
-        "best": 102,
+        "best": 103,
         "worst": 117
       },
-      "custom-1792519359060-7ic5": {
-        "best": 95,
-        "worst": 120
-      },
       "custom-1791919010317-zu85": {
-        "best": 103,
+        "best": 104,
         "worst": 123
       },
       "lb-304-27M0": {
@@ -97556,7 +97611,7 @@
         "worst": 203
       },
       "custom-1795356835537-a9y2": {
-        "best": 108,
+        "best": 109,
         "worst": 206
       },
       "custom-1790322766063-ab5l": {
@@ -97584,7 +97639,7 @@
         "worst": 230
       },
       "custom-1796138653416-yzwy": {
-        "best": 110,
+        "best": 111,
         "worst": 209
       },
       "custom-1792067620393-qnt8": {
@@ -100136,9 +100191,23 @@
         ]
       },
       {
+        "id": "custom-1792519359060-7ic5",
+        "title": "ブギーナイツ",
+        "rank": 102,
+        "genres": [
+          "ドラマ",
+          "コメディ",
+          "娯楽",
+          "社会問題・生活",
+          "サスペンス",
+          "雰囲気・美学",
+          "クライム"
+        ]
+      },
+      {
         "id": "custom-1791966715148-h5tp",
         "title": "HUNTER×HUNTER",
-        "rank": 102,
+        "rank": 103,
         "genres": [
           "TV本編",
           "アクション",
@@ -100156,7 +100225,7 @@
       {
         "id": "lb-542-2b6C",
         "title": "ビッグ・リボウスキ",
-        "rank": 103,
+        "rank": 104,
         "genres": [
           "クライム",
           "コメディ",
@@ -100167,7 +100236,7 @@
       {
         "id": "lb-115-2aWi",
         "title": "マイノリティ・リポート",
-        "rank": 104,
+        "rank": 105,
         "genres": [
           "SF",
           "社会問題・生活",
@@ -100176,20 +100245,6 @@
           "アクション",
           "娯楽",
           "哲学・思想"
-        ]
-      },
-      {
-        "id": "custom-1792519359060-7ic5",
-        "title": "ブギーナイツ",
-        "rank": 105,
-        "genres": [
-          "ドラマ",
-          "コメディ",
-          "娯楽",
-          "社会問題・生活",
-          "サスペンス",
-          "雰囲気・美学",
-          "クライム"
         ]
       },
       {
@@ -290658,6 +290713,61 @@
               "id": "custom-1790185844116-j1vu",
               "before": 107,
               "after": 111,
+              "beforeCount": 454,
+              "afterCount": 454
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796840999377-migwh",
+          "at": 1796840999377,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1792519359060-7ic5",
+          "ids": [
+            "custom-1792519359060-7ic5",
+            "custom-1791966715148-h5tp"
+          ],
+          "displayIds": [
+            "custom-1792519359060-7ic5",
+            "custom-1791966715148-h5tp"
+          ],
+          "groups": [
+            [
+              "custom-1792519359060-7ic5"
+            ],
+            [
+              "custom-1791966715148-h5tp"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791966715148-h5tp\u0000custom-1792519359060-7ic5"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・娯楽",
+          "rankDelta": {
+            "version": 1,
+            "shared": 454,
+            "newCompared": 0,
+            "seenAfter": 454,
+            "changed": 4,
+            "median": 0,
+            "p90": 0,
+            "max": 3,
+            "inversions": 3
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1792519359060-7ic5",
+              "before": 105,
+              "after": 102,
+              "beforeCount": 454,
+              "afterCount": 454
+            },
+            {
+              "id": "custom-1791966715148-h5tp",
+              "before": 102,
+              "after": 103,
               "beforeCount": 454,
               "afterCount": 454
             }
