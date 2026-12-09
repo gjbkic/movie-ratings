@@ -6163,10 +6163,17 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     return canonical(legacy);
   }
   let cloudBusy=false,cloudBase=null,cloudSha=null,cloudAttempt=null,cloudConflict=false,cloudFollowup=0;
+  function lastVerifiedCloudSha(sourceUpdatedAt){
+    try{
+      const last=JSON.parse(localStorage.getItem('movie30_github_sync_last_v1')||'null');
+      // An older restored backup must not inherit permission to replace the verified revision.
+      return sourceUpdatedAt>=Number(last?.sourceUpdatedAt)?last.verifiedSha||null:null;
+    }catch(_){return null}
+  }
   window.__movie30CloudNeedsVerification=()=>!cloudSha||!!cloudAttempt;
   window.__movie30StorageReady?.then(ok=>{if(ok&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())});
   window.__movie30CloudAdoptStartupState=()=>{if(!cloudBusy&&!cloudSha&&!cloudAttempt&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())};
-  function protectCloud(remote,reason){
+  function protectCloud(remote,reason,review=null){
     cloudConflict=true;
     status('GitHub同期を停止しました：'+reason+'。手元の編集は保持しています。両方のJSONを保存して比較してください。','bad');
     let box=document.getElementById('gptSyncCandidates');
@@ -6177,13 +6184,33 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       ['現在の端末JSONを保存','movie30_local_conflict.json',()=>JSON.stringify(exportPackage(),null,2)],
       ['GitHub側JSONを保存','movie30_remote_conflict.json',()=>remote]
     ]){const b=document.createElement('button');b.className='btn';b.textContent=label;b.disabled=content===null||(!remote&&name.includes('remote'));b.onclick=()=>download(name,content(),'application/json');box.append(b)}
+    if(review){
+      const summary=document.createElement('p');
+      const stamp=new Date(Number(review.sourceUpdatedAt)||0);
+      summary.textContent=(stamp.getTime()?'GitHub側の保存日時 '+stamp.toLocaleString('ja-JP')+'。':'')+
+        '手動採点の差分 '+review.scoreChanges+'件。この端末の保存済みデータを送ると、GitHub上の採点・順位・レビューなどが更新されます。更新前の版はGitHubの履歴に残ります。';
+      const resume=document.createElement('button');resume.type='button';resume.className='btn';
+      resume.textContent='この端末の保存済みデータでGitHub同期を再開';
+      resume.onclick=()=>{
+        if(!confirm('この端末の保存済みデータを、確認したGitHubの版に反映しますか？'))return;
+        return syncMetaCloud(true,review.sha);
+      };
+      box.append(summary,resume);
+    }
   }
   function legacySyncAllowed(source){
     if(window.__movie30BalancedScorePreview===true)return false;
     return window.Movie30ScoreEntryGate?.assess({app:'movie30-live',schema:2,state:source},{route:'sync',runtime:'legacy-v23'}).status==='accept';
   }
-  async function syncMetaCloud(manual=false){
-    if(window.__movie30BulkBoot||window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||cloudConflict||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites))return;
+  async function syncMetaCloud(manual=false,reviewedSha=null){
+    if(cloudConflict&&!reviewedSha)return;
+    if(movie30PendingWrites){
+      try{await window.__movie30PendingSave}catch(_){}
+    }
+    if(window.__movie30BulkBoot||window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||movie30PendingWrites||movie30Payload(state)!==movie30Payload(movie30LastSavedJson)){
+      if(manual)status('端末への保存が完了していないため、GitHubには送信していません。','bad');
+      return;
+    }
     if(cloudBusy)return;
     if(!legacySyncAllowed(state)){status('点数帯の形式を確認できないためGitHub同期を停止しました。手元のデータは保持しています。','bad');return}
     let token='';try{token=localStorage.getItem(TOKEN_KEY)||''}catch(_){}token=token.trim();
@@ -6217,11 +6244,19 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       }
       // A lost PUT response is acknowledged only when the exact sent state is present.
       if(cloudAttempt&&remoteState===cloudAttempt.state){cloudBase=remoteState;cloudSha=sha;cloudAttempt=null}
-      if(remoteState!==sentState&&((cloudSha&&sha!==cloudSha)||(!cloudSha&&remoteState!==cloudBase))){
-        protectCloud(remoteText,'別端末の変更、または編集元を確認できない差分があります');return;
+      const verifiedSha=cloudSha||lastVerifiedCloudSha(payload.sourceUpdatedAt);
+      const sameKnownRevision=verifiedSha?sha===verifiedSha:remoteState===cloudBase;
+      const mayReview=Object.keys(remote.state).every(k=>k==='rerankV2'||Object.hasOwn(payload.state,k));
+      if((reviewedSha&&reviewedSha!==sha)||(remoteState!==sentState&&!sameKnownRevision&&!(reviewedSha===sha&&mayReview))){
+        const reason=reviewedSha?'比較した後にGitHub側の版が変わりました':'別端末の変更、または編集元を確認できない差分があります';
+        const localScores=payload.state.exactScores,remoteScores=remote.state.exactScores;
+        const scoreChanges=[...new Set([...Object.keys(localScores),...Object.keys(remoteScores)])]
+          .filter(id=>localScores[id]!==remoteScores[id]).length;
+        protectCloud(remoteText,reason,mayReview?{sha,scoreChanges,sourceUpdatedAt:remote.sourceUpdatedAt}:null);return;
       }
       if(!cloudSha){cloudSha=sha;cloudBase=remoteState}
-      if(window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites)||
+      if(window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||movie30PendingWrites||
+         movie30Payload(state)!==movie30Payload(movie30LastSavedJson)||
          sentDataFp!==window.__movie30GithubDataFingerprintV29(state)||sentMetaFp!==metaFp()){
         status('保存状態が変わったため同期を中止しました。保存完了後に再試行してください。','bad');return;
       }
@@ -6241,10 +6276,12 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       }else{cloudSha=sha;cloudBase=sentState}
       if(!legacySyncAllowed(state)){status('送信中に点数帯の形式が変わりました。現在の編集は未同期です。','bad');return}
       try{
-        localStorage.setItem('movie30_github_sync_last_v1',JSON.stringify({sourceUpdatedAt:payload.sourceUpdatedAt,at:Date.now()}));
+        localStorage.setItem('movie30_github_sync_last_v1',JSON.stringify({sourceUpdatedAt:payload.sourceUpdatedAt,at:Date.now(),verifiedSha:cloudSha}));
         localStorage.setItem('movie30_github_synced_fingerprint_v1',sentDataFp);
         localStorage.setItem(META_FP_KEY,sentMetaFp);
       }catch(_){}
+      cloudConflict=false;
+      document.getElementById('gptSyncCandidates')?.remove();
       if(canonicalLiveState(liveState())!==sentState){
         status('送信した版は保存済みです。送信中の追加編集は未同期です。');
         clearTimeout(cloudFollowup);cloudFollowup=setTimeout(()=>{let auto=false;try{auto=localStorage.getItem('movie30_github_stable_auto_v1')==='1'}catch(_){}if(auto)syncMetaCloud(false)},3500);

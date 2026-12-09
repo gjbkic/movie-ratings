@@ -60,7 +60,7 @@ let browser;
  const history=structuredClone(remote.state.rerankV2),ranking=structuredClone(remote.newRanking),prior=writes.length;
  await page.reload();await ready(page);
  assert.deepEqual((await snapshot(page)).rerankV2,history,'Comparison history survives reload');
- await page.evaluate(()=>{delete state.rerankV2;return window.__movie30SyncGithub(true)});
+ await page.evaluate(async()=>{delete state.rerankV2;await save();return window.__movie30SyncGithub(true)});
  assert.equal(writes.length,prior);
  assert.match(await page.locator('#gptSyncStatus').textContent(),/同期を停止/);
  assert.deepEqual(remote.state.rerankV2,history,'Missing local history must not erase remote history');

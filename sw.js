@@ -2,7 +2,7 @@
    User rankings stay in the existing localStorage/IndexedDB; this worker
    never reads, migrates, or changes rating data. */
 'use strict';
-const APP_CACHE='movie30-offline-shell-20261209e-ranking-brackets';
+const APP_CACHE='movie30-offline-shell-20261209f-cloud-score-sync';
 const POSTER_CACHE='movie30-offline-posters-v1';
 const SHELL_ASSETS=[
   "",
@@ -10,7 +10,7 @@ const SHELL_ASSETS=[
   "manifest.webmanifest?v=20261112",
   "app-icon.svg",
   "review-assignment-repair-20261125.json",
-  "app-conflict-recovery.js?v=20261209e-ranking-brackets",
+  "app-conflict-recovery.js?v=20261209f-cloud-score-sync",
   "app-catalog.js?v=20261016catalog",
   "app-film-queries.js?v=20261017queries",
   "app-rank-queries.js?v=20261019detailrank",
@@ -19,14 +19,14 @@ const SHELL_ASSETS=[
   "app-rank-view.js?v=20261019baseview",
   "app-score-policy.js?v=20261020preview",
   "app-score-entry-gate.js?v=20261020restore",
-  "app-core.js?v=20261209e-ranking-brackets",
-  "app-save-retry.js?v=20261209e-ranking-brackets",
+  "app-core.js?v=20261209f-cloud-score-sync",
+  "app-save-retry.js?v=20261209f-cloud-score-sync",
   "app-remote-add.js?v=20261014c",
   "app-render-lifecycle.js?v=20261018lifecycle",
-  "app-enhancements.js?v=20261209e-ranking-brackets",
+  "app-enhancements.js?v=20261209f-cloud-score-sync",
   "app-cast-resolver.js?v=20261016catalog",
   "app-cast.js?v=20261026keyboard",
-  "app-people.js?v=20261209e-ranking-brackets",
+  "app-people.js?v=20261209f-cloud-score-sync",
   "app-seasons.js?v=20261018hooks",
   "app-search-stability.js?v=20261014d",
   "app-unrated-panels.js?v=20261018lifecycle",
@@ -35,12 +35,12 @@ const SHELL_ASSETS=[
   "app-viewing-reconcile-20261019.js?v=1",
   "app-last-attack-merge-20261022.js?v=20261022a",
   "app-crayon-duplicate-repair.js?v=20261031b",
-  "patch-v120.js?v=20261209e-ranking-brackets",
+  "patch-v120.js?v=20261209f-cloud-score-sync",
   "app-studio-metadata.js?v=20261125-review38",
   "app-classification-metadata.js?v=20261202a-integration",
   "app-review-assignment-repair.js?v=20261125review38",
-  "app-boot.js?v=20261209e-ranking-brackets",
-  "offline-register.js?v=20261209e-ranking-brackets"
+  "app-boot.js?v=20261209f-cloud-score-sync",
+  "offline-register.js?v=20261209f-cloud-score-sync"
 ];
 const BASE=self.registration.scope;
 const START_URL=new URL('./',BASE).href;

@@ -21,7 +21,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261209e-ranking-brackets';
+    if (build) build.textContent = 'app build 20261209f-cloud-score-sync';
 
     try {
       // All saved candidates have been read and raw local records archived.

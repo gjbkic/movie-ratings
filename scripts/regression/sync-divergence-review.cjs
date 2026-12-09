@@ -54,6 +54,39 @@ test('a committed PUT with a lost response is recognized by exact content, witho
  }finally{await browser.close()}
 });
 
+test('a verified revision survives a reload and allows an unsent point edit to sync',async()=>{
+ const {browser,page,server,sync}=await cloudCase();try{
+  await sync();
+  const key='fixture-0012';
+  await page.evaluate(key=>{state.exactScores[key]=0;return save()},key);
+  await page.reload();await ready(page);
+  await sync();
+  assert.equal(server.puts,1);
+  assert.equal(server.remote.state.exactScores[key],0);
+  assert.equal(server.remote.ranked.find(f=>f.id===key)?.score,0);
+  assert.match(await page.locator('#gptSyncStatus').textContent(),/同期しました/);
+ }finally{await browser.close()}
+});
+
+test('explicit cloud recovery rechecks the reviewed revision before sending saved points',async()=>{
+ const {browser,page,server,sync}=await cloudCase();try{
+  const key='fixture-0012';
+  await page.evaluate(key=>{state.exactScores[key]=0;return save()},key);
+  server.remote.state.exactScores[key]=71;server.sha='peer';
+  await sync();
+  const resume=page.locator('#gptSyncCandidates button').filter({hasText:'この端末の保存済みデータでGitHub同期を再開'});
+  page.on('dialog',d=>d.accept());
+  assert.equal(await resume.count(),1);
+  server.remote.state.exactScores[key]=72;server.sha='new-peer';
+  await resume.evaluate(b=>b.onclick());
+  assert.equal(server.puts,0);assert.equal(server.remote.state.exactScores[key],72);
+  assert.match(await page.locator('#gptSyncStatus').textContent(),/版が変わりました/);
+  await resume.evaluate(b=>b.onclick());
+  assert.equal(server.puts,1);assert.equal(server.remote.state.exactScores[key],0);
+  assert.equal(await resume.count(),0);
+ }finally{await browser.close()}
+});
+
 test('unknown ancestry after restart cannot overwrite a peer; late local edits and raw remote remain exportable',async()=>{
  const {browser,page,server,sync,edit}=await cloudCase();try{
   await edit('Unsent local before restart');
