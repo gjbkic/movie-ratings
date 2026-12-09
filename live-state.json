@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841554013,
-  "sourceUpdatedIso": "2026-12-09T18:39:14.013Z",
+  "sourceUpdatedAt": 1796841572280,
+  "sourceUpdatedIso": "2026-12-09T18:39:32.280Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:39:19.376Z",
+    "exportedAt": "2026-12-09T18:39:37.764Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -97248,7 +97248,9 @@
         "lb-184-2aH8": "below",
         "lb-174-29VI": "below",
         "lb-36-29FA": "below",
-        "custom-1795119763181-r9ye": "upper"
+        "custom-1795119763181-r9ye": "upper",
+        "lb-461-1JAY": "upper",
+        "lb-471-8LnQ": "upper"
       }
     },
     "summary": {
@@ -291663,7 +291665,9 @@
         "lb-184-2aH8": "below",
         "lb-174-29VI": "below",
         "lb-36-29FA": "below",
-        "custom-1795119763181-r9ye": "upper"
+        "custom-1795119763181-r9ye": "upper",
+        "lb-461-1JAY": "upper",
+        "lb-471-8LnQ": "upper"
       }
     }
   }
