@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841877622,
-  "sourceUpdatedIso": "2026-12-09T18:44:37.622Z",
+  "sourceUpdatedAt": 1796841916871,
+  "sourceUpdatedIso": "2026-12-09T18:45:16.871Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:45:02.134Z",
+    "exportedAt": "2026-12-09T18:45:40.460Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -97844,6 +97844,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796841916815-5tor8",
+          "at": 1796841916816,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1791863527797-qm90",
+          "ids": [
+            "custom-1791863527797-qm90",
+            "custom-1791664055911-cuz4"
+          ],
+          "displayIds": [
+            "custom-1791863527797-qm90",
+            "custom-1791664055911-cuz4"
+          ],
+          "groups": [
+            [
+              "custom-1791863527797-qm90"
+            ],
+            [
+              "custom-1791664055911-cuz4"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791664055911-cuz4\u0000custom-1791863527797-qm90"
+          ],
+          "genreScope": "同系統を比較 · ミュージカル",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1791863527797-qm90",
+              "before": 59,
+              "after": 58,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "custom-1791664055911-cuz4",
+              "before": 58,
+              "after": 60,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -97938,7 +97993,7 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1583,
+      "judged": 1584,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -97947,7 +98002,7 @@
         "within10": 71,
         "within25": 244,
         "within50": 367,
-        "comparable": 96333,
+        "comparable": 96340,
         "totalPairs": 103285,
         "top50": 39,
         "top150": 140,
@@ -98137,19 +98192,19 @@
       },
       "lb-349-2aGY": {
         "best": 31,
-        "worst": 54
+        "worst": 53
       },
       "lb-559-abBm": {
         "best": 44,
-        "worst": 57
+        "worst": 56
       },
       "lb-330-4JQS": {
         "best": 45,
-        "worst": 58
+        "worst": 57
       },
       "lb-382-20TI": {
         "best": 46,
-        "worst": 61
+        "worst": 60
       },
       "custom-1791915849111-yhiu": {
         "best": 48,
@@ -98177,23 +98232,23 @@
       },
       "lb-65-2auI": {
         "best": 48,
-        "worst": 67
+        "worst": 66
       },
       "lb-49-27US": {
         "best": 53,
-        "worst": 70
-      },
-      "custom-1791664055911-cuz4": {
-        "best": 49,
-        "worst": 73
+        "worst": 69
       },
       "custom-1791863527797-qm90": {
         "best": 54,
-        "worst": 71
+        "worst": 70
       },
       "custom-1796841284476-j05j": {
         "best": 49,
         "worst": 72
+      },
+      "custom-1791664055911-cuz4": {
+        "best": 56,
+        "worst": 73
       },
       "custom-1792318978542-vitq": {
         "best": 39,
@@ -100612,17 +100667,9 @@
         ]
       },
       {
-        "id": "custom-1791664055911-cuz4",
-        "title": "Hikaru Utada Live Sessions from AIR Studios",
-        "rank": 58,
-        "genres": [
-          "ミュージカル"
-        ]
-      },
-      {
         "id": "custom-1791863527797-qm90",
         "title": "BOHEMIAN SUMMER ～宇多田ヒカル Circuit Live 2000",
-        "rank": 59,
+        "rank": 58,
         "genres": [
           "ミュージカル"
         ]
@@ -100630,7 +100677,7 @@
       {
         "id": "custom-1796841284476-j05j",
         "title": "続・夕陽のガンマン",
-        "rank": 60,
+        "rank": 59,
         "genres": [
           "娯楽",
           "アクション",
@@ -100643,6 +100690,14 @@
           "哲学・思想",
           "ドラマ",
           "クライム"
+        ]
+      },
+      {
+        "id": "custom-1791664055911-cuz4",
+        "title": "Hikaru Utada Live Sessions from AIR Studios",
+        "rank": 60,
+        "genres": [
+          "ミュージカル"
         ]
       },
       {
@@ -292936,6 +292991,61 @@
               "id": "lb-253-SVAW",
               "before": 74,
               "after": 74,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796841916815-5tor8",
+          "at": 1796841916816,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1791863527797-qm90",
+          "ids": [
+            "custom-1791863527797-qm90",
+            "custom-1791664055911-cuz4"
+          ],
+          "displayIds": [
+            "custom-1791863527797-qm90",
+            "custom-1791664055911-cuz4"
+          ],
+          "groups": [
+            [
+              "custom-1791863527797-qm90"
+            ],
+            [
+              "custom-1791664055911-cuz4"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1791664055911-cuz4\u0000custom-1791863527797-qm90"
+          ],
+          "genreScope": "同系統を比較 · ミュージカル",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1791863527797-qm90",
+              "before": 59,
+              "after": 58,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "custom-1791664055911-cuz4",
+              "before": 58,
+              "after": 60,
               "beforeCount": 455,
               "afterCount": 455
             }
