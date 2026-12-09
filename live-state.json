@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841671582,
-  "sourceUpdatedIso": "2026-12-09T18:41:11.582Z",
+  "sourceUpdatedAt": 1796841713054,
+  "sourceUpdatedIso": "2026-12-09T18:41:53.054Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:41:38.312Z",
+    "exportedAt": "2026-12-09T18:42:13.297Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -97398,6 +97398,61 @@
               "direction": "up"
             }
           ]
+        },
+        {
+          "id": "rrpair-1796841713001-ck2gx",
+          "at": 1796841713001,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-301-2a2a",
+          "ids": [
+            "lb-301-2a2a",
+            "lb-460-20eA"
+          ],
+          "displayIds": [
+            "lb-301-2a2a",
+            "lb-460-20eA"
+          ],
+          "groups": [
+            [
+              "lb-301-2a2a"
+            ],
+            [
+              "lb-460-20eA"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-301-2a2a\u0000lb-460-20eA"
+          ],
+          "genreScope": "同系統を比較 · 社会問題・生活",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 6,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 5
+          },
+          "triadPositions": [
+            {
+              "id": "lb-301-2a2a",
+              "before": 69,
+              "after": 67,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-460-20eA",
+              "before": 66,
+              "after": 68,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -97487,16 +97542,16 @@
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1576,
+      "judged": 1577,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
         "n": 455,
         "exact": 0,
         "within10": 67,
-        "within25": 239,
+        "within25": 241,
         "within50": 365,
-        "comparable": 96196,
+        "comparable": 96221,
         "totalPairs": 103285,
         "top50": 38,
         "top150": 140,
@@ -97732,13 +97787,13 @@
         "best": 53,
         "worst": 70
       },
-      "custom-1791863527797-qm90": {
-        "best": 54,
-        "worst": 71
-      },
       "custom-1791664055911-cuz4": {
         "best": 49,
         "worst": 73
+      },
+      "custom-1791863527797-qm90": {
+        "best": 54,
+        "worst": 71
       },
       "custom-1792318978542-vitq": {
         "best": 39,
@@ -97746,7 +97801,7 @@
       },
       "lb-368-2as8": {
         "best": 44,
-        "worst": 74
+        "worst": 68
       },
       "custom-1792346885016-a70t": {
         "best": 45,
@@ -97764,24 +97819,24 @@
         "best": 56,
         "worst": 70
       },
-      "lb-460-20eA": {
-        "best": 63,
-        "worst": 72
-      },
-      "custom-1791966534875-2yiz": {
-        "best": 64,
-        "worst": 73
-      },
       "lb-86-cUqs": {
         "best": 45,
-        "worst": 77
+        "worst": 70
       },
       "lb-301-2a2a": {
         "best": 60,
-        "worst": 83
+        "worst": 71
+      },
+      "lb-460-20eA": {
+        "best": 66,
+        "worst": 72
+      },
+      "custom-1791966534875-2yiz": {
+        "best": 67,
+        "worst": 73
       },
       "lb-566-2b5u": {
-        "best": 66,
+        "best": 69,
         "worst": 74
       },
       "lb-90-71Y": {
@@ -97793,15 +97848,15 @@
         "worst": 77
       },
       "lb-253-SVAW": {
-        "best": 67,
+        "best": 70,
         "worst": 75
       },
       "lb-564-29Wm": {
-        "best": 72,
+        "best": 74,
         "worst": 78
       },
       "custom-1791353624251-egky": {
-        "best": 68,
+        "best": 71,
         "worst": 83
       },
       "lb-383-22mQ": {
@@ -97821,7 +97876,7 @@
         "worst": 90
       },
       "lb-308-kPxE": {
-        "best": 73,
+        "best": 75,
         "worst": 89
       },
       "lb-148-17uy": {
@@ -97841,15 +97896,15 @@
         "worst": 93
       },
       "custom-1793799815264-djtv": {
-        "best": 70,
+        "best": 72,
         "worst": 90
       },
       "lb-313-29eY": {
-        "best": 76,
+        "best": 77,
         "worst": 91
       },
       "custom-1789387775661-0mdh": {
-        "best": 77,
+        "best": 78,
         "worst": 92
       },
       "lb-526-4JQI": {
@@ -97865,7 +97920,7 @@
         "worst": 108
       },
       "added-anchor-579": {
-        "best": 78,
+        "best": 79,
         "worst": 94
       },
       "lb-66-2aq2": {
@@ -98069,7 +98124,7 @@
         "worst": 151
       },
       "lb-178-29XE": {
-        "best": 79,
+        "best": 80,
         "worst": 152
       },
       "lb-132-aPvy": {
@@ -100161,16 +100216,16 @@
         ]
       },
       {
-        "id": "custom-1791863527797-qm90",
-        "title": "BOHEMIAN SUMMER ～宇多田ヒカル Circuit Live 2000",
+        "id": "custom-1791664055911-cuz4",
+        "title": "Hikaru Utada Live Sessions from AIR Studios",
         "rank": 58,
         "genres": [
           "ミュージカル"
         ]
       },
       {
-        "id": "custom-1791664055911-cuz4",
-        "title": "Hikaru Utada Live Sessions from AIR Studios",
+        "id": "custom-1791863527797-qm90",
+        "title": "BOHEMIAN SUMMER ～宇多田ヒカル Circuit Live 2000",
         "rank": 59,
         "genres": [
           "ミュージカル"
@@ -100260,9 +100315,37 @@
         ]
       },
       {
+        "id": "lb-86-cUqs",
+        "title": "君の名は。",
+        "rank": 66,
+        "genres": [
+          "恋愛",
+          "ドラマ",
+          "ファンタジー",
+          "青春・若者",
+          "comfort",
+          "大作",
+          "娯楽",
+          "時間"
+        ]
+      },
+      {
+        "id": "lb-301-2a2a",
+        "title": "シティ・オブ・ゴッド",
+        "rank": 67,
+        "genres": [
+          "クライム",
+          "社会問題・生活",
+          "差別・人権",
+          "歴史",
+          "雰囲気・美学",
+          "バイオレンス"
+        ]
+      },
+      {
         "id": "lb-460-20eA",
         "title": "となりのトトロ",
-        "rank": 66,
+        "rank": 68,
         "genres": [
           "社会問題・生活",
           "ドラマ",
@@ -100277,7 +100360,7 @@
       {
         "id": "custom-1791966534875-2yiz",
         "title": "進撃の巨人",
-        "rank": 67,
+        "rank": 69,
         "genres": [
           "ドラマ",
           "TV本編",
@@ -100294,34 +100377,6 @@
           "ファンタジー",
           "大作",
           "娯楽"
-        ]
-      },
-      {
-        "id": "lb-86-cUqs",
-        "title": "君の名は。",
-        "rank": 68,
-        "genres": [
-          "恋愛",
-          "ドラマ",
-          "ファンタジー",
-          "青春・若者",
-          "comfort",
-          "大作",
-          "娯楽",
-          "時間"
-        ]
-      },
-      {
-        "id": "lb-301-2a2a",
-        "title": "シティ・オブ・ゴッド",
-        "rank": 69,
-        "genres": [
-          "クライム",
-          "社会問題・生活",
-          "差別・人権",
-          "歴史",
-          "雰囲気・美学",
-          "バイオレンス"
         ]
       },
       {
@@ -292044,6 +292099,61 @@
               "direction": "up"
             }
           ]
+        },
+        {
+          "id": "rrpair-1796841713001-ck2gx",
+          "at": 1796841713001,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-301-2a2a",
+          "ids": [
+            "lb-301-2a2a",
+            "lb-460-20eA"
+          ],
+          "displayIds": [
+            "lb-301-2a2a",
+            "lb-460-20eA"
+          ],
+          "groups": [
+            [
+              "lb-301-2a2a"
+            ],
+            [
+              "lb-460-20eA"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-301-2a2a\u0000lb-460-20eA"
+          ],
+          "genreScope": "同系統を比較 · 社会問題・生活",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 6,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 5
+          },
+          "triadPositions": [
+            {
+              "id": "lb-301-2a2a",
+              "before": 69,
+              "after": 67,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-460-20eA",
+              "before": 66,
+              "after": 68,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
