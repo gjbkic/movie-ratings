@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841381458,
-  "sourceUpdatedIso": "2026-12-09T18:36:21.458Z",
+  "sourceUpdatedAt": 1796841481807,
+  "sourceUpdatedIso": "2026-12-09T18:38:01.807Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24594,7 +24594,16 @@
       "sameScoreRank": null,
       "category": "Letterboxd",
       "mediaType": "movie",
-      "genre": [],
+      "genre": [
+        "娯楽",
+        "アクション",
+        "サスペンス",
+        "世界観",
+        "雰囲気・美学",
+        "戦争",
+        "歴史",
+        "心理・内面"
+      ],
       "origin": "その他",
       "format": "live",
       "runtime": 155,
@@ -24607,7 +24616,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:36:30.847Z",
+    "exportedAt": "2026-12-09T18:38:05.036Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -123130,7 +123139,16 @@
         "心理・内面",
         "社会問題・生活"
       ],
-      "custom-1796841284476-j05j": []
+      "custom-1796841284476-j05j": [
+        "娯楽",
+        "アクション",
+        "サスペンス",
+        "世界観",
+        "雰囲気・美学",
+        "戦争",
+        "歴史",
+        "心理・内面"
+      ]
     },
     "originOverrides": {
       "added-anchor-577": "その他",
@@ -218979,6 +218997,17 @@
           "creators": [],
           "source": "tmdb",
           "fetchedAt": "2026-12-09T18:34:45.030Z"
+        },
+        "poster84": {
+          "path": "/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg",
+          "tmdbId": 429,
+          "checkedAt": "2026-12-09T18:37:27.044Z",
+          "provider": "tmdb",
+          "checkedIdentity84": "thegoodthebadandtheugly|1966",
+          "matchedTitle84": "The Good, the Bad and the Ugly",
+          "validated84": true,
+          "mediaKind84": "movie",
+          "posterPinTrust84": null
         }
       }
     },
