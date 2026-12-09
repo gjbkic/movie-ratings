@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796841713054,
-  "sourceUpdatedIso": "2026-12-09T18:41:53.054Z",
+  "sourceUpdatedAt": 1796841752786,
+  "sourceUpdatedIso": "2026-12-09T18:42:32.786Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:42:13.297Z",
+    "exportedAt": "2026-12-09T18:42:36.165Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -97453,6 +97453,116 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796841735381-eg0us",
+          "at": 1796841735381,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-301-2a2a",
+          "ids": [
+            "lb-301-2a2a",
+            "lb-86-cUqs"
+          ],
+          "displayIds": [
+            "lb-301-2a2a",
+            "lb-86-cUqs"
+          ],
+          "groups": [
+            [
+              "lb-301-2a2a"
+            ],
+            [
+              "lb-86-cUqs"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-301-2a2a\u0000lb-86-cUqs"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 24,
+            "median": 0,
+            "p90": 0,
+            "max": 18,
+            "inversions": 22
+          },
+          "triadPositions": [
+            {
+              "id": "lb-301-2a2a",
+              "before": 67,
+              "after": 66,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-86-cUqs",
+              "before": 66,
+              "after": 84,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796841752727-ok6i6",
+          "at": 1796841752727,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-86-cUqs",
+          "ids": [
+            "lb-86-cUqs",
+            "lb-308-kPxE"
+          ],
+          "displayIds": [
+            "lb-86-cUqs",
+            "lb-308-kPxE"
+          ],
+          "groups": [
+            [
+              "lb-86-cUqs"
+            ],
+            [
+              "lb-308-kPxE"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-308-kPxE\u0000lb-86-cUqs"
+          ],
+          "genreScope": "同系統を比較 · 恋愛・ファンタジー",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 21,
+            "median": 0,
+            "p90": 0,
+            "max": 15,
+            "inversions": 19
+          },
+          "triadPositions": [
+            {
+              "id": "lb-86-cUqs",
+              "before": 84,
+              "after": 69,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-308-kPxE",
+              "before": 79,
+              "after": 80,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -97538,20 +97648,20 @@
       "drift": {
         "window": 40,
         "median": 3,
-        "p90": 10
+        "p90": 9
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1577,
+      "judged": 1579,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
         "n": 455,
         "exact": 0,
         "within10": 67,
-        "within25": 241,
+        "within25": 242,
         "within50": 365,
-        "comparable": 96221,
+        "comparable": 96224,
         "totalPairs": 103285,
         "top50": 38,
         "top150": 140,
@@ -97729,7 +97839,7 @@
       },
       "lb-9-1skk": {
         "best": 29,
-        "worst": 57
+        "worst": 56
       },
       "lb-549-iEBG": {
         "best": 40,
@@ -97737,35 +97847,35 @@
       },
       "lb-486-b8wK": {
         "best": 42,
-        "worst": 66
+        "worst": 65
       },
       "lb-349-2aGY": {
         "best": 31,
-        "worst": 56
+        "worst": 55
       },
       "lb-559-abBm": {
         "best": 44,
-        "worst": 59
+        "worst": 58
       },
       "lb-330-4JQS": {
         "best": 45,
-        "worst": 60
+        "worst": 59
       },
       "lb-382-20TI": {
         "best": 46,
-        "worst": 64
+        "worst": 63
       },
       "custom-1791915849111-yhiu": {
         "best": 48,
-        "worst": 67
+        "worst": 66
       },
       "lb-558-1pDe": {
         "best": 49,
-        "worst": 69
+        "worst": 68
       },
       "lb-488-294O": {
         "best": 35,
-        "worst": 64
+        "worst": 63
       },
       "lb-39-2DjO": {
         "best": 31,
@@ -97797,11 +97907,11 @@
       },
       "custom-1792318978542-vitq": {
         "best": 39,
-        "worst": 65
+        "worst": 64
       },
       "lb-368-2as8": {
         "best": 44,
-        "worst": 68
+        "worst": 67
       },
       "custom-1792346885016-a70t": {
         "best": 45,
@@ -97809,34 +97919,34 @@
       },
       "custom-1790322763195-rro9": {
         "best": 42,
-        "worst": 66
+        "worst": 65
       },
       "lb-487-28JG": {
         "best": 48,
-        "worst": 69
+        "worst": 68
       },
       "custom-1791057232858-35ld": {
         "best": 56,
-        "worst": 70
-      },
-      "lb-86-cUqs": {
-        "best": 45,
-        "worst": 70
+        "worst": 69
       },
       "lb-301-2a2a": {
-        "best": 60,
-        "worst": 71
+        "best": 59,
+        "worst": 70
       },
       "lb-460-20eA": {
-        "best": 66,
+        "best": 65,
         "worst": 72
       },
       "custom-1791966534875-2yiz": {
-        "best": 67,
+        "best": 66,
         "worst": 73
       },
+      "lb-86-cUqs": {
+        "best": 60,
+        "worst": 82
+      },
       "lb-566-2b5u": {
-        "best": 69,
+        "best": 68,
         "worst": 74
       },
       "lb-90-71Y": {
@@ -97848,31 +97958,31 @@
         "worst": 77
       },
       "lb-253-SVAW": {
-        "best": 70,
+        "best": 69,
         "worst": 75
       },
       "lb-564-29Wm": {
-        "best": 74,
+        "best": 73,
         "worst": 78
       },
       "custom-1791353624251-egky": {
-        "best": 71,
+        "best": 70,
         "worst": 83
       },
       "lb-383-22mQ": {
-        "best": 75,
+        "best": 74,
         "worst": 84
       },
       "base-chinatown-1974": {
-        "best": 76,
+        "best": 75,
         "worst": 85
       },
       "custom-1791036345616-3tph": {
-        "best": 77,
+        "best": 76,
         "worst": 88
       },
       "custom-1791919172943-3ibi": {
-        "best": 78,
+        "best": 77,
         "worst": 90
       },
       "lb-308-kPxE": {
@@ -97884,7 +97994,7 @@
         "worst": 91
       },
       "custom-1794760347145-1ips": {
-        "best": 78,
+        "best": 77,
         "worst": 91
       },
       "lb-276-7UmK": {
@@ -100315,24 +100425,9 @@
         ]
       },
       {
-        "id": "lb-86-cUqs",
-        "title": "君の名は。",
-        "rank": 66,
-        "genres": [
-          "恋愛",
-          "ドラマ",
-          "ファンタジー",
-          "青春・若者",
-          "comfort",
-          "大作",
-          "娯楽",
-          "時間"
-        ]
-      },
-      {
         "id": "lb-301-2a2a",
         "title": "シティ・オブ・ゴッド",
-        "rank": 67,
+        "rank": 66,
         "genres": [
           "クライム",
           "社会問題・生活",
@@ -100345,7 +100440,7 @@
       {
         "id": "lb-460-20eA",
         "title": "となりのトトロ",
-        "rank": 68,
+        "rank": 67,
         "genres": [
           "社会問題・生活",
           "ドラマ",
@@ -100360,7 +100455,7 @@
       {
         "id": "custom-1791966534875-2yiz",
         "title": "進撃の巨人",
-        "rank": 69,
+        "rank": 68,
         "genres": [
           "ドラマ",
           "TV本編",
@@ -100377,6 +100472,21 @@
           "ファンタジー",
           "大作",
           "娯楽"
+        ]
+      },
+      {
+        "id": "lb-86-cUqs",
+        "title": "君の名は。",
+        "rank": 69,
+        "genres": [
+          "恋愛",
+          "ドラマ",
+          "ファンタジー",
+          "青春・若者",
+          "comfort",
+          "大作",
+          "娯楽",
+          "時間"
         ]
       },
       {
@@ -292149,6 +292259,116 @@
               "id": "lb-460-20eA",
               "before": 66,
               "after": 68,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796841735381-eg0us",
+          "at": 1796841735381,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-301-2a2a",
+          "ids": [
+            "lb-301-2a2a",
+            "lb-86-cUqs"
+          ],
+          "displayIds": [
+            "lb-301-2a2a",
+            "lb-86-cUqs"
+          ],
+          "groups": [
+            [
+              "lb-301-2a2a"
+            ],
+            [
+              "lb-86-cUqs"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-301-2a2a\u0000lb-86-cUqs"
+          ],
+          "genreScope": "ジャンルを横断して比較",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 24,
+            "median": 0,
+            "p90": 0,
+            "max": 18,
+            "inversions": 22
+          },
+          "triadPositions": [
+            {
+              "id": "lb-301-2a2a",
+              "before": 67,
+              "after": 66,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-86-cUqs",
+              "before": 66,
+              "after": 84,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796841752727-ok6i6",
+          "at": 1796841752727,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "lb-86-cUqs",
+          "ids": [
+            "lb-86-cUqs",
+            "lb-308-kPxE"
+          ],
+          "displayIds": [
+            "lb-86-cUqs",
+            "lb-308-kPxE"
+          ],
+          "groups": [
+            [
+              "lb-86-cUqs"
+            ],
+            [
+              "lb-308-kPxE"
+            ]
+          ],
+          "reviewResolves": [
+            "lb-308-kPxE\u0000lb-86-cUqs"
+          ],
+          "genreScope": "同系統を比較 · 恋愛・ファンタジー",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 21,
+            "median": 0,
+            "p90": 0,
+            "max": 15,
+            "inversions": 19
+          },
+          "triadPositions": [
+            {
+              "id": "lb-86-cUqs",
+              "before": 84,
+              "after": 69,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-308-kPxE",
+              "before": 79,
+              "after": 80,
               "beforeCount": 455,
               "afterCount": 455
             }
