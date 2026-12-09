@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796842235121,
-  "sourceUpdatedIso": "2026-12-09T18:50:35.121Z",
+  "sourceUpdatedAt": 1796842266865,
+  "sourceUpdatedIso": "2026-12-09T18:51:06.865Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-09T18:50:37.924Z",
+    "exportedAt": "2026-12-09T18:51:12.231Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -98064,6 +98064,61 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842266808-2897e",
+          "at": 1796842266808,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1795029484389-i64e",
+          "ids": [
+            "custom-1795029484389-i64e",
+            "lb-76-4vru"
+          ],
+          "displayIds": [
+            "custom-1795029484389-i64e",
+            "lb-76-4vru"
+          ],
+          "groups": [
+            [
+              "custom-1795029484389-i64e"
+            ],
+            [
+              "lb-76-4vru"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1795029484389-i64e\u0000lb-76-4vru"
+          ],
+          "genreScope": "同系統を比較 · アクション・娯楽",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 15,
+            "median": 0,
+            "p90": 0,
+            "max": 9,
+            "inversions": 12
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1795029484389-i64e",
+              "before": 197,
+              "after": 196,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-76-4vru",
+              "before": 193,
+              "after": 202,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -98157,16 +98212,16 @@
       "n": 455,
       "compared": 455,
       "depth": 455,
-      "confident": 315,
+      "confident": 314,
       "components": 1,
       "drift": {
         "window": 40,
-        "median": 2,
+        "median": 1,
         "p90": 10
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1587,
+      "judged": 1588,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
@@ -98175,7 +98230,7 @@
         "within10": 71,
         "within25": 245,
         "within50": 367,
-        "comparable": 96332,
+        "comparable": 96339,
         "totalPairs": 103285,
         "top50": 39,
         "top150": 140,
@@ -98753,7 +98808,7 @@
       },
       "lb-132-aPvy": {
         "best": 132,
-        "worst": 194
+        "worst": 193
       },
       "custom-1791918726645-mxr9": {
         "best": 142,
@@ -98829,7 +98884,7 @@
       },
       "lb-494-2b0E": {
         "best": 159,
-        "worst": 193
+        "worst": 192
       },
       "lb-117-27A4": {
         "best": 163,
@@ -98911,13 +98966,13 @@
         "best": 168,
         "worst": 220
       },
+      "lb-495-Msm": {
+        "best": 153,
+        "worst": 198
+      },
       "custom-1795096338948-r8rs": {
         "best": 165,
         "worst": 221
-      },
-      "lb-495-Msm": {
-        "best": 153,
-        "worst": 199
       },
       "lb-367-29EW": {
         "best": 161,
@@ -98929,7 +98984,7 @@
       },
       "lb-98-2bbs": {
         "best": 162,
-        "worst": 205
+        "worst": 204
       },
       "custom-1790971112940-kuhf": {
         "best": 157,
@@ -98951,25 +99006,21 @@
         "best": 175,
         "worst": 241
       },
-      "lb-76-4vru": {
-        "best": 172,
-        "worst": 245
-      },
       "lb-361-26vC": {
         "best": 173,
         "worst": 229
       },
       "lb-91-29Js": {
         "best": 161,
-        "worst": 205
+        "worst": 204
       },
       "custom-1792067619800-hky7": {
         "best": 167,
-        "worst": 206
+        "worst": 205
       },
       "custom-1795029484389-i64e": {
         "best": 168,
-        "worst": 211
+        "worst": 210
       },
       "lb-572-2a5e": {
         "best": 184,
@@ -98990,6 +99041,10 @@
       "custom-1793391233092-5ate": {
         "best": 171,
         "worst": 243
+      },
+      "lb-76-4vru": {
+        "best": 179,
+        "worst": 245
       },
       "lb-299-28U0": {
         "best": 182,
@@ -99603,6 +99658,10 @@
         "best": 340,
         "worst": 364
       },
+      "lb-193-1tqo": {
+        "best": 311,
+        "worst": 370
+      },
       "lb-483-1RSc": {
         "best": 342,
         "worst": 365
@@ -99610,10 +99669,6 @@
       "custom-1790322761955-twge": {
         "best": 346,
         "worst": 366
-      },
-      "lb-193-1tqo": {
-        "best": 311,
-        "worst": 370
       },
       "lb-182-dR3i": {
         "best": 349,
@@ -102591,22 +102646,9 @@
         ]
       },
       {
-        "id": "custom-1795096338948-r8rs",
-        "title": "ドールズ",
-        "rank": 183,
-        "genres": [
-          "ドラマ",
-          "恋愛",
-          "雰囲気・美学",
-          "心理・内面",
-          "世界観",
-          "切ない"
-        ]
-      },
-      {
         "id": "lb-495-Msm",
         "title": "灼熱の魂",
-        "rank": 184,
+        "rank": 183,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -102620,6 +102662,19 @@
           "どんでん返し",
           "心理・内面",
           "バイオレンス"
+        ]
+      },
+      {
+        "id": "custom-1795096338948-r8rs",
+        "title": "ドールズ",
+        "rank": 184,
+        "genres": [
+          "ドラマ",
+          "恋愛",
+          "雰囲気・美学",
+          "心理・内面",
+          "世界観",
+          "切ない"
         ]
       },
       {
@@ -102734,24 +102789,9 @@
         ]
       },
       {
-        "id": "lb-76-4vru",
-        "title": "スター・ウォーズ／フォースの覚醒",
-        "rank": 193,
-        "genres": [
-          "SF",
-          "ファンタジー",
-          "アドベンチャー",
-          "世界観",
-          "アクション",
-          "大作",
-          "娯楽",
-          "戦争"
-        ]
-      },
-      {
         "id": "lb-361-26vC",
         "title": "ザ・ゲーム",
-        "rank": 194,
+        "rank": 193,
         "genres": [
           "サスペンス",
           "どんでん返し",
@@ -102761,7 +102801,7 @@
       {
         "id": "lb-91-29Js",
         "title": "シックス・センス",
-        "rank": 195,
+        "rank": 194,
         "genres": [
           "スリラー",
           "どんでん返し",
@@ -102775,7 +102815,7 @@
       {
         "id": "custom-1792067619800-hky7",
         "title": "Utada Hikaru: Unplugged",
-        "rank": 196,
+        "rank": 195,
         "genres": [
           "ミュージカル"
         ]
@@ -102783,7 +102823,7 @@
       {
         "id": "custom-1795029484389-i64e",
         "title": "地獄でなぜ悪い",
-        "rank": 197,
+        "rank": 196,
         "genres": [
           "ドラマ",
           "アクション",
@@ -102798,7 +102838,7 @@
       {
         "id": "lb-572-2a5e",
         "title": "ジョーズ",
-        "rank": 198,
+        "rank": 197,
         "genres": [
           "スリラー",
           "ホラー",
@@ -102811,7 +102851,7 @@
       {
         "id": "lb-369-2aVk",
         "title": "シン・シティ",
-        "rank": 199,
+        "rank": 198,
         "genres": [
           "アクション",
           "娯楽",
@@ -102825,7 +102865,7 @@
       {
         "id": "lb-470-2BwG",
         "title": "ヱヴァンゲリヲン新劇場版:Q",
-        "rank": 200,
+        "rank": 199,
         "genres": [
           "胸糞",
           "世界観",
@@ -102843,7 +102883,7 @@
       {
         "id": "lb-366-jWEA",
         "title": "ナイブズ・アウト",
-        "rank": 201,
+        "rank": 200,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -102856,7 +102896,7 @@
       {
         "id": "custom-1793391233092-5ate",
         "title": "天使のたまご",
-        "rank": 202,
+        "rank": 201,
         "genres": [
           "ファンタジー",
           "ミステリー",
@@ -102865,6 +102905,21 @@
           "哲学・思想",
           "雰囲気・美学",
           "世界観"
+        ]
+      },
+      {
+        "id": "lb-76-4vru",
+        "title": "スター・ウォーズ／フォースの覚醒",
+        "rank": 202,
+        "genres": [
+          "SF",
+          "ファンタジー",
+          "アドベンチャー",
+          "世界観",
+          "アクション",
+          "大作",
+          "娯楽",
+          "戦争"
         ]
       },
       {
@@ -104992,33 +105047,9 @@
         ]
       },
       {
-        "id": "lb-483-1RSc",
-        "title": "天国と地獄",
-        "rank": 356,
-        "genres": [
-          "ドラマ",
-          "サスペンス",
-          "ミステリー"
-        ]
-      },
-      {
-        "id": "custom-1790322761955-twge",
-        "title": "リーガル・ハイ スペシャル2",
-        "rank": 357,
-        "genres": [
-          "ドラマ",
-          "コメディ",
-          "サスペンス",
-          "娯楽",
-          "comfort",
-          "ミステリー",
-          "TV特番・SP"
-        ]
-      },
-      {
         "id": "lb-193-1tqo",
         "title": "名探偵コナン ベイカー街（ストリート）の亡霊",
-        "rank": 358,
+        "rank": 356,
         "genres": [
           "ミステリー",
           "SF",
@@ -105030,6 +105061,30 @@
           "comfort",
           "娯楽",
           "特殊構造"
+        ]
+      },
+      {
+        "id": "lb-483-1RSc",
+        "title": "天国と地獄",
+        "rank": 357,
+        "genres": [
+          "ドラマ",
+          "サスペンス",
+          "ミステリー"
+        ]
+      },
+      {
+        "id": "custom-1790322761955-twge",
+        "title": "リーガル・ハイ スペシャル2",
+        "rank": 358,
+        "genres": [
+          "ドラマ",
+          "コメディ",
+          "サスペンス",
+          "娯楽",
+          "comfort",
+          "ミステリー",
+          "TV特番・SP"
         ]
       },
       {
@@ -293384,6 +293439,61 @@
               "id": "lb-488-294O",
               "before": 56,
               "after": 46,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796842266808-2897e",
+          "at": 1796842266808,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1795029484389-i64e",
+          "ids": [
+            "custom-1795029484389-i64e",
+            "lb-76-4vru"
+          ],
+          "displayIds": [
+            "custom-1795029484389-i64e",
+            "lb-76-4vru"
+          ],
+          "groups": [
+            [
+              "custom-1795029484389-i64e"
+            ],
+            [
+              "lb-76-4vru"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1795029484389-i64e\u0000lb-76-4vru"
+          ],
+          "genreScope": "同系統を比較 · アクション・娯楽",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 15,
+            "median": 0,
+            "p90": 0,
+            "max": 9,
+            "inversions": 12
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1795029484389-i64e",
+              "before": 197,
+              "after": 196,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-76-4vru",
+              "before": 193,
+              "after": 202,
               "beforeCount": 455,
               "afterCount": 455
             }
