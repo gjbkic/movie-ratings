@@ -1810,6 +1810,7 @@ const controlNames=[
  ['tvSubtypeFilterRank','TV区分'],
  ['originFilterRank','制作区分'],
  ['formatFilterRank','形式'],
+ ['favoriteFilterRank','お気に入り'],
  ['decadeFilterRank','年代'],
  ['runtimeFilterRank','上映時間'],
  ['categoryFilterRank','カテゴリ']

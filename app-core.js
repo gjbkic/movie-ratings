@@ -6614,7 +6614,7 @@ const genres=()=>{const s=new Set();const q=document.getElementById('genreFilter
 const fg=f=>uniq(state.genreOverrides?.[f?.id]||[]), rt=f=>{const n=Number(state.runtimeOverrides?.[f?.id]??f?.runtime);return Number.isFinite(n)&&n>0?n:null}, nb=v=>v!==''&&Number.isFinite(Number(v))?Number(v):null;
 const advOn=()=>adv.include.length||adv.exclude.length||['yearMin','yearMax','runtimeMin','runtimeMax','scoreMin','scoreMax'].some(k=>String(adv[k]??'')!=='');
 function pass(f){const g=fg(f),y=Number(f.year),r=rt(f),s=effectiveScore(f),a=nb(adv.yearMin),b=nb(adv.yearMax),c=nb(adv.runtimeMin),d=nb(adv.runtimeMax),e=nb(adv.scoreMin),h=nb(adv.scoreMax);if(adv.include.some(x=>!g.includes(x))||adv.exclude.some(x=>g.includes(x)))return false;if(a!=null&&(!Number.isFinite(y)||y<a))return false;if(b!=null&&(!Number.isFinite(y)||y>b))return false;if(c!=null&&(r==null||r<c))return false;if(d!=null&&(r==null||r>d))return false;if(e!=null&&(s==null||s<e))return false;if(h!=null&&(s==null||s>h))return false;return true}
-const filterIds=['searchRank','categoryFilterRank','genreFilterRank','mediaFilterRank','tvSubtypeFilterRank','originFilterRank','formatFilterRank','decadeFilterRank','runtimeFilterRank'];
+const filterIds=['searchRank','favoriteFilterRank','categoryFilterRank','genreFilterRank','mediaFilterRank','tvSubtypeFilterRank','originFilterRank','formatFilterRank','decadeFilterRank','runtimeFilterRank'];
 const directorFilters=()=>window.__movie30AdvancedFilter93;
 const filtered=()=>!!advOn()||filterIds.some(id=>String(document.getElementById(id)?.value||'').trim())||!!directorFilters()?.hasActive?.();
 function cap(){const o={adv:clone(adv),directorFilters:directorFilters()?.getFilters?.()||null};for(const id of filterIds)o[id]=document.getElementById(id)?.value||'';return o}
@@ -9139,7 +9139,7 @@ function drawList(){
   const media=document.getElementById('mediaFilterRank')?.value||'';
   const origin=document.getElementById('originFilterRank')?.value||'';
   const films=allFilms().filter(f=>
-    (!q||match(f,q))&&(!cat||filmCategory(f)===cat)&&
+    match(f,q)&&(!cat||filmCategory(f)===cat)&&
     (!media||(state.mediaTypeOverrides?.[f.id]||'movie')===media)&&
     (!origin||state.originOverrides?.[f.id]===origin)&&(!window.__movie30AdvancedFilter93||window.__movie30AdvancedFilter93.matches(f)));
   let entries=[];

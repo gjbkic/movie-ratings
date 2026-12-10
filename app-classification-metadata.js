@@ -131,11 +131,17 @@ function installFilters(){
    select.innerHTML=items.map(([value,text])=>'<option value="'+esc(value)+'">'+esc(text)+'</option>').join('');
    select.value=items.some(([v])=>v===value)?value:'';
   };
+  if(suffix==='Rank'){
+   const favorite=document.getElementById('favoriteFilterRank');
+   if(favorite)favorite.onchange=()=>renderRank();
+  }else create('Favorite','お気に入りで絞り込み',[['','すべて'],['liked','♥ お気に入りのみ']]);
   create('Language','原語で絞り込み',languageFilters());create('Country','製作国で絞り込み',countryFilters());create('Company','会社のまとめで絞り込み',companyFilters());
  }
 }
 function filterMatches(f){
  const suffix=view.page==='rank'?'Rank':view.page==='classify'?'Classify':null;if(!suffix)return true;
+ const favoriteId=suffix==='Rank'?'favoriteFilterRank':'movie131FavoriteClassify';
+ if(document.getElementById(favoriteId)?.value==='liked'&&state.letterboxdMeta?.[f.id]?.letterboxdLike?.liked!==true)return false;
  return matchesCountry(f,document.getElementById('movie131Country'+suffix)?.value||'')&&
   matchesLanguage(f,document.getElementById('movie131Language'+suffix)?.value||'')&&
   matchesCompany(f,document.getElementById('movie131Company'+suffix)?.value||'');

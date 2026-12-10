@@ -2,6 +2,7 @@
 'use strict';
 const BUILD='20261120-studio-search-v130';
 let rrHistoryLimit=40;
+let rrRankFavorite=false;
 let rrRankQuery='',rrRankGenre='',rrRankStatus='',rrRankFormat='',rrRankOrigin='',rrRankMedia='',rrRankStudio='',rrRankLanguage='',rrRankCompanyGroup='',rrCycleFromRank=false,rrCycleEditUndo=[];
 let rrTriad=null,rrOrder=[],rrTie12=false,rrTie23=false,rrPicks=[],rrLogOpen=false,rrLogTab='history',rrTieOpen=false,rrTiePartner=false,rrReviewPairs=null,rrHeldReviewFlow=false,rrCycleGroups=[],rrCycleTieNext=false,rrCycleActiveKey=null,rrCycleUndoToTriad=false,rrRankSelectedId=null,rrRankNearCount=6,rrRankListScroll=0;
 
@@ -1944,6 +1945,7 @@ function rrRankAttributes(f){
  return {origin,format,media};
 }
 function rrRankMatches(f,genres,never){
+ if(rrRankFavorite&&state.letterboxdMeta?.[f.id]?.letterboxdLike?.liked!==true)return false;
  const classification=window.__movie30Classification?.get(f);
  const tags=classification?.genres||[...(genres.get(f.id)||[])],attrs=rrRankAttributes(f);
  const info=typeof titleInfo==='function'?titleInfo(f):{};
@@ -2023,6 +2025,7 @@ function rrRankFiltersHtml(m){
    '<option value="'+v+'"'+(rrRankMedia===v?' selected':'')+'>'+t+'</option>').join('')+'</select>'+
   '<select id="rrRankStatus" class="field" aria-label="比較状況で絞り込み">'+
   [['','すべて'],['seen','比較済み'],['unseen','未比較']].map(([v,t])=>'<option value="'+v+'"'+(rrRankStatus===v?' selected':'')+'>'+t+'</option>').join('')+'</select>'+
+  '<label><input id="rrRankFavorite" type="checkbox"'+(rrRankFavorite?' checked':'')+'> ♥ お気に入りのみ</label>'+
   '<button type="button" id="rrRankClear">検索・絞り込みを解除</button>'+
   rrStudioFiltersHtml()+'</div>';
 }
@@ -2284,6 +2287,7 @@ function rrRender(){
    };
    const search=root.querySelector('#rrRankSearch');
    search.oninput=()=>{rrRankQuery=search.value;refreshResults()};
+   root.querySelector('#rrRankFavorite').onchange=e=>{rrRankFavorite=e.target.checked;refreshResults()};
    root.querySelector('#rrRankGenre').onchange=e=>{rrRankGenre=e.target.value;refreshResults()};
    root.querySelector('#rrRankFormat').onchange=e=>{rrRankFormat=e.target.value;refreshResults()};
    root.querySelector('#rrRankOrigin').onchange=e=>{rrRankOrigin=e.target.value;refreshResults()};
@@ -2304,7 +2308,7 @@ function rrRender(){
    bind('#rrStudioStop',()=>window.__movie30Studios?.stop());
    bind('#rrStudioClear',()=>{rrRankStudio='';rrRankCompanyGroup='';root.querySelector('#rrStudioSearch').value='';root.querySelector('#rrStudioGroup').value='';refreshResults()});
    bind('#rrRankClear',()=>{
-    rrRankQuery='';rrRankGenre='';rrRankStatus='';
+    rrRankQuery='';rrRankGenre='';rrRankStatus='';rrRankFavorite=false;
     rrRankFormat='';rrRankOrigin='';rrRankMedia='';rrRankStudio='';rrRankLanguage='';rrRankCompanyGroup='';rrRender();
    });
    const bindRankEdits=()=>{
