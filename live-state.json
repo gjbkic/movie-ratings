@@ -1,8 +1,8 @@
 {
   "app": "movie30-live",
   "schema": 2,
-  "sourceUpdatedAt": 1796910508167,
-  "sourceUpdatedIso": "2026-12-10T13:48:28.167Z",
+  "sourceUpdatedAt": 1796910528708,
+  "sourceUpdatedIso": "2026-12-10T13:48:48.708Z",
   "ranked": [
     {
       "id": "lb-62-2b4w",
@@ -24619,7 +24619,7 @@
   "newRanking": {
     "app": "movie30-rerank-analysis",
     "schema": 1,
-    "exportedAt": "2026-12-10T13:48:30.638Z",
+    "exportedAt": "2026-12-10T13:48:54.395Z",
     "rerankV2": {
       "baselineIds": [
         "lb-3-a5fa",
@@ -98530,6 +98530,116 @@
             }
           ],
           "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796910517878-7jbde",
+          "at": 1796910517878,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1790508958519-2edt",
+          "ids": [
+            "custom-1792873754553-ugfj",
+            "custom-1790508958519-2edt"
+          ],
+          "displayIds": [
+            "custom-1790508958519-2edt",
+            "custom-1792873754553-ugfj"
+          ],
+          "groups": [
+            [
+              "custom-1792873754553-ugfj"
+            ],
+            [
+              "custom-1790508958519-2edt"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1790508958519-2edt\u0000custom-1792873754553-ugfj"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・サスペンス",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1790508958519-2edt",
+              "before": 9,
+              "after": 9,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "custom-1792873754553-ugfj",
+              "before": 5,
+              "after": 5,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796910528646-yhja0",
+          "at": 1796910528646,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1790508958519-2edt",
+          "ids": [
+            "lb-353-Sw0",
+            "custom-1790508958519-2edt"
+          ],
+          "displayIds": [
+            "custom-1790508958519-2edt",
+            "lb-353-Sw0"
+          ],
+          "groups": [
+            [
+              "lb-353-Sw0"
+            ],
+            [
+              "custom-1790508958519-2edt"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1790508958519-2edt\u0000lb-353-Sw0"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・サスペンス",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1790508958519-2edt",
+              "before": 9,
+              "after": 11,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-353-Sw0",
+              "before": 11,
+              "after": 10,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
         }
       ],
       "genrePlanVersion": 113,
@@ -98632,20 +98742,20 @@
       "drift": {
         "window": 40,
         "median": 1,
-        "p90": 10
+        "p90": 4
       },
       "stage": "順位の精度を向上中",
       "detail": "比較回数が少ない作品や接戦を補強します。",
-      "judged": 1595,
+      "judged": 1597,
       "remaining": null,
       "estimated": "必要回数は未確定",
       "bounds": {
         "n": 455,
-        "exact": 6,
+        "exact": 8,
         "within10": 69,
         "within25": 244,
         "within50": 367,
-        "comparable": 96290,
+        "comparable": 96294,
         "totalPairs": 103285,
         "top50": 39,
         "top150": 140,
@@ -98685,17 +98795,17 @@
         "best": 8,
         "worst": 8
       },
-      "custom-1790508958519-2edt": {
-        "best": 9,
-        "worst": 12
-      },
       "lb-350-2bcK": {
         "best": 9,
-        "worst": 10
+        "worst": 9
       },
       "lb-353-Sw0": {
         "best": 10,
-        "worst": 13
+        "worst": 10
+      },
+      "custom-1790508958519-2edt": {
+        "best": 11,
+        "worst": 12
       },
       "custom-1790254612541-iyij": {
         "best": 11,
@@ -98706,11 +98816,11 @@
         "worst": 28
       },
       "custom-1790420198451-g42l": {
-        "best": 11,
+        "best": 12,
         "worst": 40
       },
       "custom-1791664054514-pksv": {
-        "best": 12,
+        "best": 13,
         "worst": 45
       },
       "lb-467-ptEI": {
@@ -100608,26 +100718,9 @@
         ]
       },
       {
-        "id": "custom-1790508958519-2edt",
-        "title": "怪物",
-        "rank": 9,
-        "genres": [
-          "ミステリー",
-          "ドラマ",
-          "恋愛",
-          "サスペンス",
-          "雰囲気・美学",
-          "青春・若者",
-          "差別・人権",
-          "心理・内面",
-          "社会問題・生活",
-          "特殊構造"
-        ]
-      },
-      {
         "id": "lb-350-2bcK",
         "title": "メメント",
-        "rank": 10,
+        "rank": 9,
         "genres": [
           "サスペンス",
           "ミステリー",
@@ -100640,7 +100733,7 @@
       {
         "id": "lb-353-Sw0",
         "title": "ブラック・スワン",
-        "rank": 11,
+        "rank": 10,
         "genres": [
           "ドラマ",
           "スリラー",
@@ -100649,6 +100742,23 @@
           "どんでん返し",
           "心理・内面",
           "雰囲気・美学",
+          "特殊構造"
+        ]
+      },
+      {
+        "id": "custom-1790508958519-2edt",
+        "title": "怪物",
+        "rank": 11,
+        "genres": [
+          "ミステリー",
+          "ドラマ",
+          "恋愛",
+          "サスペンス",
+          "雰囲気・美学",
+          "青春・若者",
+          "差別・人権",
+          "心理・内面",
+          "社会問題・生活",
           "特殊構造"
         ]
       },
@@ -294320,6 +294430,116 @@
               "id": "lb-467-ptEI",
               "before": 12,
               "after": 16,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796910517878-7jbde",
+          "at": 1796910517878,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1790508958519-2edt",
+          "ids": [
+            "custom-1792873754553-ugfj",
+            "custom-1790508958519-2edt"
+          ],
+          "displayIds": [
+            "custom-1790508958519-2edt",
+            "custom-1792873754553-ugfj"
+          ],
+          "groups": [
+            [
+              "custom-1792873754553-ugfj"
+            ],
+            [
+              "custom-1790508958519-2edt"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1790508958519-2edt\u0000custom-1792873754553-ugfj"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・サスペンス",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 0,
+            "median": 0,
+            "p90": 0,
+            "max": 0,
+            "inversions": 0
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1790508958519-2edt",
+              "before": 9,
+              "after": 9,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "custom-1792873754553-ugfj",
+              "before": 5,
+              "after": 5,
+              "beforeCount": 455,
+              "afterCount": 455
+            }
+          ],
+          "jumpChecks": []
+        },
+        {
+          "id": "rrpair-1796910528646-yhja0",
+          "at": 1796910528646,
+          "kind": "pair-review",
+          "mode": "direct",
+          "editorFocus": "custom-1790508958519-2edt",
+          "ids": [
+            "lb-353-Sw0",
+            "custom-1790508958519-2edt"
+          ],
+          "displayIds": [
+            "custom-1790508958519-2edt",
+            "lb-353-Sw0"
+          ],
+          "groups": [
+            [
+              "lb-353-Sw0"
+            ],
+            [
+              "custom-1790508958519-2edt"
+            ]
+          ],
+          "reviewResolves": [
+            "custom-1790508958519-2edt\u0000lb-353-Sw0"
+          ],
+          "genreScope": "同系統を比較 · ドラマ・サスペンス",
+          "rankDelta": {
+            "version": 1,
+            "shared": 455,
+            "newCompared": 0,
+            "seenAfter": 455,
+            "changed": 3,
+            "median": 0,
+            "p90": 0,
+            "max": 2,
+            "inversions": 2
+          },
+          "triadPositions": [
+            {
+              "id": "custom-1790508958519-2edt",
+              "before": 9,
+              "after": 11,
+              "beforeCount": 455,
+              "afterCount": 455
+            },
+            {
+              "id": "lb-353-Sw0",
+              "before": 11,
+              "after": 10,
               "beforeCount": 455,
               "afterCount": 455
             }
