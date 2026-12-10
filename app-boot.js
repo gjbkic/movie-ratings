@@ -10,7 +10,10 @@
     }
     window.__movie30BulkBoot = false;
     window.__movie30CloudAdoptStartupState?.();
-    if(!window.__movie30TabConflict)movie30PersistStartup();
+    if(!window.__movie30TabConflict){
+      if(window.__movie30ApplyLetterboxdLikesBackfill?.())save();
+      else movie30PersistStartup();
+    }
 
     document.querySelectorAll(".tab").forEach(button => {
       button.onclick = () => {
@@ -21,7 +24,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261209g-cloud-status';
+    if (build) build.textContent = 'app build 20261211-likes-history';
 
     try {
       // All saved candidates have been read and raw local records archived.
