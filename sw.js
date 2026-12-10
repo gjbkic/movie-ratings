@@ -2,7 +2,7 @@
    User rankings stay in the existing localStorage/IndexedDB; this worker
    never reads, migrates, or changes rating data. */
 'use strict';
-const APP_CACHE='movie30-offline-shell-20261209g-cloud-status';
+const APP_CACHE='movie30-offline-shell-20261210-letterboxd-likes';
 const POSTER_CACHE='movie30-offline-posters-v1';
 const SHELL_ASSETS=[
   "",
@@ -19,7 +19,7 @@ const SHELL_ASSETS=[
   "app-rank-view.js?v=20261019baseview",
   "app-score-policy.js?v=20261020preview",
   "app-score-entry-gate.js?v=20261020restore",
-  "app-core.js?v=20261209g-cloud-status",
+  "app-core.js?v=20261210-letterboxd-likes",
   "app-save-retry.js?v=20261209e-ranking-brackets",
   "app-remote-add.js?v=20261014c",
   "app-render-lifecycle.js?v=20261018lifecycle",
@@ -39,8 +39,8 @@ const SHELL_ASSETS=[
   "app-studio-metadata.js?v=20261125-review38",
   "app-classification-metadata.js?v=20261202a-integration",
   "app-review-assignment-repair.js?v=20261125review38",
-  "app-boot.js?v=20261209g-cloud-status",
-  "offline-register.js?v=20261209g-cloud-status"
+  "app-boot.js?v=20261210-letterboxd-likes",
+  "offline-register.js?v=20261210-letterboxd-likes"
 ];
 const BASE=self.registration.scope;
 const START_URL=new URL('./',BASE).href;

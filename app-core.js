@@ -6132,6 +6132,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       genre:state.genreOverrides?.[f.id]||'',origin:state.originOverrides?.[f.id]||'',format:state.formatOverrides?.[f.id]||'',
       runtime:state.runtimeOverrides?.[f.id]||null,exact:Object.prototype.hasOwnProperty.call(state.exactScores||{},f.id),
       letterboxdAddedDate:m.addedDate||null,letterboxdPublishedAt:m.publishedAt||null,
+      letterboxdLiked:m.letterboxdLike?.liked??null,
       letterboxdReportedWatchedDate:m.reportedWatchedDate||null
     };
   }
@@ -8831,13 +8832,21 @@ let posterGrid83=false;
 try{posterGrid83=localStorage.getItem('movie30_poster_grid_v83')==='true'}catch(_){}
 let tocYear='all',tocMonth='all';
 
-let parsed=[];
+let parsed=[], parsedLikes=[];
 const priorParse=parseLbRss;
 parseLbRss=function(xml){
   const list=priorParse(xml);
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   if(doc.querySelector('parsererror'))return list;
   const nodes=[...doc.querySelectorAll('item')].filter(i=>childTextByLocal(i,'filmTitle')&&childTextByLocal(i,'filmYear'));
+  // Read likes from the same XML item as the identity, including unrated items.
+  parsedLikes=nodes.map(el=>({
+    title:childTextByLocal(el,'filmTitle'),
+    year:Number(childTextByLocal(el,'filmYear')),
+    link:childTextByLocal(el,'link'),
+    liked:childTextByLocal(el,'memberLike').trim().toLowerCase(),
+    publishedAt:Date.parse(childTextByLocal(el,'pubDate'))
+  }));
   const nodeUrl=v=>u(v);
   const nodeFor=x=>{
     const url=nodeUrl(x?.link||x?.uri);
@@ -8888,8 +8897,32 @@ function findByRss(x){
   });
   return a.length===1?a[0]:null;
 }
+function mergeRssLikes(items,touched){
+  const films=allFilms();
+  for(const item of items.slice().sort((a,b)=>a.publishedAt-b.publishedAt)){
+    if(!['yes','no'].includes(item.liked)||!Number.isFinite(item.publishedAt))continue;
+    const url=u(item.link);
+    const linked=url?films.filter(f=>u(f.uri)===url):[];
+    const matching=linked.length?linked:films.filter(f=>{
+      if(Number(f.year)!==item.year)return false;
+      const title=titleInfo(f);
+      return [title.title,title.englishTitle,title.originalTitle,f.title,f.englishTitle,
+        f.originalTitle,f.lbTitle].some(value=>norm(value)===norm(item.title));
+    });
+    if(matching.length!==1)continue;
+    const m=meta(matching[0].id);
+    const previous=m.letterboxdLike;
+    if(previous?.publishedAt>item.publishedAt)continue;
+    const liked=item.liked==='yes';
+    if(previous?.liked===liked&&previous.publishedAt===item.publishedAt)continue;
+    m.letterboxdLike={liked,publishedAt:item.publishedAt};
+    touched.add(matching[0].id);
+  }
+}
 function mergeRss(list){
-  const touched=new Set();let added=0,updated=0,unmatched=0;
+  const touched=new Set();
+  mergeRssLikes(parsedLikes,touched);
+  let added=0,updated=0,unmatched=0;
   for(const x of list){
     const f=findByRss(x);if(!f){unmatched++;continue;}
     const key=String(x.reviewGuid||'').trim()||(u(x.link)+'|'+x.watchedDate+'|'+x.title);
@@ -8927,6 +8960,7 @@ async function importSavedRss(){
   try{
     const response=await fetch('letterboxd-gjbkic.xml?v='+Date.now(),{cache:'no-store'});
     if(!response.ok)throw Error('HTTP '+response.status);
+    parsedLikes=[];
     const list=parseLbRss(await response.text()),r=mergeRss(list);
     if(status)status.textContent='RSS '+list.length+'件を確認：新規鑑賞記録 '+r.added+'件、更新 '+r.updated+'件、未一致 '+r.unmatched+'件';
   }catch(e){if(status)status.textContent='取得失敗：'+(e?.message||e);}
@@ -9044,8 +9078,9 @@ async function readExport83(file){
 const oldSync=syncLetterboxd;
 syncLetterboxd=async function(...args){
   parsed=[];
+  parsedLikes=[];
   const r=await oldSync.apply(this,args);
-  if(r!==false&&parsed.length){
+  if(r!==false&&(parsed.length||parsedLikes.length)){
     const n=mergeRss(parsed);
     const label=document.getElementById('lbStatus');if(label)label.textContent+=' · 鑑賞記録追加 '+n.added+'件';
   }
@@ -9253,6 +9288,7 @@ function drawEditor(id){
   const m=meta(f.id);
   const rows=[...events(f)].sort((a,b)=>(b.date||b.recordedAt||'').localeCompare(a.date||a.recordedAt||''));
   editor.innerHTML='<h3>鑑賞日・再鑑賞履歴</h3>'
+    +(m.letterboxdLike?.liked?'<p>♥ Letterboxd お気に入り</p>':'')
     +'<p>登録されている鑑賞記録 '+rows.length+'件。Letterboxdに追加した日を原則鑑賞日として表示しています。以前に見た作品は「過去に観たものを後から登録」にチェックし、必要なら日付を修正できます。</p>'
     +'<label style="display:flex;margin:8px 0"><input type="checkbox" id="watchPast83" '+(m.historicalWatched?'checked':'')+'>この作品は追加日より前にも見ていた（推定鑑賞日を後日登録扱い）</label>'
     +'<button type="button" id="watchAdd83">＋ 鑑賞記録を追加</button>'
