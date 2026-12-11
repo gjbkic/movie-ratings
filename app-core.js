@@ -44,6 +44,7 @@ async function movie30ReadDbRecord(id){
  }
 }
 function movie30MarkDbReadFailure(error){
+ window.Movie30Health?.mark('db-read-failed',error);
  window.__movie30DbReadUncertain=true;
  window.__movie30DbReadRetryable=movie30RetryableDbRead(error);
  window.__movie30LastDbError=error.message;
@@ -91,20 +92,38 @@ function movie30WithLock(work){
   movie30StorageWarning(true,false);return Promise.resolve(false);
  }
  return navigator.locks.request('movie30-state-write',work).catch(error=>{
+  window.Movie30Health?.mark('lock-failed',error);
+  if(window.__movie30DbReadUncertain&&window.__movie30DbReadRetryable&&movie30DiskBase&&!window.__movie30TabConflict){
+   // A failed read did not establish a competing edit. The normal save retries
+   // the read and validates the disk against the original base under the lock.
+   window.__movie30SaveFailed=true;
+   setSaveStatus(movie30ReconnectAttempted?'再接続できません。JSONを保存してから再試行してください。':'保存先への接続が切れました。再接続して保存を確認します。');
+   movie30StorageWarning(true,false);
+   if(!movie30ReconnectTimer&&!movie30ReconnectAttempted)movie30ReconnectTimer=setTimeout(()=>{
+    movie30ReconnectTimer=0;
+    if(window.__movie30DbReadUncertain&&!window.__movie30TabConflict&&!window.__movie30RecoveryBlocked){
+     movie30ReconnectAttempted=true;
+     save(false);
+    }
+   },750);
+   return false;
+  }
   window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
   setSaveStatus('保存停止 · タブ間保存の確認に失敗しました');movie30StorageWarning(true,false);
   console.error('Tab coordination failed',error);return false;
  });
 }
+let movie30ReconnectTimer=0,movie30ReconnectAttempted=false;
 async function movie30ReadDisk(includeSnapshot=false){
  // Reopen a closed handle before comparing disk; never treat an unreadable DB as empty.
- if(window.__movie30DbReadUncertain&&!window.__movie30DbReadRetryable)throw Error('保存済みデータの読み取りを確認できません。JSON保存後に再読み込みしてください');
+ if(window.__movie30DbReadUncertain&&!window.__movie30DbReadRetryable&&!includeSnapshot)throw Error('保存済みデータの読み取りを確認できません。JSON保存後に再読み込みしてください');
  const recovering=window.__movie30DbReadUncertain;
  try{
   if(recovering)movie30InvalidateDb(movie30DbConnection);
   const local=localStorage.getItem(STORAGE_KEY);
   const db=await movie30ReadDbRecord('current');
   if(recovering){
+   movie30ReconnectAttempted=false;
    window.__movie30DbReadUncertain=false;window.__movie30DbReadRetryable=false;window.__movie30LastDbError='';
   }
   return {local,db:db?.json||null,...(includeSnapshot?{snapshot:db}:{})};
@@ -201,6 +220,7 @@ function movie30ReceiptHasPreviousLocal(receipt,{local,db}){
   (receipt.localIsAncestor===true||receipt.parent===movie30Payload(local)));
 }
 async function movie30Conflict(disk,reason){
+ window.Movie30Health?.mark('conflict');
  window.__movie30TabConflict=true;window.__movie30SaveFailed=true;
  const entries=[{source:'local-tab',json:movie30UnsavedJson()},{source:'localStorage',json:disk?.local},{source:'indexedDB',json:disk?.db}].filter(x=>x.json);
  const durable=await movie30ArchiveConflictEntries(entries);
@@ -376,21 +396,39 @@ async function movie30ArchiveStartup(){
 }
 async function movie30RestoreStorage(){
  const restore=async()=>{
+  window.Movie30Health?.mark('reading');
   movie30Candidates=[];movie30StartupArchive=[];load();
   const {snapshot,...disk}=await movie30ReadDisk(true);
   movie30DiskBase=disk;
+  window.Movie30Health?.mark('validating');
   const result=await movie30RestoreStorageLocked(snapshot);
+  window.Movie30Health?.mark('archive');
   await movie30ShowArchivedConflicts();
-  return result;
+  return result&&!window.__movie30RecoveryBlocked;
  };
  // Unsupported coordination must not prevent reading existing data.
  if(!navigator.locks?.request){const result=await restore();await movie30WithLock(()=>{});return result}
- return movie30WithLock(restore);
+ // Retry only before the first successful disk read, while editing is still locked.
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   window.Movie30Health?.mark('lock');
+   return await navigator.locks.request('movie30-state-write',restore);
+  }catch(error){
+   window.Movie30Health?.mark('restore-failed',error);
+   if(movie30DiskBase||attempt===2||error.name==='SecurityError')break;
+   movie30InvalidateDb(movie30DbConnection);
+   await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+  }
+ }
+ window.__movie30RecoveryBlocked=true;
+ setSaveStatus('保存記録を確認できません。起動を再試行してください。');
+ return false;
 }
 let movie30VerifiedStartupJson=null;
 function movie30PersistStartup(){
  const verified=movie30VerifiedStartupJson;movie30VerifiedStartupJson=null;
  if(verified&&(JSON.stringify(state)===verified||movie30Payload(state)===movie30Payload(verified))){
+  window.Movie30Health?.mark('verified');
   setSaveStatus('自動保存済み · IndexedDB');
   movie30StorageWarning(false,false);
   return movie30ReceivePeer();
@@ -398,12 +436,15 @@ function movie30PersistStartup(){
  return save(false);
 }
 async function movie30RestoreStorageLocked(snap){
+ window.Movie30Health?.mark('read-previous');
  const current=snap?.json?movie30Candidate(snap.json,'indexedDB',snap.updatedAt):null;
  if(snap?.json){movie30StartupArchive.push({id:'pre-ac:indexedDB-current',json:snap.json,updatedAt:snap.updatedAt});if(current)movie30Candidates.push(current)}
  const db=await openMovie30Db();
  if(db){await new Promise(resolve=>{try{const tx=db.transaction('snapshots','readonly'),r=tx.objectStore('snapshots').get('previous');r.onsuccess=()=>{const c=r.result&&movie30Candidate(r.result.json,'indexedDB previous',r.result.updatedAt);if(c)movie30Candidates.push(c);resolve()};r.onerror=()=>resolve();tx.onabort=()=>resolve()}catch(_){resolve()}})}
  // Archive raw local records before any migration. Never clear them on a failure.
+ window.Movie30Health?.mark('archive-startup');
  window.__movie30StartupArchived=await movie30ArchiveStartup();
+ window.Movie30Health?.mark('select-state');
  if(!window.__movie30StartupArchived&&movie30StartupArchive.some(e=>!e.auxiliary&&!movie30Candidate(e.json,e.id))){window.__movie30RecoveryBlocked=true;setSaveStatus('不完全な保存記録の退避に失敗しました · 上書きせず停止しました');return false}
   // A compatible backup must not make an incompatible current record writable.
   // Keep both raw stores untouched until the user resolves the format conflict.
@@ -469,6 +510,7 @@ async function movie30RestoreStorageLocked(snap){
   }
  }
  movie30LastSavedJson=JSON.stringify(state);
+ window.Movie30Health?.mark('check-ranks');
  await movie30RestoreMissingRanks();
  window.__movie30RecoveredRankCount=new Set(Object.values(state.rankOrder).flat()).size;
  return true;
@@ -534,7 +576,7 @@ function save(touch=true,historyAction=null){
    for(const id of ids){const f=filmById(id);if(f&&effectiveScore(f)!=null&&String(effectiveScore(f))===key&&!have.has(id))throw Error('順位の一部が失われています')}
   }}
   if(Object.values(state.rankOrder).some(ids=>new Set(ids).size!==ids.length))throw Error('順位が重複しています');
- }catch(error){window.__movie30SaveFailed=true;setSaveStatus('保存停止 · '+error.message+' · JSONを保存してください');movie30StorageWarning(true,false);return window.__movie30PendingSave=Promise.resolve(false)}
+ }catch(error){window.Movie30Health?.mark('rank-failed',error);window.__movie30SaveFailed=true;setSaveStatus('保存停止 · '+error.message+' · JSONを保存してください');movie30StorageWarning(true,false);return window.__movie30PendingSave=Promise.resolve(false)}
 
  if(touch)state.updatedAt=Math.max(Date.now(),Number(state.updatedAt||0)+1);
  const seq=++movie30SaveSequence;let json;movie30SealState();
@@ -559,7 +601,8 @@ function save(touch=true,historyAction=null){
   }
   const parentJson=movie30LastSavedJson,parent=movie30Payload(parentJson),previous={...disk};
   let localSaved=false;
-  try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json;storageWorks=localSaved}catch(_){storageWorks=false}
+  try{localStorage.setItem(STORAGE_KEY,json);localSaved=localStorage.getItem(STORAGE_KEY)===json;storageWorks=localSaved}
+  catch(error){storageWorks=false;window.Movie30Health?.mark('local-unavailable',error)}
   const localIsAncestor=!localSaved&&!!previous.local&&(parent===movie30Payload(previous.local)||
    movie30ReceiptHasPreviousLocal(await movie30Record('multitab-commit'),previous));
   const receipt={parent,json,local:localSaved?json:previous.local,localIsAncestor,resolution:movie30ActiveResolution};
@@ -575,8 +618,10 @@ function save(touch=true,historyAction=null){
    try{movie30Channel?.postMessage({...receipt,disk:committed})}catch(_){}
   }
   if(seq===movie30SaveSequence){
+   window.Movie30Health?.mark(!saved?'write-failed':ok?'idb-saved':'local-saved',ok?null:{name:window.__movie30LastDbError});
    window.__movie30SaveFailed=!saved;
    window.__movie30HistorySaveFailed=historyFailed;
+   if(historyFailed)window.Movie30Health?.mark('history-failed');
    const destination=localSaved?'この端末':'IndexedDB';
    setSaveStatus(!saved?'保存失敗 · アプリを閉じずJSONバックアップを保存してください':
     historyFailed?'映画は'+destination+'に保存済みですが変更履歴を保存できません':'自動保存済み · '+destination);
@@ -6200,6 +6245,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
   window.__movie30StorageReady?.then(ok=>{if(ok&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())});
   window.__movie30CloudAdoptStartupState=()=>{if(!cloudBusy&&!cloudSha&&!cloudAttempt&&!window.__movie30RecoveryBlocked&&legacySyncAllowed(state))cloudBase=canonicalLiveState(liveState())};
   function protectCloud(remote,reason,comparison=null){
+    window.Movie30Health?.mark('github-conflict');
     cloudConflict=true;
     status('GitHub同期を停止しました：'+reason+'。手元の編集は保持しています。両方のJSONを保存して比較してください。','bad');
     let box=document.getElementById('gptSyncCandidates');
@@ -6241,6 +6287,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     return window.Movie30ScoreEntryGate?.assess({app:'movie30-live',schema:2,state:source},{route:'sync',runtime:'legacy-v23'}).status==='accept';
   }
   async function syncMetaCloud(manual=false){
+    window.Movie30Health?.mark('github-start');
     if(window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict){if(manual)status('端末の保存が停止中です。保存エラー・競合を解決してから同期してください。','bad');return}
     if(cloudConflict&&!manual)return;
     if(window.__movie30BulkBoot||cloudBusy||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites)){
@@ -6310,6 +6357,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       }else{cloudSha=sha;cloudBase=sentState}
       cloudFailures=0;
       rememberCloudReceipt(cloudSha,Number(remoteState===sentState?remote.sourceUpdatedAt:payload.sourceUpdatedAt));
+      window.Movie30Health?.mark('github-ok');
       document.getElementById('gptSyncCandidates')?.remove();
       if(!legacySyncAllowed(state)){status('送信中に点数帯の形式が変わりました。現在の編集は未同期です。','bad');return}
       try{
@@ -6324,6 +6372,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
       else status('送信中に点数帯の形式が変わりました。現在の編集は未同期です。','bad');
     }catch(e){
       // Never bypass the revision check or retry an explicit conflict write.
+      window.Movie30Health?.mark('github-failed',e);
       if(e?.httpStatus===409||e?.httpStatus===422){
         cloudConflict=true;status('GitHub側の版が変わったか書き込みが拒否されました。手元のデータは保持しています。「今すぐ同期」で再確認してください。 ('+e.httpStatus+')','bad');
       }else if(transientCloudError(e)&&autoCloud()&&!approved&&cloudFailures<3){
@@ -7186,6 +7235,7 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
       setLbStatus(msg,source==='GitHub実取得'?'ok':'');return true;
     }catch(e){
       const server=window.__movie30LbServerErrorV69;
+      window.Movie30Health?.mark('lb-failed',e);
       setLbStatus('同期できませんでした：'+(server?'GitHub確認 '+server+' ／ ':'')+(e?.message||String(e)),'bad');return false;
     }
     finally{if(btn){btn.disabled=false;btn.textContent=old}}

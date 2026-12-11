@@ -5,7 +5,8 @@
   const updateDetail=()=>{
     const detail=document.getElementById('movie30-save-failure-detail');
     if(!detail)return;
-    detail.textContent=status?.textContent||'';
+    const current=document.getElementById('saveState')?.textContent||'';
+    detail.textContent=current.includes('読み込み中')?'保存確認が完了していません。起動診断を確認できます。':current;
     if(window.__movie30LastDbError)detail.textContent+=' / IndexedDB: '+window.__movie30LastDbError;
   };
   if(status)new MutationObserver(updateDetail).observe(status,{childList:true,characterData:true,subtree:true});
@@ -32,6 +33,8 @@
       retry.textContent='現在のデータの保存を再試行';
       retry.onclick=()=>{movie30InvalidateDb(movie30DbConnection);save()};
       panel.append(retry);
+      window.Movie30Health?.mark('warning');
+      window.Movie30Health?.attach(panel);
     }
     return result;
   }
