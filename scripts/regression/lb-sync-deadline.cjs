@@ -2,7 +2,7 @@
 const {launch,ready,origin,assert}=require('./harness.cjs');
 (async()=>{
  const browser=await launch();try{
-  for(const mode of ['all-stalled','direct-stalled','put-stalled','different-trigger','old-unrated','cached-only']){
+  for(const mode of ['all-stalled','direct-stalled','put-stalled','different-trigger','old-unrated','cached-only','load-failed']){
    const page=await browser.newPage();await page.goto(origin);await ready(page);await page.waitForTimeout(1600);
    const result=await page.evaluate(async mode=>{
     const originalFetch=window.fetch,read=window.Movie30LbTransport.read;
@@ -17,7 +17,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
     const stalled=signal=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('synthetic abort','AbortError')),{once:true}));
     document.getElementById('lbUsername').value='gjbkic';
     if(mode==='put-stalled')localStorage.setItem('movie30_gpt_sync_token_v1','synthetic-not-a-credential');
-    if(mode==='different-trigger'){
+    if(mode==='different-trigger'||mode==='load-failed'){
      localStorage.setItem('movie30_github_sync_token_v1','synthetic-current-setting');
      localStorage.setItem('movie30_gpt_sync_token_v1','synthetic-obsolete-setting');
     }
@@ -31,6 +31,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
       if(mode==='different-trigger'&&opt.headers.Authorization!=='Bearer synthetic-current-setting')throw Error('Used stale credentials');
       const name=new URL(url).pathname.split('/').pop();calls.push((opt.method||'GET')+' '+name);
       if(name==='letterboxd-sync-trigger.txt'){
+       if(mode==='load-failed'&&calls.length===1)throw new TypeError('Load failed');
        if(opt.method==='PUT'){
         trigger=atob(JSON.parse(opt.body).content).trim();
         if(mode==='put-stalled')return stalled(opt.signal);
@@ -38,7 +39,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
        }
        return content('synthetic');
       }
-      if(name==='letterboxd-sync-result.json'){polls++;return content(JSON.stringify({trigger:polls===1?'another-tab-trigger':trigger,status:'ok'}))}
+      if(name==='letterboxd-sync-result.json'){polls++;return content(JSON.stringify({trigger:polls===1&&mode!=='load-failed'?'another-tab-trigger':trigger,status:'ok'}))}
       if(name==='letterboxd-gjbkic.xml')return content(rss);
       throw Error('Unexpected synthetic GitHub request');
      }
@@ -62,6 +63,7 @@ const {launch,ready,origin,assert}=require('./harness.cjs');
    if(mode==='cached-only'){assert.equal(result.ok,true);assert.match(result.status,/最新版は取得できませんでした.*保存済みRSS/)}
    if(mode==='put-stalled'){assert.equal(result.ok,true);assert.equal(result.calls.filter(x=>x==='PUT letterboxd-sync-trigger.txt').length,1);assert.equal(result.calls.filter(x=>x==='rss-attempt').length,1)}
    if(mode==='different-trigger'){assert.equal(result.ok,true);assert.equal(result.polls,2);assert.equal(result.calls.filter(x=>x==='GET letterboxd-gjbkic.xml').length,1);assert.equal(result.calls.includes('rss-attempt'),false)}
+   if(mode==='load-failed'){assert.equal(result.ok,true);assert.equal(result.calls.filter(x=>x==='GET letterboxd-sync-trigger.txt').length,2);assert.equal(result.calls.filter(x=>x==='PUT letterboxd-sync-trigger.txt').length,1)}
    console.log('LB_SYNC_DEADLINE_PASS '+mode);await page.close();
   }
  }finally{await browser.close()}
