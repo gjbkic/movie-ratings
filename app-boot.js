@@ -1,14 +1,25 @@
 (() => {
   const start = async () => {
     try {
-      await window.__movie30StorageReady;
-    } catch (_) {}
+      if(await window.__movie30StorageReady===false)window.__movie30RecoveryBlocked=true;
+    } catch (error) {
+      window.Movie30Health?.mark('restore-failed',error);
+      window.__movie30RecoveryBlocked=true;
+    }
     if(window.__movie30RecoveryBlocked){
       const mask=document.getElementById('movie30-startup-mask');
       if(mask)mask.innerHTML='<div><strong>保存データの復元を停止しました</strong><span>元の保存記録は上書きしていません。</span><a href="./recovery-check.html">保存データの確認・バックアップ</a></div>';
+      if(mask){
+        const retry=document.createElement('button');
+        retry.className='btn';retry.textContent='起動を再試行';
+        retry.onclick=()=>location.reload();
+        mask.firstElementChild.append(retry);
+      }
+      window.Movie30Health?.mark('blocked');
       return;
     }
     window.__movie30BulkBoot = false;
+    window.Movie30Health?.mark('restored');
     window.__movie30CloudAdoptStartupState?.();
     if(!window.__movie30TabConflict){
       if(window.__movie30ApplyLetterboxdLikesBackfill?.())save();
@@ -24,13 +35,14 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261211b-lb-reconnect';
+    if (build) build.textContent = 'app build 20261211c-startup-health';
 
     try {
       // All saved candidates have been read and raw local records archived.
       render();
       document.documentElement.classList.add('movie30-ready');
       document.getElementById('movie30-startup-mask')?.remove();
+      window.Movie30Health?.mark('ready');
       setTimeout(() => window.__movie30AutoSyncPending?.(), 1500);
       window.__movie30ScheduleCloudSync?.();
     } catch (error) {
@@ -39,6 +51,7 @@
       if (mask) {
         mask.innerHTML = '<div><strong>画面を開けませんでした</strong><span>保存データは変更していません。別ページで状態を確認できます。</span><a href="./recovery-check.html" style="display:inline-block;margin-top:16px;color:#9bc7ff">保存データの確認・バックアップ</a></div>';
       }
+      window.Movie30Health?.mark('render-failed',error);
     }
   };
 

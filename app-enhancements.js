@@ -2232,9 +2232,10 @@ syncLetterboxd=async function(...args){
   return syncLetterboxd(...args);
  }
  inProgressSilent=silent;
+ window.Movie30Health?.mark(silent?'lb-auto':'lb-manual');
  inProgress=(async()=>{
   const restored=await window.__movie30StorageReady;
-  if(restored===false||window.__movie30RecoveryBlocked||window.__movie30TabConflict){
+  if(restored===false||window.__movie30RecoveryBlocked||window.__movie30TabConflict||window.__movie30SaveFailed){
    if(!silent)setLbStatus('保存を再開してからLetterboxd同期を実行してください。','bad');
    return false;
   }
@@ -2255,7 +2256,11 @@ syncLetterboxd=async function(...args){
   }
   return result;
  })();
- try{return await inProgress;}finally{inProgress=null;}
+ try{
+  const ok=await inProgress;
+  window.Movie30Health?.mark(ok?'lb-ok':'lb-stopped');
+  return ok;
+ }finally{inProgress=null;}
 };
 const syncButton=document.getElementById('syncLetterboxd');
 if(syncButton)syncButton.onclick=()=>syncLetterboxd(false);
