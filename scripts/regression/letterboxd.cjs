@@ -27,6 +27,34 @@ const {launch,origin,ready,snapshot,reload,assert}=require('./harness.cjs');
   });
   assert.deepEqual(noChange,{manual:true,automatic:true,saves:0,renders:0,same:true});
   console.log('PASS an unchanged RSS response does not save or redraw the catalog');
+  const interrupted=await page.evaluate(async()=>{
+   const original=window.fetch;
+   let notify,aborted=false;
+   const started=new Promise(resolve=>notify=resolve);
+   window.fetch=(url,options)=>{
+    if(!String(url).startsWith('https://r.jina.ai/'))return original(url,options);
+    return new Promise((_,reject)=>{
+     options.signal.addEventListener('abort',()=>{aborted=true;reject(new DOMException('cancelled','AbortError'))},{once:true});
+     notify();
+    });
+   };
+   try{
+    const background=syncLetterboxd(true);await started;
+    const manual=await syncLetterboxd(false);
+    return {aborted,manual,background:await background};
+   }finally{window.fetch=original}
+  });
+  assert.deepEqual(interrupted,{aborted:true,manual:true,background:false});
+  console.log('PASS manual LB sync interrupts a stalled background read');
+  feed=rss.replace('<item>','<item><pubDate>Fri, 02 Jan 2026 00:00:00 GMT</pubDate><letterboxd:memberLike>Yes</letterboxd:memberLike>');
+  assert.equal(await page.evaluate(()=>syncLetterboxd(false)),true);
+  await reload(page);
+  assert.equal((await snapshot(page)).letterboxdMeta['fixture-0012'].letterboxdLike.liked,true);
+  feed=feed.replace('>Yes<','>No<');
+  assert.equal(await page.evaluate(()=>syncLetterboxd(false)),true);
+  await reload(page);
+  assert.equal((await snapshot(page)).letterboxdMeta['fixture-0012'].letterboxdLike.liked,false);
+  console.log('PASS RSS like and unlike persist through reload without changing the diary date');
   feed=rss.replaceAll('Fixture Film 12','Synthetic New Diary Film').replaceAll('synthetic-film','synthetic-new-diary-film');
   await page.locator('#topLbSyncV73').click();
   await page.waitForFunction(()=>!document.getElementById('topLbSyncV73').disabled);

@@ -2227,6 +2227,7 @@ syncLetterboxd=async function(...args){
  const silent=!!args[0];
  if(inProgress){
   if(silent||!inProgressSilent)return inProgress;
+  window.__movie30CancelBackgroundRss?.();
   await inProgress;
   return syncLetterboxd(...args);
  }

@@ -96,7 +96,7 @@ function movie30WithLock(work){
   console.error('Tab coordination failed',error);return false;
  });
 }
-async function movie30ReadDisk(){
+async function movie30ReadDisk(includeSnapshot=false){
  // Reopen a closed handle before comparing disk; never treat an unreadable DB as empty.
  if(window.__movie30DbReadUncertain&&!window.__movie30DbReadRetryable)throw Error('保存済みデータの読み取りを確認できません。JSON保存後に再読み込みしてください');
  const recovering=window.__movie30DbReadUncertain;
@@ -107,7 +107,7 @@ async function movie30ReadDisk(){
   if(recovering){
    window.__movie30DbReadUncertain=false;window.__movie30DbReadRetryable=false;window.__movie30LastDbError='';
   }
-  return {local,db:db?.json||null};
+  return {local,db:db?.json||null,...(includeSnapshot?{snapshot:db}:{})};
  }catch(error){movie30MarkDbReadFailure(error);throw error}
 }
 function movie30SameDisk(a,b){return !!a&&!!b&&a.local===b.local&&a.db===b.db}
@@ -368,7 +368,7 @@ async function movie30ArchiveStartup(){
  return new Promise(resolve=>{try{
   const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots');
   for(const entry of movie30StartupArchive){
-   const id='migration-ad:'+entry.id,r=store.get(id);
+   const id='migration-ad:'+entry.id,r=store.getKey(id);
    r.onsuccess=()=>{if(!r.result)store.put({...entry,id});};
   }
   tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);
@@ -376,9 +376,10 @@ async function movie30ArchiveStartup(){
 }
 async function movie30RestoreStorage(){
  const restore=async()=>{
-  movie30Candidates=[];load();
-  movie30DiskBase=await movie30ReadDisk();
-  const result=await movie30RestoreStorageLocked();
+  movie30Candidates=[];movie30StartupArchive=[];load();
+  const {snapshot,...disk}=await movie30ReadDisk(true);
+  movie30DiskBase=disk;
+  const result=await movie30RestoreStorageLocked(snapshot);
   await movie30ShowArchivedConflicts();
   return result;
  };
@@ -396,9 +397,9 @@ function movie30PersistStartup(){
  }
  return save(false);
 }
-async function movie30RestoreStorageLocked(){
- const snap=await movie30ReadSnapshot();
- if(snap?.json){movie30StartupArchive.push({id:'pre-ac:indexedDB-current',json:snap.json,updatedAt:snap.updatedAt});const c=movie30Candidate(snap.json,'indexedDB',snap.updatedAt);if(c)movie30Candidates.push(c)}
+async function movie30RestoreStorageLocked(snap){
+ const current=snap?.json?movie30Candidate(snap.json,'indexedDB',snap.updatedAt):null;
+ if(snap?.json){movie30StartupArchive.push({id:'pre-ac:indexedDB-current',json:snap.json,updatedAt:snap.updatedAt});if(current)movie30Candidates.push(current)}
  const db=await openMovie30Db();
  if(db){await new Promise(resolve=>{try{const tx=db.transaction('snapshots','readonly'),r=tx.objectStore('snapshots').get('previous');r.onsuccess=()=>{const c=r.result&&movie30Candidate(r.result.json,'indexedDB previous',r.result.updatedAt);if(c)movie30Candidates.push(c);resolve()};r.onerror=()=>resolve();tx.onabort=()=>resolve()}catch(_){resolve()}})}
  // Archive raw local records before any migration. Never clear them on a failure.
@@ -406,8 +407,8 @@ async function movie30RestoreStorageLocked(){
  if(!window.__movie30StartupArchived&&movie30StartupArchive.some(e=>!e.auxiliary&&!movie30Candidate(e.json,e.id))){window.__movie30RecoveryBlocked=true;setSaveStatus('不完全な保存記録の退避に失敗しました · 上書きせず停止しました');return false}
   // A compatible backup must not make an incompatible current record writable.
   // Keep both raw stores untouched until the user resolves the format conflict.
-  if((movie30DiskBase?.local&&!movie30Candidate(movie30DiskBase.local,'localStorage current'))||
-     (snap?.json&&!movie30Candidate(snap.json,'indexedDB current'))){
+  if((movie30DiskBase?.local&&!movie30Candidates.some(c=>c.source===STORAGE_KEY&&c.json===movie30DiskBase.local))||
+     (snap?.json&&!current)){
    window.__movie30RecoveryBlocked=true;
    setSaveStatus('現行の保存形式を確認できません · 上書きせず保存停止 · JSONを保存してください');
    movie30StorageWarning(true,false);return false;
@@ -417,7 +418,7 @@ async function movie30RestoreStorageLocked(){
   const committed=await movie30Record('multitab-commit');
   const marker=committed?.resolution&&await movie30Record('multitab-resolution');
   const activeCommit=snap?.json&&committed?.json===snap.json&&committed.local===movie30DiskBase?.local;
-  const confirmed=activeCommit?movie30Candidate(committed.json,'IndexedDB（復帰後の保存）'):null;
+  const confirmed=activeCommit?{...current,source:'IndexedDB（復帰後の保存）'}:null;
   const confirmedRecovery=confirmed?.state.storageIntegrity&&marker&&movie30ResolutionId(marker)===committed.resolution;
   // A verified ordinary save makes the IndexedDB previous slot a backup.
   // Keep the existing checks for other legacy copies and conflicting recovery data.
@@ -431,10 +432,10 @@ async function movie30RestoreStorageLocked(){
   window.__movie30RestoredFrom=selected.source;
   // A newer partial record can still contain a valid addition or review.
   // Fill missing whole fields from the complete candidate; never drop its fields.
-  for(const entry of [...movie30StartupArchive].sort((a,b)=>{
+  const validated=new Set(movie30Candidates.map(c=>c.json));
+  for(const entry of movie30StartupArchive.filter(e=>!e.auxiliary&&!validated.has(e.json)).sort((a,b)=>{
    try{return Number(JSON.parse(a.json).updatedAt||0)-Number(JSON.parse(b.json).updatedAt||0)}catch(_){return 0}
   })){
-   if(entry.auxiliary)continue;
    try{const partial=JSON.parse(entry.json);
      if(!partial||typeof partial!=='object'||Array.isArray(partial)||Number(partial.updatedAt||0)<=Number(state.updatedAt||0)||movie30ValidState(partial))continue;
      // Incomplete legacy records cannot pass the full-state gate. Check their
@@ -1862,12 +1863,8 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     saveLbSettings({ username: (document.getElementById('lbUsername')?.value || st.username || 'gjbkic').trim(), auto: false });
   } catch (_) {}
 
-  function withTimeout(promise, ms = 18000) {
-    return Promise.race([
-      promise,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('タイムアウト')), ms))
-    ]);
-  }
+  let backgroundRss=null;
+  window.__movie30CancelBackgroundRss=()=>backgroundRss?.abort();
 
   function sliceRss(text) {
     const s = String(text || '');
@@ -1927,7 +1924,8 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
 
   async function fetchViaJina(url) {
     const endpoint = 'https://r.jina.ai/' + url;
-    const r = await withTimeout(fetch(endpoint, {
+    const {response:r,text} = await window.Movie30LbTransport.read(endpoint, {
+      signal:backgroundRss?.signal,
       cache: 'no-store',
       headers: {
         'Accept': 'text/plain,text/html,*/*',
@@ -1935,9 +1933,8 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         'X-Cache-Tolerance': '0',
         'X-Respond-With': 'html'
       }
-    }), 20000);
+    }, 4500);
     if (!r.ok) throw new Error(`Jina HTTP ${r.status}`);
-    const text = await r.text();
     const xml = extractRss(text);
     if (!xml) throw new Error('JinaからRSS本文を取り出せませんでした');
     return xml;
@@ -1945,16 +1942,15 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
 
   async function fetchViaRss2Json(url) {
     const endpoint = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url) + '&_=' + Date.now();
-    const r = await withTimeout(fetch(endpoint, {cache:'no-store', headers:{Accept:'application/json'}}), 15000);
+    const {response:r,text}=await window.Movie30LbTransport.read(endpoint,{signal:backgroundRss?.signal,cache:'no-store',headers:{Accept:'application/json'}},3500);
     if (!r.ok) throw new Error(`rss2json HTTP ${r.status}`);
-    return rss2JsonToXml(await r.json());
+    return rss2JsonToXml(JSON.parse(text));
   }
 
   async function fetchCachedSnapshot(username) {
     if (String(username).toLowerCase() !== 'gjbkic') throw new Error('保存済みRSSなし');
-    const r = await withTimeout(fetch('./letterboxd-gjbkic.xml?v=' + Date.now(), {cache:'no-store'}), 8000);
+    const {response:r,text}=await window.Movie30LbTransport.read('./letterboxd-gjbkic.xml?v='+Date.now(),{signal:backgroundRss?.signal,cache:'no-store'},3500);
     if (!r.ok) throw new Error(`保存済みRSS HTTP ${r.status}`);
-    const text = await r.text();
     if (!/<(?:rss|item)[\s>]/i.test(text)) throw new Error('保存済みRSS形式エラー');
     return text;
   }
@@ -1965,23 +1961,20 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     const errors = [];
     window.__movie30LbFetchSource = '';
 
-    try {
-      const xml = await fetchViaJina(url);
-      window.__movie30LbFetchSource = 'fresh-jina';
-      return xml;
-    } catch (e) { errors.push(e?.message || String(e)); }
-
-    try {
-      const xml = await fetchViaRss2Json(url);
-      window.__movie30LbFetchSource = 'fresh-rss2json';
-      return xml;
-    } catch (e) { errors.push(e?.message || String(e)); }
-
-    try {
-      const xml = await fetchCachedSnapshot(clean);
-      window.__movie30LbFetchSource = 'cached';
-      return xml;
-    } catch (e) { errors.push(e?.message || String(e)); }
+    const controller=backgroundRss=new AbortController();
+    try{
+      for(const [source,read,arg] of [['fresh-jina',fetchViaJina,url],['fresh-rss2json',fetchViaRss2Json,url],['cached',fetchCachedSnapshot,clean]]){
+        try{
+          const xml=await read(arg);
+          if(controller.signal.aborted)throw new DOMException('手動同期を優先します','AbortError');
+          window.__movie30LbFetchSource=source;
+          return xml;
+        }catch(e){
+          if(controller.signal.aborted)throw e;
+          errors.push(source+' '+(e?.message||String(e)));
+        }
+      }
+    }finally{if(backgroundRss===controller)backgroundRss=null}
 
     throw new Error('最新RSSを取得できませんでした：' + errors.join(' / '));
   };
@@ -6307,7 +6300,7 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
           if(!analysis||canonical(analysis.rerankV2)!==canonical(payload.state.rerankV2))throw Error('新ランキングの送信内容が一致しません');
           payload.newRanking=analysis;
         }
-        const body={message:`Sync live movie ratings + Letterboxd metadata (${Date.now()})`,content:b64(JSON.stringify({...remote,...payload},null,2)),sha};
+        const body={message:`Sync live movie ratings + Letterboxd metadata (${Date.now()})`,content:b64(JSON.stringify({...remote,...payload})),sha};
         cloudAttempt={state:sentState};
         r=await fetch(url,{method:'PUT',headers:{...headers(token),'Content-Type':'application/json'},body:JSON.stringify(body),signal:cloudTimeout()});
         if(!r.ok)throw cloudHttpError('GitHub書き込みに失敗。送信元の版を保持しています',r);
@@ -6904,7 +6897,6 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
 // Feature module 53
 (() => {
   const BUILD='20261001a';
-  const BOOT_KEY='movie30_lb_pending_boot_v68_'+BUILD;
   const DAY=86400000;
 
   const style=document.createElement('style');
@@ -7004,20 +6996,15 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
       }
       if(added||pending||updated||titlesUpdated){save();render();}
       const bits=[`新規 ${added}本`];if(pending)bits.push(`★未取得 ${pending}本を未採点へ`);if(updated)bits.push(`★更新 ${updated}本`);if(skipped)bits.push(`古い未評価 ${skipped}件は保留`);
-      setLbStatus('同期完了：'+bits.join('／'),'ok');
+      const source=window.__movie30LbFetchSource;
+      if(source==='cached')setLbStatus('最新RSSを取得できず、保存済みRSSを反映：'+bits.join('／'));
+      else if(source==='fresh-rss2json')setLbStatus('星評価のみ確認。お気に入り・レビューの取得は未完了です。'+bits.join('／'));
+      else setLbStatus('同期完了：'+bits.join('／'),'ok');
       return true;
-    }catch(e){setLbStatus('自動同期できませんでした：'+e.message+'。ratings.csvの読み込みは利用できます。','bad');return false;}
+    }catch(e){if(e.name!=='AbortError')setLbStatus('自動同期できませんでした：'+e.message+'。ratings.csvの読み込みは利用できます。','bad');return false;}
   };
 
-  // Make the currently cached RSS take effect once after this fix, so The Fly appears without another manual cycle.
-  setTimeout(async()=>{
-    await window.__movie30StorageReady;
-    if(window.__movie30RecoveryBlocked||getLbSettings().auto===false)return;
-    let done=false;try{done=localStorage.getItem(BOOT_KEY)==='1'}catch(_){}
-    if(done)return;
-    const ok=await syncLetterboxd(true);
-    if(ok)try{localStorage.setItem(BOOT_KEY,'1')}catch(_){}
-  },450);
+  // app-boot schedules the single automatic refresh after storage recovery.
 
   renderRank();
   const marker=document.getElementById('movie30BuildV29');if(marker)marker.textContent='app build '+BUILD;
@@ -7061,7 +7048,17 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
     if(!r.ok){let msg=`GitHub HTTP ${r.status}`;try{const j=JSON.parse(text);if(j?.message)msg+=': '+j.message}catch(_){}throw new Error(msg)}
     return JSON.parse(text);
   }
-  async function ghText(path,timeoutMs){const j=await gh(path,{},timeoutMs);return {text:decodeB64Utf8(j.content||''),sha:j.sha||''}}
+  async function ghText(path,timeoutMs){
+    let j;
+    try{j=await gh(path,{},timeoutMs)}
+    catch(error){
+      // Polls already retry. Only repeat transient reads, never an ambiguous write.
+      if(path===RESULT_PATH||error.name!=='TypeError')throw error;
+      await sleep(350);
+      j=await gh(path,{},timeoutMs);
+    }
+    return {text:decodeB64Utf8(j.content||''),sha:j.sha||''};
+  }
   async function putTrigger(value){
     let cur=await ghText(TRIGGER_PATH);
     const url=`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${TRIGGER_PATH}`;
@@ -7070,16 +7067,28 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
       const {response:r,text}=await window.Movie30LbTransport.read(url,{method:'PUT',cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:`Bearer ${ghToken()}`,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},body:JSON.stringify(body)});
       if(!r.ok){let msg=`GitHub HTTP ${r.status}`;try{const j=JSON.parse(text);if(j?.message)msg+=': '+j.message}catch(_){}throw new Error(msg)}
     };
-    try{await send()}catch(error){if(error?.name==='TimeoutError')throw error;cur=await ghText(TRIGGER_PATH);body.sha=cur.sha;await send()}
+    try{await send()}catch(error){
+      if(error?.name==='TimeoutError')throw error;
+      cur=await ghText(TRIGGER_PATH);
+      if(cur.text.trim()===value)return;
+      if(cur.sha!==body.sha||error?.name!=='TypeError')throw error;
+      await send();
+    }
   }
   async function serverFetchRss(){
     const trigger=`movie30-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
     await putTrigger(trigger);
-    const started=Date.now();let result=null;
+    const started=Date.now();let result=null,readFailures=0;
     while(Date.now()-started<70000){
       await sleep(Math.min(2200,Math.max(0,70000-(Date.now()-started))));
       const remaining=70000-(Date.now()-started);if(remaining<=0)break;
-      try{const r=JSON.parse((await ghText(RESULT_PATH,Math.min(15000,remaining))).text);if(r?.trigger===trigger){result=r;break}}catch(_){}
+      try{
+        const r=JSON.parse((await ghText(RESULT_PATH,Math.min(6000,remaining))).text);
+        readFailures=0;
+        if(r?.trigger===trigger){result=r;break}
+      }catch(error){
+        if(++readFailures>=3||/GitHub HTTP (401|403|429)/.test(error.message)||navigator.onLine===false)throw error;
+      }
     }
     if(!result)throw new Error('サーバー側のLetterboxd確認が70秒以内に完了しませんでした');
     if(result.status!=='ok')throw new Error(result.error||'サーバー側でLetterboxd RSSを取得できませんでした');
@@ -7097,7 +7106,13 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
       try{const {response:r,text:t}=await window.Movie30LbTransport.read(target,{cache:'no-store',headers:{Accept:'application/rss+xml,application/xml,text/xml,text/plain,*/*'}},attemptTimeoutMs);if(!r.ok)throw new Error('HTTP '+r.status);if(!/<(?:rss|item)[\s>]/i.test(t))throw new Error('RSS形式ではありません');return {xml:t,source:'直接確認'}}catch(e){timedOut=timedOut||e?.name==='TimeoutError';errs.push(e?.message||String(e))}
     }
     if(!timedOut&&String(username).toLowerCase()==='gjbkic'){
-      const {response:r,text:t}=await window.Movie30LbTransport.read('./letterboxd-gjbkic.xml?v='+Date.now(),{cache:'no-store'});if(r.ok&&/<(?:rss|item)[\s>]/i.test(t))return {xml:t,source:'保存済みRSS'};
+      for(const backup of ['./letterboxd-gjbkic.xml','https://raw.githubusercontent.com/gjbkic/movie-ratings/main/letterboxd-gjbkic.xml']){
+        try{
+          const {response:r,text:t}=await window.Movie30LbTransport.read(backup+'?v='+Date.now(),{cache:'no-store'},4000);
+          if(r.ok&&/<(?:rss|item)[\s>]/i.test(t))return {xml:t,source:'保存済みRSS'};
+          errs.push('保存済みRSS HTTP '+r.status);
+        }catch(error){errs.push('保存済みRSS '+error.message)}
+      }
     }
     throw new Error('Letterboxd RSSを取得できませんでした'+(errs.length?' ('+errs.join(' / ')+')':''));
   }
@@ -7119,8 +7134,8 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
     state.letterboxdMeta=state.letterboxdMeta||{};state.letterboxdMeta[id]={...(state.letterboxdMeta[id]||{}),...(meta?.publishedAt?{publishedAt:meta.publishedAt,addedDate:tokyoDate(meta.publishedAt),addedDateSource:'rss-first-seen'}:{}),...(meta?.watchedDate?{reportedWatchedDate:meta.watchedDate}:{})};
     return f;
   }
-  async function applyFreshRss(xml){
-    const items=parseLbRss(xml);let ratedAdded=0,pendingAdded=0,updated=0,skipped=0;const seen=new Set();
+  async function applyFreshRss(xml,observedAt){
+    const items=parseLbRss(xml,observedAt);let ratedAdded=0,pendingAdded=0,updated=0,skipped=0;const seen=new Set();
     let titlesUpdated=false;
     for(const raw of items){
       const sig=(raw.tmdbId||normKey(raw.title)+raw.year);if(seen.has(sig))continue;seen.add(sig);
@@ -7160,7 +7175,7 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
         setLbStatus('Letterboxd RSSを直接確認中…');({xml,source}=await browserFetchFresh(username));
       }
       setLbStatus('Letterboxd RSSを取得しました。作品を照合・反映しています…');
-      const z=await applyFreshRss(xml),latest=z.items[0]||{},count=verified?.itemCount??z.items.length,latestTitle=verified?.latestTitle||latest.title||'',latestDate=verified?.latestWatchedDate||latest.watchedDate||'';
+      const z=await applyFreshRss(xml,Date.parse(verified?.fetchedAt)),latest=z.items[0]||{},count=verified?.itemCount??z.items.length,latestTitle=verified?.latestTitle||latest.title||'',latestDate=verified?.latestWatchedDate||latest.watchedDate||'';
       let msg=(source==='保存済みRSS'?'Letterboxdの最新版は取得できませんでした。保存済みRSSを反映：新規 ':'同期完了：新規 ')+z.totalAdded+'本';
       if(z.totalAdded)msg+=`（採点済み ${z.ratedAdded}／未採点 ${z.pendingAdded}）`;
       if(z.updated)msg+=`／★更新 ${z.updated}本`;
@@ -7169,7 +7184,10 @@ renderRank();const marker=document.getElementById('movie30BuildV29');if(marker)m
       if(latestTitle)msg+=` · 最新「${latestTitle}」${latestDate?` (${latestDate})`:''}`;
       if(source==='直接確認'&&window.__movie30LbServerErrorV69)msg+=` · GitHub確認失敗: ${window.__movie30LbServerErrorV69}`;
       setLbStatus(msg,source==='GitHub実取得'?'ok':'');return true;
-    }catch(e){setLbStatus('同期できませんでした：'+(e?.message||String(e)),'bad');return false}
+    }catch(e){
+      const server=window.__movie30LbServerErrorV69;
+      setLbStatus('同期できませんでした：'+(server?'GitHub確認 '+server+' ／ ':'')+(e?.message||String(e)),'bad');return false;
+    }
     finally{if(btn){btn.disabled=false;btn.textContent=old}}
   };
   const btn=document.getElementById('syncLetterboxd');if(btn)btn.onclick=()=>syncLetterboxd(false);
@@ -8834,7 +8852,7 @@ let tocYear='all',tocMonth='all';
 
 let parsed=[], parsedLikes=[];
 const priorParse=parseLbRss;
-parseLbRss=function(xml){
+parseLbRss=function(xml,observedAt){
   const list=priorParse(xml);
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   if(doc.querySelector('parsererror'))return list;
@@ -8845,6 +8863,7 @@ parseLbRss=function(xml){
     year:Number(childTextByLocal(el,'filmYear')),
     link:childTextByLocal(el,'link'),
     liked:childTextByLocal(el,'memberLike').trim().toLowerCase(),
+    observedAt,
     publishedAt:Date.parse(childTextByLocal(el,'pubDate'))
   }));
   const nodeUrl=v=>u(v);
@@ -8899,7 +8918,9 @@ function findByRss(x){
 }
 function mergeRssLikes(items,touched){
   const films=allFilms();
-  for(const item of items.slice().sort((a,b)=>a.publishedAt-b.publishedAt)){
+  const checked=new Set();
+  let changes=0;
+  for(const item of items.slice().sort((a,b)=>b.publishedAt-a.publishedAt)){
     if(!['yes','no'].includes(item.liked)||!Number.isFinite(item.publishedAt))continue;
     const url=u(item.link);
     const linked=url?films.filter(f=>u(f.uri)===url):[];
@@ -8909,19 +8930,24 @@ function mergeRssLikes(items,touched){
       return [title.title,title.englishTitle,title.originalTitle,f.title,f.englishTitle,
         f.originalTitle,f.lbTitle].some(value=>norm(value)===norm(item.title));
     });
-    if(matching.length!==1)continue;
+    if(matching.length!==1||checked.has(matching[0].id))continue;
+    checked.add(matching[0].id);
     const m=meta(matching[0].id);
     const previous=m.letterboxdLike;
-    if(previous?.publishedAt>item.publishedAt)continue;
+    // A like can change without the diary entry being republished.
+    const stamp=Number.isFinite(item.observedAt)?Math.max(item.publishedAt,item.observedAt):item.publishedAt;
+    if(previous?.publishedAt>stamp)continue;
     const liked=item.liked==='yes';
-    if(previous?.liked===liked&&previous.publishedAt===item.publishedAt)continue;
-    m.letterboxdLike={liked,publishedAt:item.publishedAt};
+    if(previous?.liked===liked)continue;
+    m.letterboxdLike={...previous,liked,publishedAt:stamp};
+    changes++;
     touched.add(matching[0].id);
   }
+  return changes;
 }
 function mergeRss(list){
   const touched=new Set();
-  mergeRssLikes(parsedLikes,touched);
+  const likesChanged=mergeRssLikes(parsedLikes,touched);
   let added=0,updated=0,unmatched=0;
   for(const x of list){
     const f=findByRss(x);if(!f){unmatched++;continue;}
@@ -8953,7 +8979,7 @@ function mergeRss(list){
     save();drawList();
     if(selectedId&&touched.has(selectedId))drawEditor(selectedId);
   }
-  return {added,updated,unmatched};
+  return {added,updated,unmatched,likesChanged};
 }
 async function importSavedRss(){
   const status=document.getElementById('watchImportStatus83');
@@ -9082,7 +9108,11 @@ syncLetterboxd=async function(...args){
   const r=await oldSync.apply(this,args);
   if(r!==false&&(parsed.length||parsedLikes.length)){
     const n=mergeRss(parsed);
-    const label=document.getElementById('lbStatus');if(label)label.textContent+=' · 鑑賞記録追加 '+n.added+'件';
+    const label=document.getElementById('lbStatus');
+    if(label){
+      label.textContent+=' · 鑑賞記録追加 '+n.added+'件';
+      if(parsedLikes.some(item=>['yes','no'].includes(item.liked)))label.textContent+=' · お気に入り変更 '+n.likesChanged+'件';
+    }
   }
   return r;
 };
