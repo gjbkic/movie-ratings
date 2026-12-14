@@ -2,7 +2,7 @@
    User rankings stay in the existing localStorage/IndexedDB; this worker
    never reads, migrates, or changes rating data. */
 'use strict';
-const APP_CACHE='movie30-offline-shell-20261211c-startup-health';
+const APP_CACHE='movie30-offline-shell-20261211d-save-resume';
 const POSTER_CACHE='movie30-offline-posters-v1';
 const SHELL_ASSETS=[
   "",
@@ -15,16 +15,16 @@ const SHELL_ASSETS=[
   "app-film-queries.js?v=20261017queries",
   "app-rank-queries.js?v=20261019detailrank",
   "app-search-queries.js?v=20261018credits",
-  "app-lb-transport.js?v=20261211c-startup-health",
+  "app-lb-transport.js?v=20261211d-save-resume",
   "app-rank-view.js?v=20261019baseview",
   "app-score-policy.js?v=20261020preview",
   "app-score-entry-gate.js?v=20261020restore",
-  "app-startup-health.js?v=20261211c-startup-health",
-  "app-core.js?v=20261211c-startup-health",
-  "app-save-retry.js?v=20261211c-startup-health",
+  "app-startup-health.js?v=20261211d-save-resume",
+  "app-core.js?v=20261211d-save-resume",
+  "app-save-retry.js?v=20261211d-save-resume",
   "app-remote-add.js?v=20261014c",
   "app-render-lifecycle.js?v=20261018lifecycle",
-  "app-enhancements.js?v=20261211c-startup-health",
+  "app-enhancements.js?v=20261211d-save-resume",
   "app-cast-resolver.js?v=20261016catalog",
   "app-cast.js?v=20261026keyboard",
   "app-people.js?v=20261209e-ranking-brackets",
@@ -36,13 +36,13 @@ const SHELL_ASSETS=[
   "app-viewing-reconcile-20261019.js?v=1",
   "app-last-attack-merge-20261022.js?v=20261022a",
   "app-crayon-duplicate-repair.js?v=20261031b",
-  "patch-v120.js?v=20261211c-startup-health",
+  "patch-v120.js?v=20261211d-save-resume",
   "app-studio-metadata.js?v=20261125-review38",
-  "app-classification-metadata.js?v=20261211c-startup-health",
+  "app-classification-metadata.js?v=20261211d-save-resume",
   "app-review-assignment-repair.js?v=20261125review38",
   "app-letterboxd-likes-backfill.js?v=20261211",
-  "app-boot.js?v=20261211c-startup-health",
-  "offline-register.js?v=20261211c-startup-health"
+  "app-boot.js?v=20261211d-save-resume",
+  "offline-register.js?v=20261211d-save-resume"
 ];
 const BASE=self.registration.scope;
 const START_URL=new URL('./',BASE).href;
@@ -94,15 +94,16 @@ self.addEventListener('activate',event=>{
 async function offlinePage(request){
  const store=await caches.open(APP_CACHE);
  const pageKey=new URL(request.url);
- const cached=await store.match(pageKey.pathname.endsWith('/index.html')?INDEX_URL:START_URL)
-   ||await store.match(INDEX_URL);
+ // A recovery or preview page must never replace the launcher.
+ if(![START_URL,INDEX_URL].some(url=>new URL(url).pathname===pageKey.pathname))return fetch(request);
+ const cached=await store.match(INDEX_URL)||await store.match(START_URL);
  let ctrl=null,timer=null;
  try{
    ctrl=new AbortController();
    timer=setTimeout(()=>ctrl.abort(),3000);
    const network=await fetch(request,{signal:ctrl.signal,cache:'no-store'});
    if(network.ok){
-     await store.put(INDEX_URL,network.clone()).catch(()=>{});
+     await Promise.all([INDEX_URL,START_URL].map(key=>store.put(key,network.clone()).catch(()=>{})));
      return network;
    }
    if(cached)return cached;

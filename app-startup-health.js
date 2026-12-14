@@ -78,14 +78,18 @@
     if(!parent||parent.querySelector('[data-health-panel]'))return;
     const box=document.createElement('details');
     box.dataset.healthPanel='';
-    box.style.cssText='margin:10px 0;max-width:90vw;font-size:13px;line-height:1.6';
+    box.open=true;
+    box.style.cssText='margin:8px 0;max-width:90vw;font-size:13px;line-height:1.5;border:1px solid #58768f;background:#101923;color:#fff;border-radius:12px;padding:10px;overflow-wrap:anywhere';
     box.innerHTML='<summary>起動・保存・同期の診断</summary>'+
-      '<p>アプリの版、処理順、経過時間、エラー種別と動作状態だけを記録します。送信先は公開GitHubで、履歴にも残ります。</p>'+
+      '<small data-health-build></small>'+
+      '<label style="display:block;padding:8px 0;font-size:15px"><input style="width:20px;height:20px;vertical-align:middle" type="checkbox"> 起動・保存・同期の異常時に自動送信する</label>'+
+      '<div style="margin-bottom:8px">公開GitHubの履歴に残ります。送るのはアプリの版・処理順・時間・エラー種別・動作状態のみです。</div>'+
       '<button type="button" class="btn" data-send>今回の診断を送る</button> '+
       '<button type="button" class="btn" data-copy>診断コードをコピー</button> '+
       '<button type="button" class="btn" data-last>直近の異常記録をコピー</button>'+
-      '<label style="display:block"><input type="checkbox"> 起動・保存・同期の異常時に自動送信する</label>'+
       '<div role="status" data-health-result></div><textarea readonly hidden aria-label="起動診断コード"></textarea>';
+    box.querySelector('summary').style.cssText='font-size:16px;font-weight:700;color:#b3e1ff';
+    box.querySelector('[data-health-build]').textContent=report().build;
     const check=box.querySelector('input');
     check.checked=setting(optIn)==='1';
     check.onchange=()=>{
@@ -104,11 +108,16 @@
     };
     box.querySelector('[data-copy]').onclick=()=>copy(JSON.stringify(report()));
     box.querySelector('[data-last]').onclick=()=>copy(setting(lastKey));
-    parent.append(box);
+    if(parent.id==='page-data')parent.prepend(box);
+    else parent.append(box);
   }
   window.Movie30Health=Object.freeze({mark,report,attach});
   mark('start');
   attach(document.getElementById('page-data'));
+  document.addEventListener('DOMContentLoaded',()=>{
+    const page=document.getElementById('page-data');
+    if(page){attach(page);page.prepend(page.querySelector('[data-health-panel]'))}
+  },{once:true});
   window.addEventListener('error',e=>{if(e.error)mark('js-error',e.error)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)mark('foreground')});
   setTimeout(()=>{if(!ready)mark('slow')},8000);
