@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-07T01:10:40.891582+00:00",
+  "updatedAt": "2026-12-14T08:35:20.093882+00:00",
   "catalogSize": 731,
-  "matchedCount": 867,
+  "matchedCount": 868,
   "newCount": 0,
   "unmatchedCount": 41,
   "films": {
@@ -134151,6 +134151,104 @@
       "castCheckedAt": "2026-12-07T01:10:40.891532+00:00",
       "castResolverVersion": 2,
       "tmdbId": 16,
+      "type": "movie"
+    },
+    "custom-1797183799295-uso8": {
+      "cast": [
+        {
+          "id": 2638,
+          "name": "ケイリー・グラント",
+          "originalName": "Cary Grant",
+          "role": "Roger Thornhill"
+        },
+        {
+          "id": 2639,
+          "name": "エヴァ・マリー・セイント",
+          "originalName": "Eva Marie Saint",
+          "role": "Eve Kendall"
+        },
+        {
+          "id": 2091,
+          "name": "ジェームズ・メイソン",
+          "originalName": "James Mason",
+          "role": "Phillip Vandamm"
+        },
+        {
+          "id": 2640,
+          "name": "Jessie Royce Landis",
+          "originalName": "Jessie Royce Landis",
+          "role": "Clara Thornhill"
+        },
+        {
+          "id": 2642,
+          "name": "Leo G. Carroll",
+          "originalName": "Leo G. Carroll",
+          "role": "Professor"
+        },
+        {
+          "id": 2643,
+          "name": "Josephine Hutchinson",
+          "originalName": "Josephine Hutchinson",
+          "role": "Mrs. Townsend"
+        },
+        {
+          "id": 2644,
+          "name": "フィリップ・オバー",
+          "originalName": "Philip Ober",
+          "role": "Lester Townsend"
+        },
+        {
+          "id": 2641,
+          "name": "マーティン・ランドー",
+          "originalName": "Martin Landau",
+          "role": "Leonard"
+        },
+        {
+          "id": 2645,
+          "name": "Adam Williams",
+          "originalName": "Adam Williams",
+          "role": "Valerian"
+        },
+        {
+          "id": 2646,
+          "name": "Edward Platt",
+          "originalName": "Edward Platt",
+          "role": "Victor Larrabee"
+        },
+        {
+          "id": 2647,
+          "name": "Robert Ellenstein",
+          "originalName": "Robert Ellenstein",
+          "role": "Licht"
+        },
+        {
+          "id": 2648,
+          "name": "Les Tremayne",
+          "originalName": "Les Tremayne",
+          "role": "Auctioneer"
+        },
+        {
+          "id": 2649,
+          "name": "Philip Coolidge",
+          "originalName": "Philip Coolidge",
+          "role": "Dr. Cross"
+        },
+        {
+          "id": 2650,
+          "name": "Patrick McVey",
+          "originalName": "Patrick McVey",
+          "role": "Sergeant Flamm"
+        },
+        {
+          "id": 2651,
+          "name": "Edward Binns",
+          "originalName": "Edward Binns",
+          "role": "Captain Junket"
+        }
+      ],
+      "castCheckedAt": "2026-12-14T08:35:20.093835+00:00",
+      "castResolverVersion": 2,
+      "tmdbId": 213,
       "type": "movie"
     }
   },
