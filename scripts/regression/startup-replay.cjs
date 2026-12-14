@@ -69,7 +69,7 @@ async function exercise(browser,mode){
    assert.equal(await page.evaluate(()=>window.__movie30StorageReady),false);
    assert.equal(reports.length,0);
    await page.evaluate(()=>localStorage.setItem('movie30_github_sync_token_v1','fake-secret'));
-   await page.locator('#movie30-startup-mask summary').click();
+   assert.equal(await page.locator('#movie30-startup-mask [data-send]').isVisible(),true);
    await page.locator('#movie30-startup-mask [data-send]').click();
    await page.waitForFunction(()=>document.querySelector('#movie30-startup-mask [data-health-result]').textContent.includes('送信しました'));
    assert.equal(reports.length,1);
@@ -93,10 +93,15 @@ async function exercise(browser,mode){
    },mode);
    if(mode==='resume'){
     assert.equal(ok,false);
+    // A foreground or focus event can read the database before retry fires.
+    await page.evaluate(()=>movie30ReceivePeer());
+    await page.waitForTimeout(1250);
+    assert.equal(await page.evaluate(()=>!!window.__movie30SaveFailed),false,'focus must not cancel the pending save');
     await page.waitForFunction(()=>!window.__movie30SaveFailed&&!window.__movie30DbReadUncertain);
    }else assert.equal(ok,mode!=='quota');
    assert.equal(await page.evaluate(()=>!!window.__movie30TabConflict),false);
    if(mode==='quota'){
+    assert.equal(await page.locator('#movie30-storage-warning [data-health-panel] input').isVisible(),true);
     assert.equal(await page.evaluate(()=>syncLetterboxd(false)),false);
     assert.equal(await page.locator('#movie30-storage-warning').isVisible(),true);
    }else{
@@ -116,6 +121,12 @@ async function exercise(browser,mode){
     assert.equal(reports.length,0);
     await page.reload();await ready(page);
     assert.equal(await page.evaluate(()=>state.letterboxdMeta['fixture-0012'].note),'synthetic edit');
+    if(mode==='normal'){
+     await page.locator('.tab[data-page=data]').tap();
+     const check=page.locator('#page-data [data-health-panel] input');
+     assert.equal(await check.isVisible(),true);
+     assert((await check.boundingBox()).y<800);
+    }
    }
   }
   assert.deepEqual(errors,[]);

@@ -101,7 +101,9 @@ function movie30WithLock(work){
    movie30StorageWarning(true,false);
    if(!movie30ReconnectTimer&&!movie30ReconnectAttempted)movie30ReconnectTimer=setTimeout(()=>{
     movie30ReconnectTimer=0;
-    if(window.__movie30DbReadUncertain&&!window.__movie30TabConflict&&!window.__movie30RecoveryBlocked){
+    // A focus/visibility read can reconnect successfully without committing
+    // the pending edit. Only a successful save can cancel this retry.
+    if(window.__movie30SaveFailed&&!window.__movie30TabConflict&&!window.__movie30RecoveryBlocked){
      movie30ReconnectAttempted=true;
      save(false);
     }
@@ -620,6 +622,7 @@ function save(touch=true,historyAction=null){
   if(seq===movie30SaveSequence){
    window.Movie30Health?.mark(!saved?'write-failed':ok?'idb-saved':'local-saved',ok?null:{name:window.__movie30LastDbError});
    window.__movie30SaveFailed=!saved;
+   if(saved){clearTimeout(movie30ReconnectTimer);movie30ReconnectTimer=0;movie30ReconnectAttempted=false}
    window.__movie30HistorySaveFailed=historyFailed;
    if(historyFailed)window.Movie30Health?.mark('history-failed');
    const destination=localSaved?'この端末':'IndexedDB';
