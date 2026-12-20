@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-14T08:35:20.093882+00:00",
+  "at": "2026-12-20T22:19:35.765961+00:00",
   "counts": {
-    "total": 882,
-    "success": 874,
+    "total": 883,
+    "success": 875,
     "empty": 3,
     "unmatched": 5,
     "api": 0
@@ -7062,6 +7062,14 @@
       "status": "success",
       "reason": "",
       "tmdbId": 213,
+      "castCount": 15
+    },
+    {
+      "id": "custom-1797361783703-y4qd",
+      "title": "オーディション",
+      "status": "success",
+      "reason": "",
+      "tmdbId": 11075,
       "castCount": 15
     }
   ]

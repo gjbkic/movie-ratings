@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-14T08:35:20.093882+00:00",
+  "updatedAt": "2026-12-20T22:19:35.765961+00:00",
   "catalogSize": 731,
-  "matchedCount": 868,
+  "matchedCount": 869,
   "newCount": 0,
   "unmatchedCount": 41,
   "films": {
@@ -134249,6 +134249,104 @@
       "castCheckedAt": "2026-12-14T08:35:20.093835+00:00",
       "castResolverVersion": 2,
       "tmdbId": 213,
+      "type": "movie"
+    },
+    "custom-1797361783703-y4qd": {
+      "cast": [
+        {
+          "id": 4994,
+          "name": "石橋凌",
+          "originalName": "石橋凌",
+          "role": "Shigeharu Aoyama"
+        },
+        {
+          "id": 57455,
+          "name": "椎名英姫",
+          "originalName": "椎名英姫",
+          "role": "Asami Yamazaki"
+        },
+        {
+          "id": 2541,
+          "name": "國村隼",
+          "originalName": "國村隼",
+          "role": "Yasuhisa Yoshikawa"
+        },
+        {
+          "id": 68111,
+          "name": "沢木哲",
+          "originalName": "沢木哲",
+          "role": "Shigehiko Aoyama"
+        },
+        {
+          "id": 63706,
+          "name": "石橋蓮司",
+          "originalName": "石橋蓮司",
+          "role": "Mr Shimada"
+        },
+        {
+          "id": 1171071,
+          "name": "松田美由紀",
+          "originalName": "松田美由紀",
+          "role": "Ryoko Aoyama"
+        },
+        {
+          "id": 72606,
+          "name": "根岸季衣",
+          "originalName": "根岸季衣",
+          "role": "Rie"
+        },
+        {
+          "id": 551590,
+          "name": "広岡由里子",
+          "originalName": "広岡由里子",
+          "role": "Michiyo Yanagida"
+        },
+        {
+          "id": 1089922,
+          "name": "斉木しげる",
+          "originalName": "斉木しげる",
+          "role": "Toastmaster"
+        },
+        {
+          "id": 120351,
+          "name": "光石研",
+          "originalName": "光石研",
+          "role": "Director"
+        },
+        {
+          "id": 137029,
+          "name": "大杉漣",
+          "originalName": "大杉漣",
+          "role": "Shibata"
+        },
+        {
+          "id": 13256,
+          "name": "津田寛治",
+          "originalName": "津田寛治",
+          "role": "Bartender"
+        },
+        {
+          "id": 58449,
+          "name": "小日向文世",
+          "originalName": "小日向文世",
+          "role": "TV Station Presenter"
+        },
+        {
+          "id": 3477223,
+          "name": "Misato Nakamura",
+          "originalName": "Misato Nakamura",
+          "role": "Misuzu Takagi"
+        },
+        {
+          "id": 3477224,
+          "name": "Yuuto Arima",
+          "originalName": "Yuuto Arima",
+          "role": "Young Shigehiko"
+        }
+      ],
+      "castCheckedAt": "2026-12-20T22:19:35.765908+00:00",
+      "castResolverVersion": 2,
+      "tmdbId": 11075,
       "type": "movie"
     }
   },
