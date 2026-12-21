@@ -26,6 +26,7 @@ async function exercise(browser,mode){
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const seed=fixture(880).state;
+  if(mode==='rank-reference-retry')delete seed.rankRecovery;
   for(const meta of Object.values(seed.letterboxdMeta))meta.note+='x'.repeat(3000);
   await isolate(context,{seed});
   const page=await context.newPage();
