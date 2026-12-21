@@ -174,8 +174,18 @@ function movie30ConflictNotice(entries,durable,reason='退避記録の表示'){
 }
 async function movie30ShowArchivedConflicts(){
  let record;
- try{record=await movie30ReadConflictArchive({summaryIfClosed:true})}
+ try{
+  try{record=await movie30ReadConflictArchive({summaryIfClosed:true})}
+  catch(error){
+   window.Movie30Health?.mark('archive-read-failed',error);
+   if(!movie30RetryableDbRead(error))throw error;
+   movie30InvalidateDb(movie30DbConnection);
+   await new Promise(resolve=>setTimeout(resolve,250));
+   record=await movie30ReadConflictArchive({summaryIfClosed:true});
+  }
+ }
  catch(error){
+  window.Movie30Health?.mark('archive-read-failed',error);
   window.__movie30RecoveryBlocked=true;
   setSaveStatus('退避候補を読み取れません · 元のデータを保護して保存を停止');
   console.error('Conflict archive could not be read',error);
@@ -404,6 +414,7 @@ async function movie30RestoreStorage(){
   movie30DiskBase=disk;
   window.Movie30Health?.mark('validating');
   const result=await movie30RestoreStorageLocked(snapshot);
+  if(!result||window.__movie30RecoveryBlocked)return false;
   window.Movie30Health?.mark('archive');
   await movie30ShowArchivedConflicts();
   return result&&!window.__movie30RecoveryBlocked;
@@ -523,8 +534,19 @@ async function movie30RestoreMissingRanks(){
  if(state.rankRecovery?.version===2&&!missing)return;
  const before=JSON.stringify(state);
  try{
-  const r=await fetch('./recovery-ranks-20261010.json',{signal:AbortSignal.timeout(5000)});
-  if(!r.ok)throw Error('Recovery reference unavailable');const ref=await r.json();
+  const readReference=async()=>{
+   const response=await fetch('./recovery-ranks-20261010.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)});
+   if(!response.ok)throw Object.assign(new Error('Recovery reference unavailable'),{httpStatus:response.status});
+   return response.json();
+  };
+  let ref;
+  try{ref=await readReference()}
+  catch(error){
+   window.Movie30Health?.mark('rank-reference-failed',error);
+   if(!['AbortError','TimeoutError','TypeError','NetworkError'].includes(error.name)&&![408,429,500,502,503,504].includes(error.httpStatus))throw error;
+   await new Promise(resolve=>setTimeout(resolve,250));
+   ref=await readReference();
+  }
   const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x),points=x=>typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=100;
   const ids=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'&&x.length>0)&&new Set(a).size===a.length;
   if(!plain(ref)||Object.hasOwn(ref,'app')||Object.hasOwn(ref,'type')||Object.hasOwn(ref,'state')||
@@ -558,7 +580,7 @@ async function movie30RestoreMissingRanks(){
   if(!movie30ValidState(next)||JSON.stringify(state)!==before)throw Error('Recovery candidate or current state changed');
   state=next;
   window.__movie30RankConflicts=conflicts;
- }catch(error){window.__movie30RecoveryBlocked=true;setSaveStatus('順位の復旧参照を確認できません · 元の記録を維持して保存停止');console.error('Rank recovery stopped',error)}
+ }catch(error){window.Movie30Health?.mark('rank-reference-failed',error);window.__movie30RecoveryBlocked=true;setSaveStatus('順位の復旧参照を確認できません · 元の記録を維持して保存停止');console.error('Rank recovery stopped',error)}
 }
 
 function save(touch=true,historyAction=null){
