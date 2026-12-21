@@ -8,6 +8,8 @@ function scenario(report){
  assert.equal(report.kind,'movie30-startup-v1');
  assert(Array.isArray(report.trace));
  const stages=report.trace.map(row=>row[0]);
+ if(stages.includes('archive-read-failed'))return 'archive-retry';
+ if(stages.includes('rank-reference-failed'))return 'rank-reference-retry';
  if(stages.includes('db-read-failed')){
   if(stages.indexOf('ready')>=0&&stages.indexOf('ready')<stages.indexOf('db-read-failed'))return 'resume';
   return report.blocked?'persistent-read':'read';
@@ -27,6 +29,9 @@ async function exercise(browser,mode){
   for(const meta of Object.values(seed.letterboxdMeta))meta.note+='x'.repeat(3000);
   await isolate(context,{seed});
   const page=await context.newPage();
+  if(mode==='rank-reference-retry'){
+   await page.route('**/recovery-ranks-20261010.json',route=>route.abort('connectionreset'),{times:1});
+  }
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const reports=[];
@@ -47,7 +52,12 @@ async function exercise(browser,mode){
    };
    const get=IDBObjectStore.prototype.get;
    window.failReads=mode==='persistent-read'?100:mode==='read'?3:0;
+   let archiveFailures=mode==='archive-retry'?3:0;
    IDBObjectStore.prototype.get=function(key){
+    if(key==='multitab-conflicts'&&archiveFailures>0){
+     archiveFailures--;
+     throw new DOMException('private sentinel','TransactionInactiveError');
+    }
     if(key==='current'&&window.failReads>0){
      window.failReads--;
      throw new DOMException('private sentinel','TransactionInactiveError');
@@ -143,7 +153,7 @@ async function exercise(browser,mode){
   require('node:child_process').execFileSync(process.execPath,[require.resolve('./run.cjs'),suite],{stdio:'inherit'});
   return;
  }
- const modes=raw===null?['normal','lock','read','persistent-read','resume','idb-only','quota']:[scenario(report)];
+ const modes=raw===null?['normal','lock','read','persistent-read','resume','idb-only','quota','archive-retry','rank-reference-retry']:[scenario(report)];
  const browser=await chromium.launch(options);
  try{for(const mode of modes)await exercise(browser,mode)}finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

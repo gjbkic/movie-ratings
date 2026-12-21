@@ -7,7 +7,7 @@
   const stages = new Set(('start lock reading validating archive restored verified ready blocked slow '+
     'db-read-failed restore-failed lock-failed warning write-failed idb-saved local-saved render-failed '+
     'github-start github-ok github-failed github-conflict lb-auto lb-manual lb-ok lb-stopped lb-failed '+
-    'js-error conflict foreground local-unavailable history-failed rank-failed read-previous archive-startup select-state check-ranks').split(' '));
+    'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed archive-read-failed read-previous archive-startup select-state check-ranks').split(' '));
   const errors = new Set(['AbortError','InvalidStateError','TransactionInactiveError','QuotaExceededError',
     'UnknownError','SecurityError','TimeoutError','NetworkError','TypeError','ReferenceError','RangeError','SyntaxError']);
   const optIn = 'movie30_health_opt_in_v1';

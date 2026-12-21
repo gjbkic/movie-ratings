@@ -10,6 +10,12 @@
       const mask=document.getElementById('movie30-startup-mask');
       if(mask)mask.innerHTML='<div><strong>保存データの復元を停止しました</strong><span>元の保存記録は上書きしていません。</span><a href="./recovery-check.html">保存データの確認・バックアップ</a></div>';
       if(mask){
+        const reason=document.createElement('p');
+        const status=document.getElementById('saveState')?.textContent;
+        if(status&&!status.includes('読み込み中')){
+          reason.textContent=status;
+          mask.firstElementChild.insertBefore(reason,mask.firstElementChild.querySelector('a'));
+        }
         const retry=document.createElement('button');
         retry.className='btn';retry.textContent='起動を再試行';
         retry.onclick=()=>location.reload();
@@ -35,7 +41,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261211d-save-resume';
+    if (build) build.textContent = 'app build 20261221a-retry-restore';
 
     try {
       // All saved candidates have been read and raw local records archived.
