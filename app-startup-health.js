@@ -4,14 +4,14 @@
   const build = document.currentScript?.src ? new URL(document.currentScript.src).searchParams.get('v') : 'snapshot';
   const started = performance.now();
   const trace = [];
-  const stages = new Set(('start restore-core-v3 lock reading validating archive restored verified ready blocked slow '+
-    'db-read-failed restore-failed lock-failed warning write-failed idb-saved local-saved render-failed '+
+  const stages = new Set(('start restore-core-v4 lock reading validating archive restore-resumed restore-complete restored verified ready recovered blocked slow '+
+    'db-read-failed restore-failed lock-failed lock-completion-failed warning write-failed idb-saved local-saved render-failed '+
     'github-start github-ok github-failed github-conflict lb-auto lb-manual lb-ok lb-stopped lb-failed '+
     'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed rank-repair-skipped archive-read-failed read-previous archive-startup select-state check-ranks').split(' '));
   const errors = new Set(['AbortError','InvalidStateError','TransactionInactiveError','QuotaExceededError',
     'UnknownError','SecurityError','TimeoutError','NetworkError','TypeError','ReferenceError','RangeError','SyntaxError']);
   const optIn = 'movie30_health_opt_in_v1';
-  const blockReasons=new Set(['archive-read','primary-read','startup-backup','primary-format','partial-state',
+  const blockReasons=new Set(['archive-read','primary-read','state-selection','startup-backup','primary-format','partial-state',
     'no-valid-state','public-fallback','legacy-rank-reference','startup-exception','unspecified']);
   const endpoint = 'https://api.github.com/repos/gjbkic/movie-ratings/contents/startup-health.json';
   let ready = false, busy = false, sent = false, timer, firstFailure, remember;
@@ -34,7 +34,23 @@
     if(error)row.push(errors.has(error.name)?error.name:'Error',Number.isInteger(error.httpStatus)?error.httpStatus:0);
     if(trace.length>=48)trace.splice(10,1);
     trace.push(row);
-    if(stage==='ready')ready=true;
+    if(stage==='ready'){
+      ready=true;
+      // Close the last reported startup incident after a successful launch.
+      // Only a local flag is read here. Prior report contents are never sent.
+      if(setting(optIn)==='1')setTimeout(()=>{
+        let last;
+        try{last=JSON.parse(setting(lastKey))}catch{}
+        if(last?.kind!=='movie30-startup-v1'||last.blocked!==true||last.build===build||
+           setting(optIn)!=='1'||firstFailure||window.__movie30SaveFailed||window.__movie30TabConflict||
+           window.__movie30RecoveryBlocked||window.__movie30DbReadUncertain||
+           !trace.some(row=>row[0]==='restore-complete'))return;
+        mark('recovered');
+        send().then(()=>{
+          if(sent&&!firstFailure){try{localStorage.setItem(lastKey,JSON.stringify(report()))}catch{}}
+        });
+      },2500);
+    }
     if(stage==='blocked'||stage==='render-failed'||stage==='slow'){
       const mask=document.querySelector('#movie30-startup-mask > div');
       if(mask)attach(mask);
@@ -86,7 +102,7 @@
     box.innerHTML='<summary>起動・保存・同期の診断</summary>'+
       '<small data-health-build></small>'+
       '<label style="display:block;padding:8px 0;font-size:15px"><input style="width:20px;height:20px;vertical-align:middle" type="checkbox"> 起動・保存・同期の異常時に自動送信する</label>'+
-      '<div style="margin-bottom:8px">公開GitHubの履歴に残ります。送るのはアプリの版・処理順・時間・エラー種別・動作状態のみです。</div>'+
+      '<div style="margin-bottom:8px">異常時と、更新後に起動が復帰した時の診断は公開GitHubの履歴に残ります。送るのは版・処理順・時間・エラー種別・動作状態のみです。</div>'+
       '<button type="button" class="btn" data-send>今回の診断を送る</button> '+
       '<button type="button" class="btn" data-copy>診断コードをコピー</button> '+
       '<button type="button" class="btn" data-last>直近の異常記録をコピー</button>'+

@@ -8,6 +8,7 @@ function scenario(report){
  assert.equal(report.kind,'movie30-startup-v1');
  assert(Array.isArray(report.trace));
  const stages=report.trace.map(row=>row[0]);
+ if(stages.includes('restore-resumed'))return 'lock-interrupted-after-selection';
  if(stages.includes('archive-read-failed'))return 'archive-retry';
  if(stages.includes('rank-reference-failed'))return 'rank-reference-retry';
  if(stages.includes('db-read-failed')){
@@ -30,7 +31,11 @@ async function exercise(browser,mode){
    seed.rankOrder['80']=seed.rankOrder['80'].filter(id=>id!=='fixture-0012');
    seed.rankRecovery={version:2,baseline:'synthetic-only'};
   }
-  for(const meta of Object.values(seed.letterboxdMeta))meta.note+='x'.repeat(3000);
+  // WebKit's desktop test profile gives the isolated origin a smaller local
+  // quota. Exercise actual IndexedDB with a smaller seed and inject quota
+  // failures explicitly in the storage scenarios.
+  const reviewPadding=process.env.MOVIE_STARTUP_ENGINE==='webkit'?1000:3000;
+  for(const meta of Object.values(seed.letterboxdMeta))meta.note+='x'.repeat(reviewPadding);
   await isolate(context,{seed});
   const page=await context.newPage();
   let legacyRequests=0;
@@ -55,10 +60,40 @@ async function exercise(browser,mode){
   await page.route('https://letterboxd.com/**',route=>route.fulfill({body:'<rss><channel></channel></rss>'}));
   await page.addInitScript(mode=>{
    Object.defineProperty(navigator,'standalone',{value:true});
+   if(mode==='lock-interrupted-after-selection'){
+    Object.defineProperty(window,'Movie30Health',{configurable:true,set(health){
+     Object.defineProperty(window,'Movie30Health',{configurable:true,value:{...health,mark(stage,error){
+      if(stage==='restore-core-v3'||stage==='restore-core-v4'){
+       const restore=window.movie30RestoreStorageLocked;
+       window.movie30RestoreStorageLocked=(...args)=>restore(...args).then(()=>{
+        throw new DOMException('private sentinel','AbortError');
+       });
+      }
+      health.mark(stage,error);
+     }}});
+    }});
+   }
+   if(mode==='startup-recovery-report'&&!sessionStorage.getItem('movie30_test_reported')){
+    sessionStorage.setItem('movie30_test_reported','1');
+    localStorage.setItem('movie30_github_sync_token_v1','fake-secret');
+    localStorage.setItem('movie30_github_stable_auto_v1','0');
+    localStorage.setItem('movie30_health_opt_in_v1','1');
+    localStorage.setItem('movie30_health_last_v1',JSON.stringify({
+     kind:'movie30-startup-v1',build:'previous-fixture',blocked:true,privateValue:'previous-sentinel'
+    }));
+   }
    const locks=navigator.locks.request.bind(navigator.locks);
    let lockFailures=mode==='lock'?1:0;
+   let startupLock=true;
    navigator.locks.request=(name,...args)=>{
     if(name==='movie30-state-write'&&lockFailures>0){lockFailures--;return Promise.reject(new DOMException('private sentinel','AbortError'))}
+    if(name==='movie30-state-write'&&startupLock){
+     startupLock=false;
+     if(mode==='lock-result-false')return locks(name,...args).then(()=>false);
+     if(mode==='lock-result-rejected')return locks(name,...args).then(()=>{
+      throw new DOMException('private sentinel','AbortError');
+     });
+    }
     return locks(name,...args);
    };
    const get=IDBObjectStore.prototype.get;
@@ -137,8 +172,17 @@ async function exercise(browser,mode){
     assert.equal(await page.evaluate(async()=>JSON.parse((await movie30ReadSnapshot()).json).letterboxdMeta['fixture-0012'].note),'synthetic edit');
    }
    const report=await page.evaluate(()=>window.Movie30Health.report());
+   assert(report.trace.some(row=>row[0]==='restore-complete'));
    const repairedTest=mode==='same-archive-transaction'||mode==='recovered-with-implicit-rank';
-   assert.equal(scenario(report),repairedTest||mode==='verified-without-repair-marker'?'normal':mode);
+   if(mode==='lock-result-rejected'){
+    assert(report.trace.some(row=>row[0]==='lock-completion-failed'));
+   }else{
+    const expected=repairedTest||['verified-without-repair-marker','lock-result-false','startup-recovery-report'].includes(mode)?'normal':mode;
+    const actual=scenario(report);
+    if(!(expected==='normal'&&actual==='idb-only'&&process.env.MOVIE_STARTUP_ENGINE==='webkit')){
+     assert.equal(actual,expected);
+    }
+   }
    if(mode==='quota'){
     await page.waitForFunction(()=>document.querySelector('[data-health-result]')?.textContent.includes('送信しました'));
     assert.equal(reports.length,1);
@@ -146,7 +190,14 @@ async function exercise(browser,mode){
     assert.equal(scenario(await page.evaluate(()=>JSON.parse(localStorage.getItem('movie30_health_last_v1')))),mode);
     assert.doesNotMatch(JSON.stringify(reports),/sentinel|fake-secret|fixture-|synthetic edit|架空/);
    }else{
-    assert.equal(reports.length,0);
+    if(mode==='startup-recovery-report'){
+     await page.waitForFunction(()=>document.querySelector('[data-health-result]')?.textContent.includes('送信しました'));
+     assert.equal(reports.length,1);
+     assert.equal(reports[0].ready,true);
+     assert.equal(reports[0].blocked,false);
+     assert(reports[0].trace.some(row=>row[0]==='recovered'));
+     assert.doesNotMatch(JSON.stringify(reports[0]),/previous-sentinel|fake-secret|synthetic edit/);
+    }else assert.equal(reports.length,0);
     if(mode==='verified-without-repair-marker'){
      await page.route('**/recovery-ranks-20261010.json',route=>{
       legacyRequests++;
@@ -187,7 +238,9 @@ async function exercise(browser,mode){
   return;
  }
  const modes=raw===null?['normal','lock','read','persistent-read','resume','idb-only','quota','archive-retry','rank-reference-retry',
-  'same-archive-transaction','recovered-with-implicit-rank','verified-without-repair-marker']:[scenario(report)];
- const browser=await chromium.launch(options);
+  'same-archive-transaction','recovered-with-implicit-rank','verified-without-repair-marker','lock-result-false','lock-result-rejected',
+  'startup-recovery-report','lock-interrupted-after-selection']:[scenario(report)];
+ const engine=process.env.MOVIE_STARTUP_ENGINE==='webkit'?require(process.env.PLAYWRIGHT_MODULE||'playwright').webkit:chromium;
+ const browser=await engine.launch(engine===chromium?options:{headless:true});
  try{for(const mode of modes)await exercise(browser,mode)}finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
