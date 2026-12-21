@@ -24,18 +24,20 @@ function movie30RetryableDbRead(error){
   /without an in-progress transaction/i.test(error?.message||'');
 }
 async function movie30ReadDbRecord(id){
+ const [record]=await movie30ReadDbRecords([id]);
+ return record;
+}
+async function movie30ReadDbRecords(ids){
  for(let attempt=0;attempt<3;attempt++){
   const db=await openMovie30Db();
   if(!db)throw Error('IndexedDBを開けません');
   try{
    return await new Promise((resolve,reject)=>{
     const tx=db.transaction('snapshots','readonly');
-    const request=tx.objectStore('snapshots').get(id);
-    let value=null;
-    request.onsuccess=()=>{value=request.result||null};
-    request.onerror=()=>reject(request.error||Error('IndexedDBを読み取れません'));
+    const store=tx.objectStore('snapshots');
+    const requests=ids.map(id=>store.get(id));
     tx.onabort=()=>reject(tx.error||new DOMException('IndexedDBの読み取りが中断されました','AbortError'));
-    tx.oncomplete=()=>resolve(value);
+    tx.oncomplete=()=>resolve(requests.map(request=>request.result||null));
    });
   }catch(error){
    if(!movie30RetryableDbRead(error)||attempt===2)throw error;
@@ -186,8 +188,7 @@ async function movie30ShowArchivedConflicts(){
  }
  catch(error){
   window.Movie30Health?.mark('archive-read-failed',error);
-  window.__movie30RecoveryBlocked=true;
-  setSaveStatus('退避候補を読み取れません · 元のデータを保護して保存を停止');
+  movie30BlockStartup('archive-read','退避候補を読み取れません · 元のデータを保護して保存を停止');
   console.error('Conflict archive could not be read',error);
   return;
  }
@@ -406,7 +407,14 @@ async function movie30ArchiveStartup(){
   tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false);
  }catch(_){resolve(false)}});
 }
+function movie30BlockStartup(reason,status){
+ window.__movie30RecoveryBlocked=true;
+ window.__movie30StartupBlockReason=reason;
+ setSaveStatus(status);
+ return false;
+}
 async function movie30RestoreStorage(){
+ window.Movie30Health?.mark('restore-core-v3');
  const restore=async()=>{
   window.Movie30Health?.mark('reading');
   movie30Candidates=[];movie30StartupArchive=[];load();
@@ -433,9 +441,7 @@ async function movie30RestoreStorage(){
    await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
   }
  }
- window.__movie30RecoveryBlocked=true;
- setSaveStatus('保存記録を確認できません。起動を再試行してください。');
- return false;
+ return movie30BlockStartup('primary-read','保存記録を確認できません。起動を再試行してください。');
 }
 let movie30VerifiedStartupJson=null;
 function movie30PersistStartup(){
@@ -458,13 +464,12 @@ async function movie30RestoreStorageLocked(snap){
  window.Movie30Health?.mark('archive-startup');
  window.__movie30StartupArchived=await movie30ArchiveStartup();
  window.Movie30Health?.mark('select-state');
- if(!window.__movie30StartupArchived&&movie30StartupArchive.some(e=>!e.auxiliary&&!movie30Candidate(e.json,e.id))){window.__movie30RecoveryBlocked=true;setSaveStatus('不完全な保存記録の退避に失敗しました · 上書きせず停止しました');return false}
+ if(!window.__movie30StartupArchived&&movie30StartupArchive.some(e=>!e.auxiliary&&!movie30Candidate(e.json,e.id)))return movie30BlockStartup('startup-backup','不完全な保存記録の退避に失敗しました · 上書きせず停止しました');
   // A compatible backup must not make an incompatible current record writable.
   // Keep both raw stores untouched until the user resolves the format conflict.
   if((movie30DiskBase?.local&&!movie30Candidates.some(c=>c.source===STORAGE_KEY&&c.json===movie30DiskBase.local))||
      (snap?.json&&!current)){
-   window.__movie30RecoveryBlocked=true;
-   setSaveStatus('現行の保存形式を確認できません · 上書きせず保存停止 · JSONを保存してください');
+   movie30BlockStartup('primary-format','現行の保存形式を確認できません · 上書きせず保存停止 · JSONを保存してください');
    movie30StorageWarning(true,false);return false;
   }
  movie30Candidates.sort((a,b)=>b.stamp-a.stamp);
@@ -504,11 +509,11 @@ async function movie30RestoreStorageLocked(snap){
      else if(v&&typeof v==='object'&&!Array.isArray(v))merged[k]={...(merged[k]||{}),...v};
     }
     if(movie30ValidState(merged)){state=normalizeState(merged);window.__movie30RestoredFrom+=' + partial fields'}
-    else{window.__movie30RecoveryBlocked=true;setSaveStatus('不完全な保存記録があります · 上書きせず復元を停止しました');return false}
+    else{return movie30BlockStartup('partial-state','不完全な保存記録があります · 上書きせず復元を停止しました')}
    }catch(_){}
   }
  }else{
-  if(movie30StartupArchive.some(e=>!e.auxiliary)){window.__movie30RecoveryBlocked=true;setSaveStatus('保存記録を復元できません · 上書きせず停止しました');return false}
+  if(movie30StartupArchive.some(e=>!e.auxiliary))return movie30BlockStartup('no-valid-state','保存記録を復元できません · 上書きせず停止しました');
   // A fresh/previously unreadable installation uses the confirmed public state,
   // only after BOTH localStorage and IndexedDB have been examined.
   try{const r=await fetch('./live-state.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -517,21 +522,26 @@ async function movie30RestoreStorageLocked(snap){
    state=normalizeState({...live.state,updatedAt:Number(live.sourceUpdatedAt)||0});
    window.__movie30RestoredFrom='live-state';
   }catch(error){
-   window.__movie30RecoveryBlocked=true;
-   setSaveStatus('復元未完了 · 保存停止 · 再読み込みしてください');
-   console.error('Saved state recovery failed',error);return false;
+   console.error('Saved state recovery failed',error);
+   return movie30BlockStartup('public-fallback','復元未完了 · 保存停止 · 再読み込みしてください');
   }
  }
  movie30LastSavedJson=JSON.stringify(state);
  window.Movie30Health?.mark('check-ranks');
- await movie30RestoreMissingRanks();
+ if(window.__movie30RestoredFrom==='live-state')window.Movie30Health?.mark('rank-repair-skipped');
+ else await movie30RestoreMissingRanks();
  window.__movie30RecoveredRankCount=new Set(Object.values(state.rankOrder).flat()).size;
  return true;
 }
 async function movie30RestoreMissingRanks(){
- // One-time verified repair; unknown later rank edits are never silently replaced.
- const membership=new Set(Object.values(state.rankOrder||{}).flat());const missing=allFilms().some(f=>effectiveScore(f)!=null&&!membership.has(f.id));
- if(state.rankRecovery?.version===2&&!missing)return;
+ // rankOrder stores explicit tie ordering. Its absence for a scored film is
+ // normal; rankSorted already supplies an order. It cannot re-open a completed
+ // legacy repair or justify changing a state that matches the current receipt.
+ if(state.rankRecovery?.version===2||
+    (movie30VerifiedStartupJson&&movie30Payload(state)===movie30Payload(movie30VerifiedStartupJson))){
+  window.Movie30Health?.mark('rank-repair-skipped');
+  return;
+ }
  const before=JSON.stringify(state);
  try{
   const readReference=async()=>{
@@ -580,7 +590,11 @@ async function movie30RestoreMissingRanks(){
   if(!movie30ValidState(next)||JSON.stringify(state)!==before)throw Error('Recovery candidate or current state changed');
   state=next;
   window.__movie30RankConflicts=conflicts;
- }catch(error){window.Movie30Health?.mark('rank-reference-failed',error);window.__movie30RecoveryBlocked=true;setSaveStatus('順位の復旧参照を確認できません · 元の記録を維持して保存停止');console.error('Rank recovery stopped',error)}
+ }catch(error){
+  window.Movie30Health?.mark('rank-reference-failed',error);
+  movie30BlockStartup('legacy-rank-reference','順位の復旧参照を確認できません · 元の記録を維持して保存停止');
+  console.error('Rank recovery stopped',error);
+ }
 }
 
 function save(touch=true,historyAction=null){

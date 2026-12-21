@@ -78,9 +78,9 @@ async function movie30ArchivePlainConflictEntries(entries){
  }catch(_){movie30ConflictArchiveError='端末の退避領域に保存できませんでした';resolve(false)}});
 }
 async function movie30ReadConflictArchive({summaryIfClosed=false}={}){
- const [raw,packed]=await Promise.all([
-  movie30ReadDbRecord('multitab-conflicts'),movie30ReadDbRecord(MOVIE30_CONFLICT_PACKED_KEY)
- ]);
+ // Read the two representations from the same transaction. Starting both
+ // requests synchronously also keeps them in the active IndexedDB task.
+ const [raw,packed]=await movie30ReadDbRecords(['multitab-conflicts',MOVIE30_CONFLICT_PACKED_KEY]);
  if(summaryIfClosed&&(raw?.entries?.length||packed?.entries?.length)&&
     !movie30ActiveConflictEntries(raw||{}).length&&!movie30ActiveConflictEntries(packed||{}).length){
   return {id:'multitab-conflicts',entries:[],active:false};
