@@ -17,12 +17,19 @@
           reason.textContent=status;
           mask.firstElementChild.insertBefore(reason,mask.firstElementChild.querySelector('a'));
         }
+        if(window.__movie30StartupBlockReason==='startup-memory-changed'){
+          const backup=document.createElement('button');
+          backup.className='btn';backup.textContent='起動中の編集をJSONに退避';
+          backup.onclick=()=>movie30DownloadConflictBackup();
+          mask.firstElementChild.append(backup);
+        }
         const retry=document.createElement('button');
         retry.className='btn';retry.textContent='起動を再試行';
         retry.onclick=()=>location.reload();
         mask.firstElementChild.append(retry);
       }
       window.Movie30Health?.mark('blocked');
+      if(typeof movie30InspectBlockedStartup==='function')movie30InspectBlockedStartup();
       return;
     }
     window.__movie30BulkBoot = false;
@@ -42,7 +49,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261222a-storage-checkpoint';
+    if (build) build.textContent = 'app build 20261222b-iphone-diagnostics';
 
     try {
       // All saved candidates have been read and raw local records archived.
