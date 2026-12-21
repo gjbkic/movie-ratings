@@ -4,15 +4,40 @@
   const build = document.currentScript?.src ? new URL(document.currentScript.src).searchParams.get('v') : 'snapshot';
   const started = performance.now();
   const trace = [];
-  const stages = new Set(('start restore-core-v5 lock reading validating archive restore-resumed restore-complete restored verified ready recovered blocked slow '+
-    'db-read-failed restore-failed lock-failed lock-completion-failed warning write-failed idb-saved local-saved render-failed '+
+  const stages = new Set(('start scripts-ready restore-core-v6 lock reading validating archive restore-resumed restore-complete restored verified ready recovered startup-stop blocked slow '+
+    'db-read-failed restore-failed lock-failed lock-completion-failed warning write-failed idb-saved local-saved render-failed storage-probe-failed '+
     'github-start github-ok github-failed github-conflict lb-auto lb-manual lb-ok lb-stopped lb-failed '+
     'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed rank-repair-skipped archive-read-failed read-previous archive-startup select-state state-selected check-ranks').split(' '));
   const errors = new Set(['AbortError','InvalidStateError','TransactionInactiveError','QuotaExceededError',
     'UnknownError','SecurityError','TimeoutError','NetworkError','TypeError','ReferenceError','RangeError','SyntaxError']);
   const optIn = 'movie30_health_opt_in_v1';
   const blockReasons=new Set(['archive-read','primary-read','state-selection','startup-backup','primary-format','partial-state',
-    'no-valid-state','public-fallback','legacy-rank-reference','startup-exception','unspecified']);
+    'no-valid-state','public-fallback','legacy-rank-reference','startup-exception','startup-disk-changed','startup-memory-changed','unspecified']);
+  const captureFields={
+    read:['localSizeKiB','indexedSizeKiB'],
+    continue:['selected','blocked'],
+    'lock-result':['selected','completed','value'],
+    'resume-request':['selected'],
+    'resume-entered':[],
+    'resume-compare':['localSame','indexedSame','stateSame','equivalent'],
+    'resume-result':['completed','value'],
+    'storage-probe':['connected','completed','current','previous','receipt'],
+    stop:['selected','complete','diskRead']
+  };
+  const resultTypes=new Set(['true','false','undefined','rejected','other']);
+  const startupChecks=[];
+  function capture(check,values){
+    const fields=Object.hasOwn(captureFields,check)?captureFields[check]:null;
+    if(!fields)return;
+    const valuesToSend={};
+    for(const name of fields){
+      const value=values[name];
+      if(name==='value'?resultTypes.has(value):name.endsWith('KiB')?
+          Number.isInteger(value)&&value>=0&&value<=100000:typeof value==='boolean')valuesToSend[name]=value;
+    }
+    startupChecks.push([check,Math.round(performance.now()-started),valuesToSend]);
+    if(startupChecks.length>24)startupChecks.splice(6,1);
+  }
   const endpoint = 'https://api.github.com/repos/gjbkic/movie-ratings/contents/startup-health.json';
   let ready = false, busy = false, sent = false, timer, firstFailure, remember;
   const lastKey='movie30_health_last_v1';
@@ -23,15 +48,25 @@
       standalone:!!navigator.standalone || matchMedia('(display-mode: standalone)').matches,
       locks:!!navigator.locks?.request, online:navigator.onLine, ready,
       blocked:!!window.__movie30RecoveryBlocked, conflict:!!window.__movie30TabConflict,
+      documentState:document.readyState, visible:document.visibilityState==='visible',
+      startupOverlay:!!document.getElementById('movie30-startup-mask'),
+      libraryVisible:document.documentElement.classList.contains('movie30-ready'),
       blockReason:blockReasons.has(window.__movie30StartupBlockReason)?window.__movie30StartupBlockReason:undefined,
       failed:!!window.__movie30SaveFailed, uncertain:!!window.__movie30DbReadUncertain,
-      firstFailure:firstFailure?.slice(), trace:trace.map(row=>row.slice())
+      firstFailure:firstFailure?.slice(), trace:trace.map(row=>row.slice()),
+      startupChecks:startupChecks.map(([name,elapsed,values])=>[name,elapsed,{...values}])
     };
   }
   function mark(stage,error){
     if(!stages.has(stage))return;
     const row = [stage,Math.round(performance.now()-started)];
-    if(error)row.push(errors.has(error.name)?error.name:'Error',Number.isInteger(error.httpStatus)?error.httpStatus:0);
+    if(error){
+      row.push(errors.has(error.name)?error.name:'Error',Number.isInteger(error.httpStatus)?error.httpStatus:0);
+      if(typeof error.stack==='string'){
+        const locations=Array.from(error.stack.matchAll(/\b(app-core\.js|app-boot\.js)(?:\?[^\s():]*)?:(\d{1,6}):(\d{1,6})/g));
+        if(locations.length)row.push(locations.slice(0,3).map(([,file,line,column])=>[file,+line,+column]));
+      }
+    }
     if(trace.length>=48)trace.splice(10,1);
     trace.push(row);
     if(stage==='ready'){
@@ -106,6 +141,8 @@
       '<button type="button" class="btn" data-send>今回の診断を送る</button> '+
       '<button type="button" class="btn" data-copy>診断コードをコピー</button> '+
       '<button type="button" class="btn" data-last>直近の異常記録をコピー</button>'+
+      '<details data-health-preview><summary>送信される診断の内容を見る</summary>'+
+      '<pre style="max-height:240px;overflow:auto;white-space:pre-wrap;text-align:left"></pre></details>'+
       '<div role="status" data-health-result></div><textarea readonly hidden aria-label="起動診断コード"></textarea>';
     box.querySelector('summary').style.cssText='font-size:16px;font-weight:700;color:#b3e1ff';
     box.querySelector('[data-health-build]').textContent=report().build;
@@ -127,10 +164,14 @@
     };
     box.querySelector('[data-copy]').onclick=()=>copy(JSON.stringify(report()));
     box.querySelector('[data-last]').onclick=()=>copy(setting(lastKey));
+    const preview=box.querySelector('[data-health-preview]');
+    preview.ontoggle=()=>{
+      if(preview.open)preview.querySelector('pre').textContent=JSON.stringify(report(),null,2);
+    };
     if(parent.id==='page-data')parent.prepend(box);
     else parent.append(box);
   }
-  window.Movie30Health=Object.freeze({mark,report,attach});
+  window.Movie30Health=Object.freeze({mark,capture,report,attach});
   mark('start');
   attach(document.getElementById('page-data'));
   document.addEventListener('DOMContentLoaded',()=>{
@@ -138,6 +179,12 @@
     if(page){attach(page);page.prepend(page.querySelector('[data-health-panel]'))}
   },{once:true});
   window.addEventListener('error',e=>{if(e.error)mark('js-error',e.error)});
+  window.addEventListener('unhandledrejection',e=>mark('js-error',e.reason));
+  window.addEventListener('pagehide',()=>{
+    if(firstFailure&&window.__movie30RecoveryBlocked){
+      try{localStorage.setItem(lastKey,JSON.stringify(report()))}catch{}
+    }
+  });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)mark('foreground')});
   setTimeout(()=>{if(!ready)mark('slow')},8000);
 })();

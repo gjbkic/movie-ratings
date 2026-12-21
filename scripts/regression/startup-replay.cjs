@@ -8,7 +8,9 @@ function scenario(report){
  assert.equal(report.kind,'movie30-startup-v1');
  assert(Array.isArray(report.trace));
  const stages=report.trace.map(row=>row[0]);
+ if(report.blockReason==='startup-memory-changed')return 'resume-review-change';
  if(stages.includes('restore-resumed'))return 'lock-interrupted-after-selection';
+ if(report.blockReason==='state-selection'&&stages.includes('state-selected')&&!stages.includes('archive'))return 'missing-selection-result';
  if(stages.includes('archive-read-failed'))return 'archive-retry';
  if(stages.includes('rank-reference-failed'))return 'rank-reference-retry';
  if(stages.includes('db-read-failed')){
@@ -26,6 +28,7 @@ async function exercise(browser,mode){
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const seed=fixture(880).state;
+  if(mode==='resume-poster-metadata')seed.letterboxdMeta['fixture-0012'].poster84={checkedAt:'previous-check'};
   if(mode==='rank-reference-retry')delete seed.rankRecovery;
   if(mode==='recovered-with-implicit-rank'){
    seed.rankOrder['80']=seed.rankOrder['80'].filter(id=>id!=='fixture-0012');
@@ -60,13 +63,21 @@ async function exercise(browser,mode){
   await page.route('https://letterboxd.com/**',route=>route.fulfill({body:'<rss><channel></channel></rss>'}));
   await page.addInitScript(mode=>{
    Object.defineProperty(navigator,'standalone',{value:true});
-   if(['lock-interrupted-after-selection','missing-selection-result'].includes(mode)){
+   if(['lock-interrupted-after-selection','missing-selection-result','resume-poster-metadata','resume-review-change'].includes(mode)){
     Object.defineProperty(window,'Movie30Health',{configurable:true,set(health){
      Object.defineProperty(window,'Movie30Health',{configurable:true,value:{...health,mark(stage,error){
       if(stage==='state-selected'){
        const finish=window.movie30FinishStartupSelection;
        window.movie30FinishStartupSelection=()=>{
         window.movie30FinishStartupSelection=finish;
+        if(mode==='resume-poster-metadata'){
+         state.letterboxdMeta['fixture-0012'].poster84={checkedAt:'private-sentinel'};
+         return undefined;
+        }
+        if(mode==='resume-review-change'){
+         state.letterboxdMeta['fixture-0012'].note='private-sentinel';
+         return undefined;
+        }
         if(mode==='missing-selection-result')return undefined;
         throw new DOMException('private sentinel','AbortError');
        };
@@ -123,19 +134,43 @@ async function exercise(browser,mode){
     return set.call(this,key,value);
    };
   },mode);
-  await page.goto(origin);
-  if(mode==='persistent-read'){
+  if(mode==='deferred-initialization'){
+   let allowBoot;
+   const waitForBoot=new Promise(resolve=>{allowBoot=resolve});
+   await page.route('**/app-boot.js?*',async route=>{await waitForBoot;return route.fallback()},{times:1});
+   try{
+    await page.goto(origin,{waitUntil:'commit'});
+    await page.waitForFunction(()=>!!window.__movie30StorageReady);
+    assert.equal(await page.evaluate(()=>Movie30Health.report().trace.some(row=>row[0]==='reading')),false);
+   }finally{allowBoot()}
+  }else await page.goto(origin);
+  if(mode==='resume-review-change'){
+   await page.waitForSelector('#movie30-startup-mask [data-health-panel]');
+   const observed=await page.evaluate(()=>({
+    report:Movie30Health.report(),
+    memory:state.letterboxdMeta['fixture-0012'].note,
+    saved:JSON.parse(localStorage.getItem(STORAGE_KEY)).letterboxdMeta['fixture-0012'].note
+   }));
+   assert.equal(observed.memory,'private-sentinel');
+   assert.equal(observed.saved,seed.letterboxdMeta['fixture-0012'].note);
+   assert.equal(scenario(observed.report),mode);
+   assert.doesNotMatch(JSON.stringify(observed.report),/private-sentinel/);
+  }else if(mode==='persistent-read'){
    await page.waitForSelector('#movie30-startup-mask [data-health-panel]');
    assert.equal(await page.evaluate(()=>window.__movie30RecoveryBlocked),true);
    assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('movie30-ready')),false);
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem(STORAGE_KEY)).updatedAt),seed.updatedAt);
    assert.equal(await page.evaluate(()=>window.__movie30StorageReady),false);
+   await page.waitForFunction(()=>Movie30Health.report().startupChecks.some(row=>row[0]==='storage-probe'));
    assert.equal(reports.length,0);
    await page.evaluate(()=>localStorage.setItem('movie30_github_sync_token_v1','fake-secret'));
    assert.equal(await page.locator('#movie30-startup-mask [data-send]').isVisible(),true);
    await page.locator('#movie30-startup-mask [data-send]').click();
    await page.waitForFunction(()=>document.querySelector('#movie30-startup-mask [data-health-result]').textContent.includes('送信しました'));
    assert.equal(reports.length,1);
+   assert.equal(reports[0].startupOverlay,true);
+   assert.equal(reports[0].libraryVisible,false);
+   assert(reports[0].startupChecks.some(row=>row[0]==='storage-probe'));
    assert.equal(scenario(reports[0]),mode);
    assert.doesNotMatch(JSON.stringify(reports),/sentinel|fake-secret|fixture-|note|架空|token|http/i);
   }else{
@@ -175,12 +210,20 @@ async function exercise(browser,mode){
    }
    const report=await page.evaluate(()=>window.Movie30Health.report());
    assert(report.trace.some(row=>row[0]==='restore-complete'));
+   const scriptReady=report.trace.findIndex(row=>row[0]==='scripts-ready');
+   assert(scriptReady>=0&&scriptReady<report.trace.findIndex(row=>row[0]==='reading'));
+   if(mode==='resume-poster-metadata'){
+    assert.deepEqual(report.startupChecks.find(row=>row[0]==='resume-compare')[2],
+     {localSame:true,indexedSame:true,stateSame:false,equivalent:true});
+    assert.doesNotMatch(JSON.stringify(report),/private-sentinel|fixture-0012|synthetic edit/);
+   }
    const repairedTest=mode==='same-archive-transaction'||mode==='recovered-with-implicit-rank';
    if(mode==='lock-result-rejected'){
     assert(report.trace.some(row=>row[0]==='lock-completion-failed'));
    }else{
     const expected=repairedTest||['verified-without-repair-marker','lock-result-false','startup-recovery-report'].includes(mode)?'normal':
-     mode==='missing-selection-result'?'lock-interrupted-after-selection':mode;
+     ['missing-selection-result','resume-poster-metadata'].includes(mode)?'lock-interrupted-after-selection':
+     mode==='deferred-initialization'?'normal':mode;
     const actual=scenario(report);
     if(!(expected==='normal'&&actual==='idb-only'&&process.env.MOVIE_STARTUP_ENGINE==='webkit')){
      assert.equal(actual,expected);
@@ -242,7 +285,8 @@ async function exercise(browser,mode){
  }
  const modes=raw===null?['normal','lock','read','persistent-read','resume','idb-only','quota','archive-retry','rank-reference-retry',
   'same-archive-transaction','recovered-with-implicit-rank','verified-without-repair-marker','lock-result-false','lock-result-rejected',
-  'startup-recovery-report','lock-interrupted-after-selection','missing-selection-result']:[scenario(report)];
+  'startup-recovery-report','lock-interrupted-after-selection','missing-selection-result','resume-poster-metadata',
+  'deferred-initialization','resume-review-change']:[scenario(report)];
  const engine=process.env.MOVIE_STARTUP_ENGINE==='webkit'?require(process.env.PLAYWRIGHT_MODULE||'playwright').webkit:chromium;
  const browser=await engine.launch(engine===chromium?options:{headless:true});
  try{for(const mode of modes)await exercise(browser,mode)}finally{await browser.close()}

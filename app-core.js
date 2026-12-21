@@ -410,12 +410,19 @@ async function movie30ArchiveStartup(){
 function movie30BlockStartup(reason,status){
  window.__movie30RecoveryBlocked=true;
  window.__movie30StartupBlockReason=reason;
+ window.Movie30Health?.capture?.('stop',{
+  selected:!!movie30Startup.snapshot,
+  complete:movie30Startup.complete,
+  diskRead:!!movie30DiskBase
+ });
+ window.Movie30Health?.mark('startup-stop',new Error());
  setSaveStatus(status);
  return false;
 }
 const movie30Startup={phase:'primary-read',snapshot:null,complete:false};
 function movie30FinishStartupSelection(){
  const snapshot=movie30Startup.snapshot;
+ window.Movie30Health?.capture?.('continue',{selected:!!snapshot,blocked:!!window.__movie30RecoveryBlocked});
  if(!snapshot||window.__movie30RecoveryBlocked)return false;
  window.Movie30Health?.mark('check-ranks');
  const skipRepair=window.__movie30RestoredFrom==='live-state'||state.rankRecovery?.version===2||
@@ -439,12 +446,16 @@ function movie30FinishStartupSelection(){
  return movie30RestoreMissingRanks().then(checkArchive);
 }
 function movie30RestoreStorage(){
- window.Movie30Health?.mark('restore-core-v5');
+ window.Movie30Health?.mark('restore-core-v6');
  const restore=()=>{
   window.Movie30Health?.mark('reading');
   movie30Candidates=[];movie30StartupArchive=[];load();
   return movie30ReadDisk(true).then(({snapshot,...disk})=>{
    movie30DiskBase=disk;
+   window.Movie30Health?.capture?.('read',{
+    localSizeKiB:Math.ceil((disk.local?.length||0)/1024),
+    indexedSizeKiB:Math.ceil((disk.db?.length||0)/1024)
+   });
    movie30Startup.phase='state-selection';
    window.Movie30Health?.mark('validating');
    return movie30RestoreStorageLocked(snapshot);
@@ -452,31 +463,51 @@ function movie30RestoreStorage(){
  };
  const fail=()=>movie30BlockStartup(movie30Startup.phase,movie30Startup.phase==='primary-read'?
   '端末の保存記録を読み取れません。':'保存記録を読み取れましたが、復元確認を完了できません。');
- const finishSelected=()=>navigator.locks.request('movie30-state-write',()=>movie30ReadDisk().then(disk=>{
-  const snapshot=movie30Startup.snapshot;
-  if(!movie30SameDisk(disk,snapshot.disk)||JSON.stringify(state)!==snapshot.json)return fail();
-  window.Movie30Health?.mark('restore-resumed');
-  return movie30FinishStartupSelection();
- })).then(()=>{
-  if(movie30Startup.complete)return true;
-  return window.__movie30RecoveryBlocked?false:fail();
- },error=>{
-  if(movie30Startup.complete)return true;
-  window.Movie30Health?.mark('restore-failed',error);
-  return fail();
- });
+ const finishSelected=()=>{
+  window.Movie30Health?.capture?.('resume-request',{selected:!!movie30Startup.snapshot});
+  return Promise.resolve().then(()=>navigator.locks.request('movie30-state-write',()=>{
+   window.Movie30Health?.capture?.('resume-entered',{});
+   return movie30ReadDisk().then(disk=>{
+    const snapshot=movie30Startup.snapshot;
+    const localSame=disk.local===snapshot.disk.local;
+    const indexedSame=disk.db===snapshot.disk.db;
+    const stateSame=JSON.stringify(state)===snapshot.json;
+    // Poster checks can finish while the page is still starting. Their
+    // transient fields do not turn an otherwise unchanged save into a conflict.
+    const equivalent=stateSame||
+     movie30PayloadWithoutPosterChecks(state)===movie30PayloadWithoutPosterChecks(snapshot.json);
+    window.Movie30Health?.capture?.('resume-compare',{localSame,indexedSame,stateSame,equivalent});
+    if(!localSame||!indexedSame)return movie30BlockStartup('startup-disk-changed',
+     '起動中に別の保存が見つかりました。内容を保護するため編集を停止しました。');
+    if(!equivalent)return movie30BlockStartup('startup-memory-changed',
+     '起動中にデータが変わりました。内容を保護するため編集を停止しました。');
+    window.Movie30Health?.mark('restore-resumed');
+    return movie30FinishStartupSelection();
+   });
+  })).then(result=>{
+   window.Movie30Health?.capture?.('resume-result',{completed:movie30Startup.complete,value:movie30StartupResultType(result)});
+   if(movie30Startup.complete)return true;
+   return window.__movie30RecoveryBlocked?false:fail();
+  },error=>{
+   if(movie30Startup.complete)return true;
+   window.Movie30Health?.mark('restore-failed',error);
+   return fail();
+  });
+ };
  // The callback alone knows whether it completed the snapshot and conflict checks.
  // Keep that outcome even when the browser's outer lock promise fails afterward.
  const locked=attempt=>Promise.resolve().then(()=>{
   window.Movie30Health?.mark('lock');
   return navigator.locks.request('movie30-state-write',restore);
  }).then(
-  ()=>{
+  result=>{
+   window.Movie30Health?.capture?.('lock-result',{selected:!!movie30Startup.snapshot,completed:movie30Startup.complete,value:movie30StartupResultType(result)});
    if(movie30Startup.complete)return true;
    if(window.__movie30RecoveryBlocked)return false;
    return movie30Startup.snapshot?finishSelected():fail();
   },
   error=>{
+   window.Movie30Health?.capture?.('lock-result',{selected:!!movie30Startup.snapshot,completed:movie30Startup.complete,value:'rejected'});
    if(movie30Startup.complete){window.Movie30Health?.mark('lock-completion-failed',error);return true}
    window.Movie30Health?.mark('restore-failed',error);
    if(window.__movie30RecoveryBlocked)return false;
@@ -488,6 +519,34 @@ function movie30RestoreStorage(){
  );
  if(navigator.locks?.request)return locked(0);
  return Promise.resolve().then(restore).then(result=>movie30WithLock(()=>{}).then(()=>result));
+}
+function movie30StartupResultType(result){
+ if(result===true)return 'true';
+ if(result===false)return 'false';
+ if(result===undefined)return 'undefined';
+ return 'other';
+}
+function movie30InspectBlockedStartup(){
+ const db=movie30DbConnection;
+ if(!db){
+  window.Movie30Health?.capture?.('storage-probe',{connected:false});
+  return;
+ }
+ try{
+  const transaction=db.transaction('snapshots','readonly');
+  const store=transaction.objectStore('snapshots');
+  const current=store.getKey('current');
+  const previous=store.getKey('previous');
+  const receipt=store.getKey('multitab-commit');
+  transaction.oncomplete=()=>window.Movie30Health?.capture?.('storage-probe',{
+   connected:true,completed:true,current:current.result!==undefined,
+   previous:previous.result!==undefined,receipt:receipt.result!==undefined
+  });
+  transaction.onabort=()=>window.Movie30Health?.capture?.('storage-probe',{connected:true,completed:false});
+ }catch(error){
+  window.Movie30Health?.capture?.('storage-probe',{connected:true,completed:false});
+  window.Movie30Health?.mark('storage-probe-failed',error);
+ }
 }
 let movie30VerifiedStartupJson=null;
 function movie30PersistStartup(){
@@ -974,7 +1033,15 @@ window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY||e.key===null)movie
 window.addEventListener('focus',()=>movie30ReceivePeer());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')movie30ReceivePeer()});
 load();
-window.__movie30StorageReady=movie30RestoreStorage();
+// Keep the readiness promise available to all the deferred feature scripts,
+// but select saved data only after they have finished their initial setup.
+window.__movie30StorageReady=new Promise(resolve=>{
+ if(document.readyState==='complete')resolve();
+ else document.addEventListener('DOMContentLoaded',resolve,{once:true});
+}).then(()=>{
+ window.Movie30Health?.mark('scripts-ready');
+ return movie30RestoreStorage();
+});
 render();
 
 window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)syncLetterboxd(true)};
