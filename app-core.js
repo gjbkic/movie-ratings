@@ -413,41 +413,55 @@ function movie30BlockStartup(reason,status){
  setSaveStatus(status);
  return false;
 }
-function movie30RestoreStorage(){
- window.Movie30Health?.mark('restore-core-v4');
- let complete=false;
- let selected=false;
- let phase='primary-read';
+const movie30Startup={phase:'primary-read',snapshot:null,complete:false};
+function movie30FinishStartupSelection(){
+ const snapshot=movie30Startup.snapshot;
+ if(!snapshot||window.__movie30RecoveryBlocked)return false;
+ window.Movie30Health?.mark('check-ranks');
+ const skipRepair=window.__movie30RestoredFrom==='live-state'||state.rankRecovery?.version===2||
+  (movie30VerifiedStartupJson&&movie30Payload(state)===movie30Payload(movie30VerifiedStartupJson));
  const checkArchive=()=>{
-  phase='archive-read';
+  if(window.__movie30RecoveryBlocked)return false;
+  snapshot.json=JSON.stringify(state);
+  movie30Startup.phase='archive-read';
   window.Movie30Health?.mark('archive');
   return movie30ShowArchivedConflicts().then(()=>{
-   complete=!window.__movie30RecoveryBlocked;
-   if(complete)window.Movie30Health?.mark('restore-complete');
-   return complete;
+   if(window.__movie30RecoveryBlocked)return false;
+   movie30Startup.complete=true;
+   if(skipRepair)window.Movie30Health?.mark('rank-repair-skipped');
+   window.Movie30Health?.mark('restore-complete');
+   return true;
   });
  };
+ // rankOrder records explicit tie order. Modern, validated states already have
+ // a defined display order and do not need to load the legacy repair reference.
+ if(skipRepair)return checkArchive();
+ return movie30RestoreMissingRanks().then(checkArchive);
+}
+function movie30RestoreStorage(){
+ window.Movie30Health?.mark('restore-core-v5');
  const restore=()=>{
   window.Movie30Health?.mark('reading');
   movie30Candidates=[];movie30StartupArchive=[];load();
   return movie30ReadDisk(true).then(({snapshot,...disk})=>{
    movie30DiskBase=disk;
-   phase='state-selection';
+   movie30Startup.phase='state-selection';
    window.Movie30Health?.mark('validating');
-   return movie30RestoreStorageLocked(snapshot,()=>{selected=true});
-  }).then(result=>{
-   if(result!==true||window.__movie30RecoveryBlocked)return false;
-   return checkArchive();
+   return movie30RestoreStorageLocked(snapshot);
   });
  };
- const fail=()=>movie30BlockStartup(phase,phase==='primary-read'?
+ const fail=()=>movie30BlockStartup(movie30Startup.phase,movie30Startup.phase==='primary-read'?
   '端末の保存記録を読み取れません。':'保存記録を読み取れましたが、復元確認を完了できません。');
  const finishSelected=()=>navigator.locks.request('movie30-state-write',()=>movie30ReadDisk().then(disk=>{
-  if(!movie30SameDisk(disk,movie30DiskBase))return fail();
+  const snapshot=movie30Startup.snapshot;
+  if(!movie30SameDisk(disk,snapshot.disk)||JSON.stringify(state)!==snapshot.json)return fail();
   window.Movie30Health?.mark('restore-resumed');
-  return checkArchive();
- })).then(()=>complete||false,error=>{
-  if(complete)return true;
+  return movie30FinishStartupSelection();
+ })).then(()=>{
+  if(movie30Startup.complete)return true;
+  return window.__movie30RecoveryBlocked?false:fail();
+ },error=>{
+  if(movie30Startup.complete)return true;
   window.Movie30Health?.mark('restore-failed',error);
   return fail();
  });
@@ -458,16 +472,16 @@ function movie30RestoreStorage(){
   return navigator.locks.request('movie30-state-write',restore);
  }).then(
   ()=>{
-   if(complete)return true;
+   if(movie30Startup.complete)return true;
    if(window.__movie30RecoveryBlocked)return false;
-   return selected&&phase==='state-selection'?finishSelected():fail();
+   return movie30Startup.snapshot?finishSelected():fail();
   },
   error=>{
-   if(complete){window.Movie30Health?.mark('lock-completion-failed',error);return true}
+   if(movie30Startup.complete){window.Movie30Health?.mark('lock-completion-failed',error);return true}
    window.Movie30Health?.mark('restore-failed',error);
    if(window.__movie30RecoveryBlocked)return false;
-   if(selected&&phase==='state-selection')return finishSelected();
-   if(phase!=='primary-read'||attempt===2||error?.name==='SecurityError')return fail();
+   if(movie30Startup.snapshot)return finishSelected();
+   if(movie30Startup.phase!=='primary-read'||attempt===2||error?.name==='SecurityError')return fail();
    movie30InvalidateDb(movie30DbConnection);
    return new Promise(resolve=>setTimeout(resolve,250*(attempt+1))).then(()=>locked(attempt+1));
   }
@@ -486,7 +500,7 @@ function movie30PersistStartup(){
  }
  return save(false);
 }
-async function movie30RestoreStorageLocked(snap,select){
+async function movie30RestoreStorageLocked(snap){
  window.Movie30Health?.mark('read-previous');
  const current=snap?.json?movie30Candidate(snap.json,'indexedDB',snap.updatedAt):null;
  if(snap?.json){movie30StartupArchive.push({id:'pre-ac:indexedDB-current',json:snap.json,updatedAt:snap.updatedAt});if(current)movie30Candidates.push(current)}
@@ -559,20 +573,10 @@ async function movie30RestoreStorageLocked(snap,select){
   }
  }
  movie30LastSavedJson=JSON.stringify(state);
- window.Movie30Health?.mark('check-ranks');
- // rankOrder stores explicit tie ordering. Its absence for a scored film is
- // normal; rankSorted already supplies an order. It cannot re-open a completed
- // legacy repair or justify changing a state that matches the current receipt.
- if(window.__movie30RestoredFrom==='live-state'||state.rankRecovery?.version===2||
-    (movie30VerifiedStartupJson&&movie30Payload(state)===movie30Payload(movie30VerifiedStartupJson))){
-  window.Movie30Health?.mark('rank-repair-skipped');
-  select();
-  return true;
- }
- await movie30RestoreMissingRanks();
- if(window.__movie30RecoveryBlocked)return false;
- select();
- return true;
+ // Publish the selected snapshot before invoking any follow-up promise.
+ movie30Startup.snapshot={disk:movie30DiskBase,json:movie30LastSavedJson};
+ window.Movie30Health?.mark('state-selected');
+ return movie30FinishStartupSelection();
 }
 async function movie30RestoreMissingRanks(){
  const before=JSON.stringify(state);

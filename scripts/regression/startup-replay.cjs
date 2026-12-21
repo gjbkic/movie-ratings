@@ -60,14 +60,16 @@ async function exercise(browser,mode){
   await page.route('https://letterboxd.com/**',route=>route.fulfill({body:'<rss><channel></channel></rss>'}));
   await page.addInitScript(mode=>{
    Object.defineProperty(navigator,'standalone',{value:true});
-   if(mode==='lock-interrupted-after-selection'){
+   if(['lock-interrupted-after-selection','missing-selection-result'].includes(mode)){
     Object.defineProperty(window,'Movie30Health',{configurable:true,set(health){
      Object.defineProperty(window,'Movie30Health',{configurable:true,value:{...health,mark(stage,error){
-      if(stage==='restore-core-v3'||stage==='restore-core-v4'){
-       const restore=window.movie30RestoreStorageLocked;
-       window.movie30RestoreStorageLocked=(...args)=>restore(...args).then(()=>{
+      if(stage==='state-selected'){
+       const finish=window.movie30FinishStartupSelection;
+       window.movie30FinishStartupSelection=()=>{
+        window.movie30FinishStartupSelection=finish;
+        if(mode==='missing-selection-result')return undefined;
         throw new DOMException('private sentinel','AbortError');
-       });
+       };
       }
       health.mark(stage,error);
      }}});
@@ -177,7 +179,8 @@ async function exercise(browser,mode){
    if(mode==='lock-result-rejected'){
     assert(report.trace.some(row=>row[0]==='lock-completion-failed'));
    }else{
-    const expected=repairedTest||['verified-without-repair-marker','lock-result-false','startup-recovery-report'].includes(mode)?'normal':mode;
+    const expected=repairedTest||['verified-without-repair-marker','lock-result-false','startup-recovery-report'].includes(mode)?'normal':
+     mode==='missing-selection-result'?'lock-interrupted-after-selection':mode;
     const actual=scenario(report);
     if(!(expected==='normal'&&actual==='idb-only'&&process.env.MOVIE_STARTUP_ENGINE==='webkit')){
      assert.equal(actual,expected);
@@ -239,7 +242,7 @@ async function exercise(browser,mode){
  }
  const modes=raw===null?['normal','lock','read','persistent-read','resume','idb-only','quota','archive-retry','rank-reference-retry',
   'same-archive-transaction','recovered-with-implicit-rank','verified-without-repair-marker','lock-result-false','lock-result-rejected',
-  'startup-recovery-report','lock-interrupted-after-selection']:[scenario(report)];
+  'startup-recovery-report','lock-interrupted-after-selection','missing-selection-result']:[scenario(report)];
  const engine=process.env.MOVIE_STARTUP_ENGINE==='webkit'?require(process.env.PLAYWRIGHT_MODULE||'playwright').webkit:chromium;
  const browser=await engine.launch(engine===chromium?options:{headless:true});
  try{for(const mode of modes)await exercise(browser,mode)}finally{await browser.close()}

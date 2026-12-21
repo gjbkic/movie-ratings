@@ -4,10 +4,10 @@
   const build = document.currentScript?.src ? new URL(document.currentScript.src).searchParams.get('v') : 'snapshot';
   const started = performance.now();
   const trace = [];
-  const stages = new Set(('start restore-core-v4 lock reading validating archive restore-resumed restore-complete restored verified ready recovered blocked slow '+
+  const stages = new Set(('start restore-core-v5 lock reading validating archive restore-resumed restore-complete restored verified ready recovered blocked slow '+
     'db-read-failed restore-failed lock-failed lock-completion-failed warning write-failed idb-saved local-saved render-failed '+
     'github-start github-ok github-failed github-conflict lb-auto lb-manual lb-ok lb-stopped lb-failed '+
-    'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed rank-repair-skipped archive-read-failed read-previous archive-startup select-state check-ranks').split(' '));
+    'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed rank-repair-skipped archive-read-failed read-previous archive-startup select-state state-selected check-ranks').split(' '));
   const errors = new Set(['AbortError','InvalidStateError','TransactionInactiveError','QuotaExceededError',
     'UnknownError','SecurityError','TimeoutError','NetworkError','TypeError','ReferenceError','RangeError','SyntaxError']);
   const optIn = 'movie30_health_opt_in_v1';
