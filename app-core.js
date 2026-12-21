@@ -413,35 +413,67 @@ function movie30BlockStartup(reason,status){
  setSaveStatus(status);
  return false;
 }
-async function movie30RestoreStorage(){
- window.Movie30Health?.mark('restore-core-v3');
- const restore=async()=>{
+function movie30RestoreStorage(){
+ window.Movie30Health?.mark('restore-core-v4');
+ let complete=false;
+ let selected=false;
+ let phase='primary-read';
+ const checkArchive=()=>{
+  phase='archive-read';
+  window.Movie30Health?.mark('archive');
+  return movie30ShowArchivedConflicts().then(()=>{
+   complete=!window.__movie30RecoveryBlocked;
+   if(complete)window.Movie30Health?.mark('restore-complete');
+   return complete;
+  });
+ };
+ const restore=()=>{
   window.Movie30Health?.mark('reading');
   movie30Candidates=[];movie30StartupArchive=[];load();
-  const {snapshot,...disk}=await movie30ReadDisk(true);
-  movie30DiskBase=disk;
-  window.Movie30Health?.mark('validating');
-  const result=await movie30RestoreStorageLocked(snapshot);
-  if(!result||window.__movie30RecoveryBlocked)return false;
-  window.Movie30Health?.mark('archive');
-  await movie30ShowArchivedConflicts();
-  return result&&!window.__movie30RecoveryBlocked;
+  return movie30ReadDisk(true).then(({snapshot,...disk})=>{
+   movie30DiskBase=disk;
+   phase='state-selection';
+   window.Movie30Health?.mark('validating');
+   return movie30RestoreStorageLocked(snapshot,()=>{selected=true});
+  }).then(result=>{
+   if(result!==true||window.__movie30RecoveryBlocked)return false;
+   return checkArchive();
+  });
  };
- // Unsupported coordination must not prevent reading existing data.
- if(!navigator.locks?.request){const result=await restore();await movie30WithLock(()=>{});return result}
- // Retry only before the first successful disk read, while editing is still locked.
- for(let attempt=0;attempt<3;attempt++){
-  try{
-   window.Movie30Health?.mark('lock');
-   return await navigator.locks.request('movie30-state-write',restore);
-  }catch(error){
+ const fail=()=>movie30BlockStartup(phase,phase==='primary-read'?
+  '端末の保存記録を読み取れません。':'保存記録を読み取れましたが、復元確認を完了できません。');
+ const finishSelected=()=>navigator.locks.request('movie30-state-write',()=>movie30ReadDisk().then(disk=>{
+  if(!movie30SameDisk(disk,movie30DiskBase))return fail();
+  window.Movie30Health?.mark('restore-resumed');
+  return checkArchive();
+ })).then(()=>complete||false,error=>{
+  if(complete)return true;
+  window.Movie30Health?.mark('restore-failed',error);
+  return fail();
+ });
+ // The callback alone knows whether it completed the snapshot and conflict checks.
+ // Keep that outcome even when the browser's outer lock promise fails afterward.
+ const locked=attempt=>Promise.resolve().then(()=>{
+  window.Movie30Health?.mark('lock');
+  return navigator.locks.request('movie30-state-write',restore);
+ }).then(
+  ()=>{
+   if(complete)return true;
+   if(window.__movie30RecoveryBlocked)return false;
+   return selected&&phase==='state-selection'?finishSelected():fail();
+  },
+  error=>{
+   if(complete){window.Movie30Health?.mark('lock-completion-failed',error);return true}
    window.Movie30Health?.mark('restore-failed',error);
-   if(movie30DiskBase||attempt===2||error.name==='SecurityError')break;
+   if(window.__movie30RecoveryBlocked)return false;
+   if(selected&&phase==='state-selection')return finishSelected();
+   if(phase!=='primary-read'||attempt===2||error?.name==='SecurityError')return fail();
    movie30InvalidateDb(movie30DbConnection);
-   await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+   return new Promise(resolve=>setTimeout(resolve,250*(attempt+1))).then(()=>locked(attempt+1));
   }
- }
- return movie30BlockStartup('primary-read','保存記録を確認できません。起動を再試行してください。');
+ );
+ if(navigator.locks?.request)return locked(0);
+ return Promise.resolve().then(restore).then(result=>movie30WithLock(()=>{}).then(()=>result));
 }
 let movie30VerifiedStartupJson=null;
 function movie30PersistStartup(){
@@ -454,7 +486,7 @@ function movie30PersistStartup(){
  }
  return save(false);
 }
-async function movie30RestoreStorageLocked(snap){
+async function movie30RestoreStorageLocked(snap,select){
  window.Movie30Health?.mark('read-previous');
  const current=snap?.json?movie30Candidate(snap.json,'indexedDB',snap.updatedAt):null;
  if(snap?.json){movie30StartupArchive.push({id:'pre-ac:indexedDB-current',json:snap.json,updatedAt:snap.updatedAt});if(current)movie30Candidates.push(current)}
@@ -528,20 +560,21 @@ async function movie30RestoreStorageLocked(snap){
  }
  movie30LastSavedJson=JSON.stringify(state);
  window.Movie30Health?.mark('check-ranks');
- if(window.__movie30RestoredFrom==='live-state')window.Movie30Health?.mark('rank-repair-skipped');
- else await movie30RestoreMissingRanks();
- window.__movie30RecoveredRankCount=new Set(Object.values(state.rankOrder).flat()).size;
- return true;
-}
-async function movie30RestoreMissingRanks(){
  // rankOrder stores explicit tie ordering. Its absence for a scored film is
  // normal; rankSorted already supplies an order. It cannot re-open a completed
  // legacy repair or justify changing a state that matches the current receipt.
- if(state.rankRecovery?.version===2||
+ if(window.__movie30RestoredFrom==='live-state'||state.rankRecovery?.version===2||
     (movie30VerifiedStartupJson&&movie30Payload(state)===movie30Payload(movie30VerifiedStartupJson))){
   window.Movie30Health?.mark('rank-repair-skipped');
-  return;
+  select();
+  return true;
  }
+ await movie30RestoreMissingRanks();
+ if(window.__movie30RecoveryBlocked)return false;
+ select();
+ return true;
+}
+async function movie30RestoreMissingRanks(){
  const before=JSON.stringify(state);
  try{
   const readReference=async()=>{

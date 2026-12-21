@@ -42,7 +42,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261221b-verified-startup';
+    if (build) build.textContent = 'app build 20261221c-startup-completion';
 
     try {
       // All saved candidates have been read and raw local records archived.
