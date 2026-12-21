@@ -1,7 +1,7 @@
 (() => {
   const start = async () => {
     try {
-      if(await window.__movie30StorageReady===false)window.__movie30RecoveryBlocked=true;
+      if(await window.__movie30StorageReady!==true&&!movie30Startup.complete)window.__movie30RecoveryBlocked=true;
     } catch (error) {
       window.Movie30Health?.mark('restore-failed',error);
       movie30BlockStartup('startup-exception','保存記録の確認中にエラーが発生しました');
@@ -42,7 +42,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261221c-startup-completion';
+    if (build) build.textContent = 'app build 20261222a-storage-checkpoint';
 
     try {
       // All saved candidates have been read and raw local records archived.
