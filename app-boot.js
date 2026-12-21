@@ -4,9 +4,10 @@
       if(await window.__movie30StorageReady===false)window.__movie30RecoveryBlocked=true;
     } catch (error) {
       window.Movie30Health?.mark('restore-failed',error);
-      window.__movie30RecoveryBlocked=true;
+      movie30BlockStartup('startup-exception','保存記録の確認中にエラーが発生しました');
     }
     if(window.__movie30RecoveryBlocked){
+      window.__movie30StartupBlockReason||='unspecified';
       const mask=document.getElementById('movie30-startup-mask');
       if(mask)mask.innerHTML='<div><strong>保存データの復元を停止しました</strong><span>元の保存記録は上書きしていません。</span><a href="./recovery-check.html">保存データの確認・バックアップ</a></div>';
       if(mask){
@@ -41,7 +42,7 @@
     });
 
     const build = document.getElementById('movie30BuildV29');
-    if (build) build.textContent = 'app build 20261221a-retry-restore';
+    if (build) build.textContent = 'app build 20261221b-verified-startup';
 
     try {
       // All saved candidates have been read and raw local records archived.

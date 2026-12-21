@@ -4,13 +4,15 @@
   const build = document.currentScript?.src ? new URL(document.currentScript.src).searchParams.get('v') : 'snapshot';
   const started = performance.now();
   const trace = [];
-  const stages = new Set(('start lock reading validating archive restored verified ready blocked slow '+
+  const stages = new Set(('start restore-core-v3 lock reading validating archive restored verified ready blocked slow '+
     'db-read-failed restore-failed lock-failed warning write-failed idb-saved local-saved render-failed '+
     'github-start github-ok github-failed github-conflict lb-auto lb-manual lb-ok lb-stopped lb-failed '+
-    'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed archive-read-failed read-previous archive-startup select-state check-ranks').split(' '));
+    'js-error conflict foreground local-unavailable history-failed rank-failed rank-reference-failed rank-repair-skipped archive-read-failed read-previous archive-startup select-state check-ranks').split(' '));
   const errors = new Set(['AbortError','InvalidStateError','TransactionInactiveError','QuotaExceededError',
     'UnknownError','SecurityError','TimeoutError','NetworkError','TypeError','ReferenceError','RangeError','SyntaxError']);
   const optIn = 'movie30_health_opt_in_v1';
+  const blockReasons=new Set(['archive-read','primary-read','startup-backup','primary-format','partial-state',
+    'no-valid-state','public-fallback','legacy-rank-reference','startup-exception','unspecified']);
   const endpoint = 'https://api.github.com/repos/gjbkic/movie-ratings/contents/startup-health.json';
   let ready = false, busy = false, sent = false, timer, firstFailure, remember;
   const lastKey='movie30_health_last_v1';
@@ -21,6 +23,7 @@
       standalone:!!navigator.standalone || matchMedia('(display-mode: standalone)').matches,
       locks:!!navigator.locks?.request, online:navigator.onLine, ready,
       blocked:!!window.__movie30RecoveryBlocked, conflict:!!window.__movie30TabConflict,
+      blockReason:blockReasons.has(window.__movie30StartupBlockReason)?window.__movie30StartupBlockReason:undefined,
       failed:!!window.__movie30SaveFailed, uncertain:!!window.__movie30DbReadUncertain,
       firstFailure:firstFailure?.slice(), trace:trace.map(row=>row.slice())
     };
