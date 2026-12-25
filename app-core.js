@@ -6362,11 +6362,30 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
     try{localStorage.setItem(CLOUD_RECEIPT_KEY,JSON.stringify({repo:REPO,sha,sourceUpdatedAt}))}catch(_){}
   }
   function knownCloudRevision(sha,remoteState,remoteStamp,localStamp,receipt,previous){
-    if(cloudSha)return sha===cloudSha;
+    // A derived export timestamp can change the blob SHA without changing
+    // any actual saved data. Compare the verified state before rejecting a SHA.
     if(remoteState===cloudBase)return true;
+    if(cloudSha)return sha===cloudSha;
     if(!Number.isSafeInteger(remoteStamp)||localStamp<remoteStamp)return false;
     if(receipt?.sha===sha&&receipt.sourceUpdatedAt===remoteStamp)return true;
     return previous===remoteState;
+  }
+  async function equivalentReceiptRevision(sha,remoteState,remoteStamp,localStamp,receipt,token){
+    // On a restart, the old receipt may refer to an equivalent blob.
+    // Verify its immutable content, never infer equivalence from timestamps.
+    if(cloudSha||!receipt||receipt.sha===sha||!Number.isSafeInteger(remoteStamp)||
+       receipt.sourceUpdatedAt!==remoteStamp||localStamp<remoteStamp)return false;
+    const response=await fetch(`https://api.github.com/repos/${REPO}/git/blobs/${encodeURIComponent(receipt.sha)}`,
+      {headers:headers(token),cache:'no-store',signal:cloudTimeout()});
+    if(response.status===404)return false;
+    if(!response.ok)throw cloudHttpError('以前の同期版の確認に失敗',response);
+    try{
+      const blob=await response.json();
+      if(blob.sha!==receipt.sha||blob.encoding!=='base64'||typeof blob.content!=='string')return false;
+      const old=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(blob.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+      return old.app==='movie30-live'&&old.schema===2&&old.sourceUpdatedAt===remoteStamp&&
+        !!old.state&&movie30ValidState(old.state)&&canonicalLiveState(old.state)===remoteState;
+    }catch(_){return false}
   }
   function queueCloudSync(manual=false,delay=1200){
     if(!manual&&!autoCloud())return;
@@ -6476,10 +6495,14 @@ window.__movie30AutoSyncPending=()=>{const x=getLbSettings();if(x.auto!==false)s
         if(candidate)previous=remoteState;
       }
       const explicit=approved?.sha===sha&&approved.state===sentState;
-      if(remoteState!==sentState&&!explicit&&!knownCloudRevision(sha,remoteState,Number(remote.sourceUpdatedAt),Number(payload.sourceUpdatedAt),readCloudReceipt(),previous)){
+      const remoteStamp=Number(remote.sourceUpdatedAt),localStamp=Number(payload.sourceUpdatedAt),receipt=readCloudReceipt();
+      if(remoteState!==sentState&&!explicit&&
+         !knownCloudRevision(sha,remoteState,remoteStamp,localStamp,receipt,previous)&&
+         !await equivalentReceiptRevision(sha,remoteState,remoteStamp,localStamp,receipt,token)){
         protectCloud(remoteText,'別端末の変更、または編集元を確認できない差分があります',{sha,remotePayload:remote,localPayload:payload,sentState});return;
       }
-      if(!cloudSha){cloudSha=sha;cloudBase=remoteState}
+      // Only after verification, adopt the actual current revision as the PUT base.
+      cloudSha=sha;cloudBase=remoteState;
       if(window.__movie30RecoveryBlocked||window.__movie30SaveFailed||window.__movie30TabConflict||(typeof movie30PendingWrites!=='undefined'&&movie30PendingWrites)||
          sentDataFp!==window.__movie30GithubDataFingerprintV29(state)||sentMetaFp!==metaFp()){
         status('保存状態が変わりました。保存完了後に再確認します。');queueCloudSync(manual);return;
