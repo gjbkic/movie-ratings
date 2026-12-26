@@ -36,7 +36,9 @@
     window.Movie30Health?.mark('restored');
     window.__movie30CloudAdoptStartupState?.();
     if(!window.__movie30TabConflict){
-      if(window.__movie30ApplyLetterboxdLikesBackfill?.())save();
+      const repairedHistory=window.movie30RepairWatchHistory?.(state);
+      const backfilledLikes=window.__movie30ApplyLetterboxdLikesBackfill?.();
+      if(repairedHistory||backfilledLikes)save();
       else movie30PersistStartup();
     }
 
