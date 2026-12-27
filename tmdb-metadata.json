@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "updatedAt": "2026-12-20T22:19:35.765961+00:00",
+  "updatedAt": "2026-12-27T22:51:41.177473+00:00",
   "catalogSize": 731,
-  "matchedCount": 869,
+  "matchedCount": 870,
   "newCount": 0,
   "unmatchedCount": 41,
   "films": {
@@ -134347,6 +134347,104 @@
       "castCheckedAt": "2026-12-20T22:19:35.765908+00:00",
       "castResolverVersion": 2,
       "tmdbId": 11075,
+      "type": "movie"
+    },
+    "custom-1798301670404-yp3m": {
+      "cast": [
+        {
+          "id": 3,
+          "name": "ハリソン・フォード",
+          "originalName": "Harrison Ford",
+          "role": "Indiana Jones"
+        },
+        {
+          "id": 689,
+          "name": "ケイト・キャプショー",
+          "originalName": "Kate Capshaw",
+          "role": "Willie Scott"
+        },
+        {
+          "id": 690,
+          "name": "キー・ホイ・クァン",
+          "originalName": "Ke Huy Quan",
+          "role": "Short Round"
+        },
+        {
+          "id": 691,
+          "name": "Amrish Puri",
+          "originalName": "Amrish Puri",
+          "role": "Mola Ram"
+        },
+        {
+          "id": 693,
+          "name": "Roshan Seth",
+          "originalName": "Roshan Seth",
+          "role": "Chattar Lal"
+        },
+        {
+          "id": 694,
+          "name": "フィリップ・ストーン",
+          "originalName": "Philip Stone",
+          "role": "Phillip Blumburtt"
+        },
+        {
+          "id": 695,
+          "name": "ロイ・チャオ",
+          "originalName": "喬宏",
+          "role": "Lao Che"
+        },
+        {
+          "id": 696,
+          "name": "David Yip",
+          "originalName": "David Yip",
+          "role": "Wu Han"
+        },
+        {
+          "id": 11397,
+          "name": "Ric Young",
+          "originalName": "Ric Young",
+          "role": "Kao Kan"
+        },
+        {
+          "id": 699,
+          "name": "Chua Kah Joo",
+          "originalName": "Chua Kah Joo",
+          "role": "Chen"
+        },
+        {
+          "id": 701,
+          "name": "Rex Ngui",
+          "originalName": "Rex Ngui",
+          "role": "Maitre d'"
+        },
+        {
+          "id": 702,
+          "name": "Philip Tan",
+          "originalName": "Philip Tan",
+          "role": "Chief Henchman"
+        },
+        {
+          "id": 707,
+          "name": "ダン・エイクロイド",
+          "originalName": "Dan Aykroyd",
+          "role": "Art Weber"
+        },
+        {
+          "id": 1402218,
+          "name": "Akio Mitamura",
+          "originalName": "Akio Mitamura",
+          "role": "Chinese Pilot"
+        },
+        {
+          "id": 80123,
+          "name": "Michael Yama",
+          "originalName": "Michael Yama",
+          "role": "Chinese Co-Pilot"
+        }
+      ],
+      "castCheckedAt": "2026-12-27T22:51:41.177421+00:00",
+      "castResolverVersion": 2,
+      "tmdbId": 87,
       "type": "movie"
     }
   },
